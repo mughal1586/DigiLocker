@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Sharing · DigiLocker{% endblock %}
+{% block page_title %}Sharing{% endblock %}
+{% block page_subtitle %}Manage who can access your documents and lockers{% endblock %}
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">Sharing</h1>
+    <p class="muted mt-1 text-sm">Grant least-privilege access and revoke it at any time.</p>
+  </div>
+  <a href="{% url 'sharing:create' %}" class="btn btn-primary">New share</a>
+</div>
+
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+  <div class="card overflow-hidden">
+    <div class="px-5 py-4 border-b border-white/[0.06]">
+      <h2 class="font-semibold text-slate-100">Shared by me</h2>
+      <p class="text-xs muted mt-0.5">Items you granted to others</p>
+    </div>
+    {% if given %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="text-left text-slate-400 border-b border-white/[0.06]">
+          <th class="px-5 py-3 font-medium">Recipient</th><th class="px-5 py-3 font-medium">Item</th><th class="px-5 py-3 font-medium">Permission</th><th class="px-5 py-3 font-medium">Status</th><th class="px-5 py-3"></th>
+        </tr></thead>
+        <tbody>
+        {% for s in given %}
+        <tr class="border-b border-white/[0.04]">
+          <td class="px-5 py-3 text-slate-200">{{ s.recipient.email }}</td>
+          <td class="px-5 py-3 muted">{% if s.document %}{{ s.document.original_name }}{% else %}{{ s.locker.name }} (locker){% endif %}</td>
+          <td class="px-5 py-3 muted">{{ s.get_permission_display }}</td>
+          <td class="px-5 py-3">
+            {% if s.is_active %}<span class="text-emerald-400 text-xs font-semibold">Active</span>
+            {% elif s.revoked_at %}<span class="text-rose-400 text-xs font-semibold">Revoked</span>
+            {% else %}<span class="text-amber-400 text-xs font-semibold">Expired</span>{% endif %}
+          </td>
+          <td class="px-5 py-3 text-right">
+            {% if s.is_active %}
+            <form method="post" action="{% url 'sharing:revoke' s.pk %}" class="inline">{% csrf_token %}<button class="text-rose-400 hover:text-rose-300 font-medium" type="submit">Revoke</button></form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-8 text-center"><p class="text-slate-200 font-medium">Nothing shared yet.</p><p class="muted text-sm mt-1">Share a document or locker with a verified user.</p></div>
+    {% endif %}
+  </div>
+
+  <div class="card overflow-hidden">
+    <div class="px-5 py-4 border-b border-white/[0.06]">
+      <h2 class="font-semibold text-slate-100">Shared with me</h2>
+      <p class="text-xs muted mt-0.5">Active items others granted to you</p>
+    </div>
+    {% if received %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="text-left text-slate-400 border-b border-white/[0.06]">
+          <th class="px-5 py-3 font-medium">From</th><th class="px-5 py-3 font-medium">Item</th><th class="px-5 py-3 font-medium">Permission</th><th class="px-5 py-3"></th>
+        </tr></thead>
+        <tbody>
+        {% for s in received %}
+        <tr class="border-b border-white/[0.04]">
+          <td class="px-5 py-3 text-slate-200">{{ s.owner.email }}</td>
+          <td class="px-5 py-3 muted">{% if s.document %}{{ s.document.original_name }}{% else %}{{ s.locker.name }} (locker){% endif %}</td>
+          <td class="px-5 py-3 muted">{{ s.get_permission_display }}</td>
+          <td class="px-5 py-3 text-right">
+            {% if s.document and s.permission == 'download' %}
+            <a href="{% url 'documents:download' s.document.pk %}" class="text-teal-400 hover:text-teal-300 font-medium">Download</a>
+            {% else %}<span class="text-xs muted">—</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-8 text-center"><p class="text-slate-200 font-medium">No shared items.</p><p class="muted text-sm mt-1">When someone shares with you, it will appear here.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

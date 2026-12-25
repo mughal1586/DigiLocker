@@ -5,4 +5,6 @@ app_name = 'sharing'
 
 urlpatterns = [
     path('', views.index, name='index'),
+    path('create/', views.create, name='create'),
+    path('<int:pk>/revoke/', views.revoke, name='revoke'),
 ]

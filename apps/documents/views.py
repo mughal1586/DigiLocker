@@ -9,6 +9,7 @@ from .forms import DocumentUploadForm
 from .models import Document
 from .services import encrypt_bytes, decrypt_bytes, sha256_hex
 from apps.audit.services import log_event
+from apps.sharing.models import user_can_access_document
 
 
 @login_required
@@ -55,7 +56,9 @@ def upload(request):
 
 @login_required
 def download(request, pk):
-    doc = get_object_or_404(Document, pk=pk, owner=request.user)
+    doc = get_object_or_404(Document, pk=pk)
+    if not user_can_access_document(request.user, doc, need='download'):
+        raise Http404()
     try:
         with doc.stored_file.open('rb') as fh:
             data = fh.read()

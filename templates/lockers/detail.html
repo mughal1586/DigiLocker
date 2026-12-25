@@ -11,6 +11,7 @@
   </div>
   <div class="flex gap-3">
     <a href="{% url 'documents:upload' %}?locker={{ locker.pk }}" class="btn btn-primary">Upload document</a>
+    <a href="{% url 'sharing:create' %}?locker={{ locker.pk }}" class="btn btn-ghost">Share locker</a>
     <a href="{% url 'lockers:edit' locker.pk %}" class="btn btn-ghost">Edit</a>
   </div>
 </div>
