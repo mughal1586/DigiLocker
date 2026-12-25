@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.core.files.base import ContentFile
 
 from apps.lockers.models import Locker
@@ -9,6 +10,8 @@ from .forms import DocumentUploadForm
 from .models import Document
 from .services import encrypt_bytes, decrypt_bytes, sha256_hex
 from apps.audit.services import log_event
+from apps.notifications.models import Notification
+from apps.notifications.services import notify
 from apps.sharing.models import user_can_access_document
 from apps.temporary_access.models import consume_temporary_access, temporary_access_denial_reason
 
@@ -79,6 +82,14 @@ def download(request, pk):
         log_event(request, 'temp_access.use', actor=request.user, target=doc, metadata={
             'grant_id': consumed.pk, 'document_id': doc.pk,
         })
+    if doc.owner_id != request.user.id:
+        notify(
+            doc.owner,
+            Notification.KIND_DOCUMENT_ACTIVITY,
+            'Document downloaded',
+            f'Another user downloaded "{doc.original_name}" from your locker.',
+            link=reverse('notifications:index'),
+        )
     resp = HttpResponse(content, content_type=doc.content_type or 'application/octet-stream')
     resp['Content-Disposition'] = f'attachment; filename="{doc.original_name}"'
     return resp

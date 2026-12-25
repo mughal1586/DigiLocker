@@ -53,7 +53,7 @@
         <a href="{% url 'contacts:index' %}" class="nav-link {% if request.resolver_match.app_name == 'contacts' %}active{% endif %}">Friends &amp; Groups</a>
         <a href="{% url 'links:index' %}" class="nav-link {% if request.resolver_match.app_name == 'links' %}active{% endif %}">Secure Links</a>
         <a href="{% url 'audit:index' %}" class="nav-link {% if request.resolver_match.app_name == 'audit' %}active{% endif %}">Audit Log</a>
-        <a href="{% url 'notifications:index' %}" class="nav-link {% if request.resolver_match.app_name == 'notifications' %}active{% endif %}">Notifications</a>
+        <a href="{% url 'notifications:index' %}" class="nav-link flex items-center justify-between {% if request.resolver_match.app_name == 'notifications' %}active{% endif %}"><span>Notifications</span>{% if unread_notifications_count %}<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-teal-500/15 text-teal-300">{{ unread_notifications_count }}</span>{% endif %}</a>
         <div class="pt-4 mt-4 border-t border-white/[0.06]">
           <a href="{% url 'accounts:profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">Profile & Security</a>
         </div>

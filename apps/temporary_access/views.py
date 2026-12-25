@@ -1,10 +1,13 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from apps.audit.services import log_event
+from apps.notifications.models import Notification
+from apps.notifications.services import notify
 from .forms import TemporaryAccessForm
 from .models import TemporaryAccess
 
@@ -29,6 +32,13 @@ def create(request):
                 'one_time': grant.one_time,
                 'expires_at': grant.expires_at.isoformat(),
             })
+            notify(
+                grant.recipient,
+                Notification.KIND_TEMP_ACCESS,
+                'Temporary access granted',
+                'Temporary access to a document or locker was granted to you. Check its expiry time in your shared items.',
+                link=reverse('sharing:index'),
+            )
             messages.success(request, 'Temporary access granted.')
             return redirect('temporary_access:index')
     else:
@@ -49,5 +59,12 @@ def revoke(request, pk):
         grant.revoked_at = timezone.now()
         grant.save(update_fields=['revoked_at'])
         log_event(request, 'temp_access.revoke', actor=request.user, metadata={'grant_id': grant.pk})
+        notify(
+            grant.recipient,
+            Notification.KIND_TEMP_ACCESS,
+            'Temporary access revoked',
+            'The owner revoked your temporary access. Access is denied immediately.',
+            link=reverse('notifications:index'),
+        )
         messages.success(request, 'Temporary access revoked immediately.')
     return redirect('temporary_access:index')

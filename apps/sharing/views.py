@@ -1,10 +1,13 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from apps.audit.services import log_event
+from apps.notifications.models import Notification
+from apps.notifications.services import notify
 from .forms import ShareForm
 from .models import Share, active_shares
 
@@ -26,6 +29,13 @@ def create(request):
                 'share_id': share.pk, 'recipient_id': share.recipient_id,
                 'target': share.target_type, 'permission': share.permission,
             })
+            notify(
+                share.recipient,
+                Notification.KIND_SHARE,
+                'New item shared with you',
+                'A document or locker was shared with you on DigiLocker. Sign in to view it.',
+                link=reverse('sharing:index'),
+            )
             messages.success(request, 'Share created.')
             return redirect('sharing:index')
     else:

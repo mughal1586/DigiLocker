@@ -6,7 +6,7 @@ from django.contrib.auth.views import (
     PasswordResetView, PasswordResetDoneView, PasswordResetConfirmView, PasswordResetCompleteView,
 )
 from django.shortcuts import redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.views.decorators.http import require_POST
 
 from .forms import RegisterForm, LoginForm, ProfileForm, StyledPasswordChangeForm, OTPForm, ResendVerificationForm
@@ -14,6 +14,8 @@ from .mfa import generate_secret, verify_code, provisioning_uri, qr_data_uri
 from .emails import send_verification_email
 from .tokens import user_from_uidb64, check_email_verification_token
 from apps.audit.services import log_event
+from apps.notifications.models import Notification
+from apps.notifications.services import notify, handle_successful_login, handle_failed_login
 
 User = get_user_model()
 
@@ -36,11 +38,14 @@ class UserLoginView(LoginView):
             log_event(self.request, 'auth.login.mfa_challenge', actor=user)
             return redirect('accounts:mfa_verify')
         response = super().form_valid(form)
+        handle_successful_login(self.request, self.request.user)
         log_event(self.request, 'auth.login.success', actor=self.request.user)
         return response
 
     def form_invalid(self, form):
-        log_event(self.request, 'auth.login.failed', metadata={'username': form.data.get('username', '')[:150]})
+        username = form.data.get('username', '')[:150]
+        log_event(self.request, 'auth.login.failed', metadata={'username': username})
+        handle_failed_login(self.request, username)
         return super().form_invalid(form)
 
 
@@ -116,6 +121,19 @@ class UserPasswordChangeView(PasswordChangeView):
     form_class = StyledPasswordChangeForm
     success_url = reverse_lazy('accounts:password_change_done')
 
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        log_event(self.request, 'auth.password.changed', actor=self.request.user)
+        notify(
+            self.request.user,
+            Notification.KIND_SECURITY,
+            'Password changed',
+            'Your DigiLocker password was changed. If you did not do this, reset your password immediately.',
+            link=reverse('accounts:profile'),
+            is_security=True,
+        )
+        return response
+
 
 class UserPasswordChangeDoneView(PasswordChangeDoneView):
     template_name = 'accounts/password_change_done.html'
@@ -135,6 +153,18 @@ class UserPasswordResetDoneView(PasswordResetDoneView):
 class UserPasswordResetConfirmView(PasswordResetConfirmView):
     template_name = 'accounts/password_reset_confirm.html'
     success_url = reverse_lazy('accounts:password_reset_complete')
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        notify(
+            form.user,
+            Notification.KIND_SECURITY,
+            'Password reset',
+            'Your DigiLocker password was reset. If you did not do this, contact the administrator immediately.',
+            link=reverse('accounts:login'),
+            is_security=True,
+        )
+        return response
 
 
 class UserPasswordResetCompleteView(PasswordResetCompleteView):
@@ -161,6 +191,14 @@ def mfa_setup_view(request):
                 request.user.save(update_fields=['mfa_secret', 'mfa_enabled'])
                 request.session.pop('mfa_setup_secret', None)
                 log_event(request, 'auth.mfa.enabled', actor=request.user)
+                notify(
+                    request.user,
+                    Notification.KIND_SECURITY,
+                    'Two-factor authentication enabled',
+                    'Two-factor authentication was enabled for your account. If you did not do this, secure your account immediately.',
+                    link=reverse('accounts:profile'),
+                    is_security=True,
+                )
                 messages.success(request, 'Multi-factor authentication enabled.')
                 return redirect('accounts:profile')
             form.add_error('code', 'Invalid code. Please try again.')
@@ -185,6 +223,7 @@ def mfa_verify_view(request):
                 request.session.pop('mfa_pending_user_id', None)
                 next_url = request.session.pop('mfa_next', None) or reverse_lazy('dashboard:index')
                 log_event(request, 'auth.login.mfa_success', actor=user)
+                handle_successful_login(request, user)
                 messages.success(request, 'Signed in securely with MFA.')
                 return redirect(next_url)
             form.add_error('code', 'Invalid authentication code.')
@@ -200,5 +239,13 @@ def mfa_disable_view(request):
     request.user.mfa_secret = ''
     request.user.save(update_fields=['mfa_enabled', 'mfa_secret'])
     log_event(request, 'auth.mfa.disabled', actor=request.user)
+    notify(
+        request.user,
+        Notification.KIND_SECURITY,
+        'Two-factor authentication disabled',
+        'Two-factor authentication was disabled for your account. If you did not do this, re-enable it immediately.',
+        link=reverse('accounts:profile'),
+        is_security=True,
+    )
     messages.success(request, 'Multi-factor authentication disabled.')
     return redirect('accounts:profile')
