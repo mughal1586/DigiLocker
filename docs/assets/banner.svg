@@ -1,112 +1,100 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-label="DigiLocker - Secure Digital Locker">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-label="DigiLocker">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0b1220"/>
-      <stop offset="55%" stop-color="#0f1724"/>
-      <stop offset="100%" stop-color="#0b1320"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0a101a"/>
+      <stop offset="100%" stop-color="#101827"/>
     </linearGradient>
-    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#2dd4bf"/>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#34d399"/>
       <stop offset="100%" stop-color="#14b8a6"/>
     </linearGradient>
-    <linearGradient id="accent2" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.9"/>
-      <stop offset="100%" stop-color="#60a5fa" stop-opacity="0.9"/>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#2dd4bf" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0"/>
     </linearGradient>
-    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="6" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
+    <radialGradient id="glow1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#000000" flood-opacity="0.35"/>
     </filter>
-    <filter id="soft" x="-10%" y="-20%" width="130%" height="160%">
-      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity="0.35"/>
-    </filter>
-    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#ffffff" stroke-opacity="0.03" stroke-width="1"/>
-    </pattern>
   </defs>
 
-  <!-- Background -->
-  <rect width="1200" height="360" rx="28" fill="url(#bg)"/>
-  <rect width="1200" height="360" rx="28" fill="url(#grid)"/>
+  <rect width="1200" height="420" rx="0" fill="url(#bg)"/>
 
-  <!-- Decorative glows -->
-  <circle cx="980" cy="90" r="160" fill="#2dd4bf" fill-opacity="0.10"/>
-  <circle cx="1060" cy="260" r="140" fill="#3b82f6" fill-opacity="0.08"/>
-  <circle cx="180" cy="300" r="120" fill="#2dd4bf" fill-opacity="0.06"/>
+  <!-- soft background glows -->
+  <ellipse cx="600" cy="120" rx="320" ry="180" fill="url(#glow1)"/>
+  <ellipse cx="860" cy="260" rx="220" ry="140" fill="url(#glow2)"/>
 
-  <!-- Accent line -->
-  <rect x="72" y="72" width="56" height="4" rx="2" fill="url(#accent2)"/>
+  <!-- subtle top/bottom lines -->
+  <rect x="180" y="44" width="840" height="1" fill="url(#line)" opacity="0.7"/>
+  <rect x="180" y="376" width="840" height="1" fill="url(#line)" opacity="0.35"/>
 
-  <!-- Icon -->
-  <g transform="translate(72,100)" filter="url(#soft)">
-    <rect x="0" y="0" width="72" height="72" rx="20" fill="#111a27" stroke="#2dd4bf" stroke-opacity="0.35"/>
-    <rect x="1" y="1" width="70" height="70" rx="19" fill="none" stroke="#ffffff" stroke-opacity="0.06"/>
-    <g transform="translate(18,16)" stroke="url(#accent)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
-      <path d="M18 2l13 7v9c0 9-5.5 13-13 16C10.5 31 5 27 5 18V9l13-7z"/>
-      <path d="m13 18 3.2 3.2L23 14"/>
+  <!-- center icon -->
+  <g transform="translate(552,78)">
+    <rect x="0" y="0" width="96" height="96" rx="28" fill="#121c2a" stroke="#2dd4bf" stroke-opacity="0.35" stroke-width="1.5"/>
+    <rect x="10" y="10" width="76" height="76" rx="22" fill="none" stroke="#ffffff" stroke-opacity="0.05"/>
+    <g transform="translate(24,20)" fill="none" stroke="url(#teal)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M24 3l18 9v12c0 12.5-7.5 18.5-18 22.5C13.5 42.5 6 36.5 6 24V12l18-9z"/>
+      <path d="m17 24 4.5 4.5L31 19"/>
     </g>
   </g>
 
-  <!-- Title -->
-  <text x="164" y="138" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="44" font-weight="700" fill="#f3f7fb" letter-spacing="-0.5">DigiLocker</text>
-  <text x="164" y="170" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="20" font-weight="500" fill="#8fa0b5">Secure Digital Locker</text>
+  <!-- wordmark -->
+  <text x="600" y="235" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="72" font-weight="700" fill="#f5f7fa" letter-spacing="-1">DigiLocker</text>
+  <text x="600" y="272" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="600" fill="#7ddfd2" letter-spacing="5">SECURE DIGITAL LOCKER</text>
 
-  <!-- Tagline -->
-  <text x="72" y="232" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="500" fill="#d7e2ee">Store, share, and protect your documents with confidence.</text>
-  <text x="72" y="264" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="400" fill="#8fa0b5">Encrypted storage · Controlled sharing · Expiring links · Audit trail</text>
+  <!-- description -->
+  <text x="600" y="318" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#aab7c7">Encrypted storage. Controlled sharing. Complete peace of mind.</text>
 
-  <!-- Feature pills -->
-  <g font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#bfeee8">
-    <g transform="translate(72,292)">
-      <rect x="0" y="0" width="132" height="34" rx="17" fill="#132126" stroke="#2dd4bf" stroke-opacity="0.22"/>
-      <circle cx="18" cy="17" r="3" fill="#2dd4bf"/>
-      <text x="30" y="22">Encrypted at rest</text>
+  <!-- small trust row -->
+  <g font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#93a4b8">
+    <g transform="translate(330,344)">
+      <circle cx="0" cy="-4" r="3" fill="#2dd4bf"/>
+      <text x="12" y="0">End-to-end protection</text>
     </g>
-    <g transform="translate(214,292)">
-      <rect x="0" y="0" width="148" height="34" rx="17" fill="#132126" stroke="#2dd4bf" stroke-opacity="0.22"/>
-      <circle cx="18" cy="17" r="3" fill="#2dd4bf"/>
-      <text x="30" y="22">Granular permissions</text>
+    <g transform="translate(520,344)">
+      <circle cx="0" cy="-4" r="3" fill="#2dd4bf"/>
+      <text x="12" y="0">Permission control</text>
     </g>
-    <g transform="translate(372,292)">
-      <rect x="0" y="0" width="118" height="34" rx="17" fill="#132126" stroke="#2dd4bf" stroke-opacity="0.22"/>
-      <circle cx="18" cy="17" r="3" fill="#2dd4bf"/>
-      <text x="30" y="22">Secure links</text>
-    </g>
-    <g transform="translate(500,292)">
-      <rect x="0" y="0" width="126" height="34" rx="17" fill="#132126" stroke="#2dd4bf" stroke-opacity="0.22"/>
-      <circle cx="18" cy="17" r="3" fill="#2dd4bf"/>
-      <text x="30" y="22">Activity audit</text>
+    <g transform="translate(690,344)">
+      <circle cx="0" cy="-4" r="3" fill="#2dd4bf"/>
+      <text x="12" y="0">Auditable access</text>
     </g>
   </g>
 
-  <!-- Right-side abstract vault card -->
-  <g transform="translate(760,64)" filter="url(#soft)">
-    <rect x="0" y="0" width="360" height="232" rx="22" fill="#111925" stroke="#ffffff" stroke-opacity="0.08"/>
-    <rect x="1" y="1" width="358" height="230" rx="21" fill="none" stroke="#2dd4bf" stroke-opacity="0.10"/>
-    <text x="28" y="42" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#8fa0b5" letter-spacing="1.2">YOUR VAULT</text>
-    <g transform="translate(28,66)">
-      <rect x="0" y="0" width="304" height="52" rx="14" fill="#0d1420" stroke="#ffffff" stroke-opacity="0.06"/>
-      <rect x="14" y="14" width="24" height="24" rx="8" fill="#132a2a"/>
-      <path d="M21 26h10M21 30h7" stroke="#5eead4" stroke-width="1.6" stroke-linecap="round"/>
-      <text x="50" y="24" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#e8eef6">Personal Documents</text>
-      <text x="50" y="40" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#7f93a8">Encrypted · Private</text>
-      <circle cx="282" cy="26" r="5" fill="#2dd4bf"/>
-    </g>
-    <g transform="translate(28,128)">
-      <rect x="0" y="0" width="304" height="52" rx="14" fill="#0d1420" stroke="#ffffff" stroke-opacity="0.06"/>
-      <rect x="14" y="14" width="24" height="24" rx="8" fill="#16233a"/>
-      <path d="M22 30l3-3 3 3 5-6" stroke="#93c5fd" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <text x="50" y="24" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#e8eef6">Shared with control</text>
-      <text x="50" y="40" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#7f93a8">Permissions · Expiry</text>
-      <circle cx="282" cy="26" r="5" fill="#60a5fa"/>
-    </g>
-    <g transform="translate(28,194)">
-      <text x="0" y="14" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#7f93a8">Access monitored in real time</text>
-      <rect x="190" y="2" width="114" height="18" rx="9" fill="#132a2a" stroke="#2dd4bf" stroke-opacity="0.2"/>
-      <text x="210" y="15" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#7ee9dc">AUDIT READY</text>
-    </g>
+  <!-- side decorative frames -->
+  <g opacity="0.55" stroke="#ffffff" stroke-opacity="0.07" fill="none">
+    <rect x="72" y="92" width="210" height="236" rx="18"/>
+    <rect x="918" y="92" width="210" height="236" rx="18"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#8ea0b5">
+    <text x="100" y="132" font-size="11" letter-spacing="2" fill="#6f8298">PRIVATE</text>
+    <rect x="100" y="150" width="154" height="38" rx="10" fill="#111a27" stroke="#ffffff" stroke-opacity="0.06"/>
+    <text x="118" y="174" font-size="13" fill="#dbe5ef">Documents</text>
+    <circle cx="236" cy="169" r="4" fill="#2dd4bf"/>
+    <rect x="100" y="198" width="154" height="38" rx="10" fill="#111a27" stroke="#ffffff" stroke-opacity="0.06"/>
+    <text x="118" y="222" font-size="13" fill="#dbe5ef">Identity files</text>
+    <circle cx="236" cy="217" r="4" fill="#2dd4bf"/>
+    <rect x="100" y="246" width="154" height="38" rx="10" fill="#111a27" stroke="#ffffff" stroke-opacity="0.06"/>
+    <text x="118" y="270" font-size="13" fill="#dbe5ef">Shared safely</text>
+    <circle cx="236" cy="265" r="4" fill="#60a5fa"/>
+
+    <text x="946" y="132" font-size="11" letter-spacing="2" fill="#6f8298">ACTIVITY</text>
+    <rect x="946" y="150" width="154" height="38" rx="10" fill="#111a27" stroke="#ffffff" stroke-opacity="0.06"/>
+    <text x="964" y="174" font-size="13" fill="#dbe5ef">File accessed</text>
+    <text x="1062" y="174" font-size="11" fill="#7ddfd2">now</text>
+    <rect x="946" y="198" width="154" height="38" rx="10" fill="#111a27" stroke="#ffffff" stroke-opacity="0.06"/>
+    <text x="964" y="222" font-size="13" fill="#dbe5ef">Link shared</text>
+    <text x="1062" y="222" font-size="11" fill="#93a4b8">2m</text>
+    <rect x="946" y="246" width="154" height="38" rx="10" fill="#111a27" stroke="#ffffff" stroke-opacity="0.06"/>
+    <text x="964" y="270" font-size="13" fill="#dbe5ef">Permission set</text>
+    <text x="1062" y="270" font-size="11" fill="#93a4b8">5m</text>
   </g>
 </svg>
