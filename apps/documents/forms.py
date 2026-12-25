@@ -57,3 +57,15 @@ class DocumentUploadForm(forms.Form):
             except UnicodeDecodeError:
                 raise forms.ValidationError('Text file must be valid UTF-8 text.')
         return f
+
+
+class DocumentEditForm(forms.Form):
+    original_name = forms.CharField(max_length=255, label='File name')
+
+    def clean_original_name(self):
+        name = (self.cleaned_data['original_name'] or '').strip()
+        if not name:
+            raise forms.ValidationError('Enter a file name.')
+        if any(ch in name for ch in ('/', '\\', '\x00', '\n', '\r')):
+            raise forms.ValidationError('File name contains invalid characters.')
+        return name[:255]

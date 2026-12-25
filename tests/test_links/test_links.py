@@ -138,3 +138,29 @@ def test_cannot_create_link_for_others_document(client, fernet_key):
     res = client.post(reverse('links:create'), {'document': doc.pk, 'expires_at': future(), 'max_uses': 2})
     assert res.status_code == 200
     assert not SecureLink.objects.exists()
+
+
+@pytest.mark.django_db
+def test_password_link_rate_limited_after_failed_attempts(client, fernet_key):
+    from django.core.cache import cache
+    from apps.audit.models import AuditEvent
+    cache.clear()
+    owner = make_owner()
+    doc = upload_doc(client, owner)
+    client.post(reverse('links:create'), {
+        'document': doc.pk, 'expires_at': future(), 'max_uses': 5, 'password': 'LinkPass123!',
+    })
+    link = SecureLink.objects.get(owner=owner)
+    client.logout()
+    for i in range(5):
+        res = client.post(reverse('public_links:public_link', args=[link.token]), {'password': f'wrong{i}'})
+        assert res.status_code == 200
+        assert cache.get(f'link_pw_fail:{link.token}:127.0.0.1') == i + 1
+    # even the correct password is blocked during the throttle window
+    res = client.post(reverse('public_links:public_link', args=[link.token]), {'password': 'LinkPass123!'})
+    assert res.status_code == 429
+    assert b'Too many failed attempts' in res.content
+    assert AuditEvent.objects.filter(action='link.password_throttled').exists()
+    # download still denied
+    res = client.get(reverse('public_links:public_download', args=[link.token]))
+    assert res.status_code == 302

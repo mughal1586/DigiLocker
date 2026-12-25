@@ -10,10 +10,27 @@ from apps.lockers.models import Locker
 class Share(models.Model):
     PERM_VIEW = 'view'
     PERM_DOWNLOAD = 'download'
+    PERM_EDIT = 'edit'
+    PERM_RESHARE = 'reshare'
     PERMISSION_CHOICES = [
         (PERM_VIEW, 'View only'),
         (PERM_DOWNLOAD, 'View & download'),
+        (PERM_EDIT, 'View, download & edit'),
+        (PERM_RESHARE, 'Full access incl. re-share'),
     ]
+    PERMISSION_RANK = {
+        PERM_VIEW: 1,
+        PERM_DOWNLOAD: 2,
+        PERM_EDIT: 3,
+        PERM_RESHARE: 4,
+    }
+    NEED_RANK = {
+        'view': 1,
+        'download': 2,
+        'edit': 3,
+        'reshare': 4,
+    }
+    RESHARE_GRANTABLE = [PERM_VIEW, PERM_DOWNLOAD, PERM_EDIT]
 
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='shares_given')
     recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='shares_received')
@@ -56,6 +73,20 @@ class Share(models.Model):
     def target_type(self) -> str:
         return 'document' if self.document_id else 'locker'
 
+    @property
+    def target_owner_id(self):
+        if self.document_id:
+            return self.document.owner_id
+        return self.locker.owner_id
+
+    @property
+    def is_direct(self) -> bool:
+        return self.owner_id == self.target_owner_id
+
+    @property
+    def is_expired(self) -> bool:
+        return self.expires_at is not None and self.expires_at <= timezone.now()
+
 
 def active_shares():
     now = timezone.now()
@@ -64,39 +95,112 @@ def active_shares():
     )
 
 
-def user_can_access_document(user, document, need='view') -> bool:
-    """Object-level authorization helper for documents."""
-    if not user or not user.is_authenticated:
-        return False
-    if getattr(document, 'deleted_at', None) is not None:
-        return False
-    if getattr(getattr(document, 'locker', None), 'deleted_at', None) is not None:
-        return False
-    if document.owner_id == user.id:
-        return True
-    from apps.temporary_access.models import active_temporary_accesses, TemporaryAccess
+def permission_rank(permission) -> int:
+    return Share.PERMISSION_RANK.get(permission, 0)
 
+
+def _resharer_has_document_reshare(resharer_id, document) -> bool:
     target_filter = Q(document=document)
     if document.locker_id:
         target_filter |= Q(locker_id=document.locker_id)
-    shares = active_shares().filter(recipient=user).filter(target_filter)
-    grants = active_temporary_accesses().filter(recipient=user).filter(target_filter)
-    if need == 'download':
-        return shares.filter(permission=Share.PERM_DOWNLOAD).exists() or grants.filter(
-            permission=TemporaryAccess.PERM_DOWNLOAD
-        ).exists()
-    return shares.exists() or grants.exists()
+    return active_shares().filter(
+        owner_id=document.owner_id, recipient_id=resharer_id,
+        permission=Share.PERM_RESHARE,
+    ).filter(target_filter).exists()
 
 
-def user_can_access_locker(user, locker) -> bool:
+def _resharer_has_locker_reshare(resharer_id, locker) -> bool:
+    return active_shares().filter(
+        owner_id=locker.owner_id, recipient_id=resharer_id,
+        locker=locker, permission=Share.PERM_RESHARE,
+    ).exists()
+
+
+def effective_document_permission(user, document):
+    """Return the highest effective permission for a document, or None."""
     if not user or not user.is_authenticated:
-        return False
+        return None
+    if getattr(document, 'deleted_at', None) is not None:
+        return None
+    locker = getattr(document, 'locker', None)
     if getattr(locker, 'deleted_at', None) is not None:
-        return False
-    if locker.owner_id == user.id:
-        return True
-    from apps.temporary_access.models import active_temporary_accesses
+        return None
+    if document.owner_id == user.id:
+        return 'owner'
 
-    if active_shares().filter(recipient=user, locker=locker).exists():
+    best = None
+    best_rank = 0
+    target_filter = Q(document=document)
+    if document.locker_id:
+        target_filter |= Q(locker_id=document.locker_id)
+    for share in active_shares().filter(recipient=user).filter(target_filter):
+        if share.owner_id == document.owner_id:
+            candidate = share.permission
+        elif _resharer_has_document_reshare(share.owner_id, document):
+            # Re-shares cannot propagate re-share permission further.
+            candidate = share.permission if share.permission in Share.RESHARE_GRANTABLE else Share.PERM_EDIT
+        else:
+            continue
+        rank = permission_rank(candidate)
+        if rank > best_rank:
+            best, best_rank = candidate, rank
+
+    from apps.temporary_access.models import active_temporary_accesses
+    for grant in active_temporary_accesses().filter(recipient=user).filter(target_filter):
+        candidate = grant.permission
+        if candidate not in (Share.PERM_VIEW, Share.PERM_DOWNLOAD):
+            candidate = Share.PERM_VIEW
+        rank = permission_rank(candidate)
+        if rank > best_rank:
+            best, best_rank = candidate, rank
+    return best
+
+
+def effective_locker_permission(user, locker):
+    """Return the highest effective permission for a locker, or None."""
+    if not user or not user.is_authenticated:
+        return None
+    if getattr(locker, 'deleted_at', None) is not None:
+        return None
+    if locker.owner_id == user.id:
+        return 'owner'
+
+    best = None
+    best_rank = 0
+    for share in active_shares().filter(recipient=user, locker=locker):
+        if share.owner_id == locker.owner_id:
+            candidate = share.permission
+        elif _resharer_has_locker_reshare(share.owner_id, locker):
+            candidate = share.permission if share.permission in Share.RESHARE_GRANTABLE else Share.PERM_EDIT
+        else:
+            continue
+        rank = permission_rank(candidate)
+        if rank > best_rank:
+            best, best_rank = candidate, rank
+
+    from apps.temporary_access.models import active_temporary_accesses
+    for grant in active_temporary_accesses().filter(recipient=user, locker=locker):
+        candidate = grant.permission
+        if candidate not in (Share.PERM_VIEW, Share.PERM_DOWNLOAD):
+            candidate = Share.PERM_VIEW
+        rank = permission_rank(candidate)
+        if rank > best_rank:
+            best, best_rank = candidate, rank
+    return best
+
+
+def permission_satisfies(permission, need: str) -> bool:
+    if permission is None:
+        return False
+    if permission == 'owner':
         return True
-    return active_temporary_accesses().filter(recipient=user, locker=locker).exists()
+    return permission_rank(permission) >= Share.NEED_RANK.get(need, 1)
+
+
+def user_can_access_document(user, document, need='view') -> bool:
+    """Object-level authorization helper for documents."""
+    return permission_satisfies(effective_document_permission(user, document), need)
+
+
+def user_can_access_locker(user, locker, need='view') -> bool:
+    return permission_satisfies(effective_locker_permission(user, locker), need)

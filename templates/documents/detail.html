@@ -14,6 +14,8 @@
       </div>
       <div class="flex flex-wrap gap-2 shrink-0">
         {% if can_download %}<a href="{% url 'documents:download' doc.pk %}" class="btn btn-primary !py-2">Download</a>{% endif %}
+        {% if can_edit %}<a href="{% url 'documents:edit' doc.pk %}" class="btn btn-ghost !py-2">Edit name</a>{% endif %}
+        {% if can_reshare %}<a href="{% url 'sharing:create' %}?document={{ doc.pk }}" class="btn btn-ghost !py-2">Share</a>{% endif %}
         {% if is_owner %}<a href="{% url 'documents:delete' doc.pk %}" class="btn btn-ghost !py-2 !text-rose-300">Delete</a>{% endif %}
       </div>
     </div>

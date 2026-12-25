@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}{{ locker.name }} · Shared locker · DigiLocker{% endblock %}
+{% block page_title %}Shared Locker{% endblock %}
+{% block page_subtitle %}{{ locker.name }}{% endblock %}
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
+  <div>
+    <a href="{% url 'sharing:index' %}" class="text-sm text-teal-400 hover:text-teal-300">← Back to sharing</a>
+    <div class="flex items-center gap-2 flex-wrap mt-3">
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">{{ locker.name }}</h1>
+      <span class="text-[10px] uppercase tracking-wide font-bold px-2 py-0.5 rounded-full bg-white/[0.06] text-slate-300">{{ locker.get_category_display }}</span>
+      <span class="text-[10px] uppercase tracking-wide font-bold px-2 py-0.5 rounded-full bg-teal-500/10 text-teal-300">Shared with you · {{ permission }}</span>
+    </div>
+    <p class="muted mt-1 text-sm">{{ locker.description|default:"No description" }}</p>
+    <p class="text-xs muted mt-2">Owner: {{ locker.owner.get_full_name|default:locker.owner.username }}</p>
+  </div>
+  <div class="flex flex-wrap gap-2 shrink-0">
+    {% if can_edit %}<a href="{% url 'lockers:shared_edit' locker.pk %}" class="btn btn-ghost !py-2">Edit locker</a>{% endif %}
+    {% if can_reshare %}<a href="{% url 'sharing:create' %}?locker={{ locker.pk }}" class="btn btn-ghost !py-2">Re-share</a>{% endif %}
+  </div>
+</div>
+
+<div class="card overflow-hidden">
+  <div class="px-5 py-4 border-b border-white/[0.06]">
+    <h2 class="font-semibold text-slate-100">Documents</h2>
+    <p class="text-xs muted mt-0.5">Access to each document is checked on every request against the permissions granted to you.</p>
+  </div>
+  {% if documents %}
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead><tr class="text-left text-slate-400 border-b border-white/[0.06]">
+        <th class="px-5 py-3 font-medium">Name</th><th class="px-5 py-3 font-medium">Type</th><th class="px-5 py-3 font-medium">Size</th><th class="px-5 py-3 font-medium">Uploaded</th><th class="px-5 py-3"></th>
+      </tr></thead>
+      <tbody>
+      {% for doc, can_download in documents %}
+        <tr class="border-b border-white/[0.04]">
+          <td class="px-5 py-3 text-slate-200 font-medium"><a class="hover:text-teal-300" href="{% url 'documents:detail' doc.pk %}">{{ doc.original_name }}</a></td>
+          <td class="px-5 py-3 muted">{{ doc.content_type }}</td>
+          <td class="px-5 py-3 muted">{{ doc.size_bytes|filesizeformat }}</td>
+          <td class="px-5 py-3 muted">{{ doc.uploaded_at|date:"M j, Y H:i" }}</td>
+          <td class="px-5 py-3 text-right whitespace-nowrap">
+            <a href="{% url 'documents:detail' doc.pk %}" class="text-slate-300 hover:text-slate-100 mr-3">View</a>
+            {% if can_download %}<a href="{% url 'documents:download' doc.pk %}" class="text-teal-400 hover:text-teal-300">Download</a>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="p-10 text-center"><p class="text-slate-200 font-medium">This locker has no documents.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

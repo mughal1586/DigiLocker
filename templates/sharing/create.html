@@ -5,7 +5,7 @@
   <div class="mb-6"><a href="{% url 'sharing:index' %}" class="text-sm text-teal-400 hover:text-teal-300">← Back to sharing</a></div>
   <div class="card p-7">
     <h1 class="text-2xl font-bold text-slate-100">Share an item</h1>
-    <p class="muted text-sm mt-1 mb-6">Choose a document or whole locker. Recipients must be verified users.</p>
+    <p class="muted text-sm mt-1 mb-6">Choose a document or whole locker. Recipients must be verified users. Items you received with re-share permission can be re-shared, but re-shares cannot grant re-share permission.</p>
     {% if form.non_field_errors %}<div class="mb-4 rounded-xl px-4 py-3 text-sm bg-rose-500/10 border border-rose-500/20 text-rose-300">{{ form.non_field_errors }}</div>{% endif %}
     <form method="post" class="space-y-5">
       {% csrf_token %}
@@ -40,8 +40,9 @@
         <div>
           <label class="text-sm text-slate-300 mb-1.5 block" for="id_permission">Permission</label>
           <select class="input" name="permission" id="id_permission">
-            <option value="view" {% if form.permission.value == 'view' %}selected{% endif %}>View only</option>
-            <option value="download" {% if form.permission.value == 'download' %}selected{% endif %}>View &amp; download</option>
+            {% for value, label in form.fields.permission.choices %}
+            <option value="{{ value }}" {% if form.permission.value == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
           </select>
         </div>
         <div>

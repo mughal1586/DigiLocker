@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -10,6 +11,9 @@ from django.views.decorators.http import require_POST
 from .forms import LockerForm
 from .models import Locker
 from apps.audit.services import log_event
+from apps.sharing.models import (
+    effective_locker_permission, permission_satisfies, user_can_access_document, user_can_access_locker,
+)
 
 
 def _recovery_cutoff():
@@ -117,3 +121,52 @@ def restore(request, pk):
     log_event(request, 'locker.restore', actor=request.user, target=locker, metadata={'locker_id': locker.pk, 'name': locker.name})
     messages.success(request, 'Locker restored.')
     return redirect('lockers:detail', pk=locker.pk)
+
+@login_required
+def shared_detail(request, pk):
+    """Read-only or edit view of a locker shared with the signed-in user."""
+    locker = get_object_or_404(Locker, pk=pk)
+    if locker.owner_id == request.user.id:
+        return redirect('lockers:detail', pk=locker.pk)
+    permission = effective_locker_permission(request.user, locker)
+    if permission is None:
+        raise Http404()
+    documents = [
+        (doc, user_can_access_document(request.user, doc, need='download'))
+        for doc in locker.documents.all()
+    ]
+    return render(request, 'lockers/shared_detail.html', {
+        'locker': locker,
+        'documents': documents,
+        'permission': permission,
+        'can_edit': permission_satisfies(permission, 'edit'),
+        'can_reshare': permission == 'reshare',
+    })
+
+
+@login_required
+def shared_edit(request, pk):
+    locker = get_object_or_404(Locker, pk=pk)
+    if locker.owner_id == request.user.id:
+        return redirect('lockers:edit', pk=locker.pk)
+    if not user_can_access_locker(request.user, locker, need='edit'):
+        raise Http404()
+    if request.method == 'POST':
+        form = LockerForm(request.POST, instance=locker)
+        if form.is_valid():
+            try:
+                form.save()
+            except Exception:
+                form.add_error('name', 'A locker with this name already exists.')
+            else:
+                log_event(request, 'locker.update.shared', actor=request.user, target=locker, metadata={
+                    'locker_id': locker.pk, 'name': locker.name, 'category': locker.category,
+                })
+                messages.success(request, 'Shared locker updated.')
+                return redirect('lockers:shared_detail', pk=locker.pk)
+    else:
+        form = LockerForm(instance=locker)
+    return render(request, 'lockers/form.html', {
+        'form': form, 'title': 'Edit shared locker', 'locker': locker,
+        'cancel_url': reverse('lockers:shared_detail', args=[locker.pk]),
+    })

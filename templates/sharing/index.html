@@ -6,7 +6,7 @@
 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
   <div>
     <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">Sharing</h1>
-    <p class="muted mt-1 text-sm">Grant least-privilege access and revoke it at any time.</p>
+    <p class="muted mt-1 text-sm">Grant least-privilege access, adjust permissions, and revoke it at any time.</p>
   </div>
   <a href="{% url 'sharing:create' %}" class="btn btn-primary">New share</a>
 </div>
@@ -15,7 +15,7 @@
   <div class="card overflow-hidden">
     <div class="px-5 py-4 border-b border-white/[0.06]">
       <h2 class="font-semibold text-slate-100">Shared by me</h2>
-      <p class="text-xs muted mt-0.5">Items you granted to others</p>
+      <p class="text-xs muted mt-0.5">Items you granted, plus any re-shares of your items</p>
     </div>
     {% if given %}
     <div class="overflow-x-auto">
@@ -26,9 +26,23 @@
         <tbody>
         {% for s in given %}
         <tr class="border-b border-white/[0.04]">
-          <td class="px-5 py-3 text-slate-200">{{ s.recipient.email }}</td>
+          <td class="px-5 py-3 text-slate-200">{{ s.recipient.email }}{% if not s.is_direct %}<div class="text-[11px] muted">via {{ s.owner.email }}</div>{% endif %}</td>
           <td class="px-5 py-3 muted">{% if s.document %}{{ s.document.original_name }}{% else %}{{ s.locker.name }} (locker){% endif %}</td>
-          <td class="px-5 py-3 muted">{{ s.get_permission_display }}</td>
+          <td class="px-5 py-3">
+            {% if s.is_active %}
+            <form method="post" action="{% url 'sharing:update_permission' s.pk %}" class="flex items-center gap-2">
+              {% csrf_token %}
+              <select name="permission" class="input !py-1.5 !text-xs !w-auto">
+                {% for value, label in permission_choices %}
+                {% if s.is_direct or value != 'reshare' %}
+                <option value="{{ value }}" {% if s.permission == value %}selected{% endif %}>{{ label }}</option>
+                {% endif %}
+                {% endfor %}
+              </select>
+              <button class="text-teal-400 hover:text-teal-300 text-xs font-medium" type="submit">Update</button>
+            </form>
+            {% else %}<span class="muted text-xs">{{ s.get_permission_display }}</span>{% endif %}
+          </td>
           <td class="px-5 py-3">
             {% if s.is_active %}<span class="text-emerald-400 text-xs font-semibold">Active</span>
             {% elif s.revoked_at %}<span class="text-rose-400 text-xs font-semibold">Revoked</span>
@@ -52,13 +66,13 @@
   <div class="card overflow-hidden">
     <div class="px-5 py-4 border-b border-white/[0.06]">
       <h2 class="font-semibold text-slate-100">Shared with me</h2>
-      <p class="text-xs muted mt-0.5">Active items others granted to you</p>
+      <p class="text-xs muted mt-0.5">Active shares and temporary grants others gave you</p>
     </div>
-    {% if received %}
+    {% if received or received_temp %}
     <div class="overflow-x-auto">
       <table class="w-full text-sm">
         <thead><tr class="text-left text-slate-400 border-b border-white/[0.06]">
-          <th class="px-5 py-3 font-medium">From</th><th class="px-5 py-3 font-medium">Item</th><th class="px-5 py-3 font-medium">Permission</th><th class="px-5 py-3"></th>
+          <th class="px-5 py-3 font-medium">From</th><th class="px-5 py-3 font-medium">Item</th><th class="px-5 py-3 font-medium">Permission</th><th class="px-5 py-3 font-medium">Expiry</th><th class="px-5 py-3"></th>
         </tr></thead>
         <tbody>
         {% for s in received %}
@@ -66,9 +80,24 @@
           <td class="px-5 py-3 text-slate-200">{{ s.owner.email }}</td>
           <td class="px-5 py-3 muted">{% if s.document %}{{ s.document.original_name }}{% else %}{{ s.locker.name }} (locker){% endif %}</td>
           <td class="px-5 py-3 muted">{{ s.get_permission_display }}</td>
-          <td class="px-5 py-3 text-right">
-            {% if s.document and s.permission == 'download' %}
-            <a href="{% url 'documents:download' s.document.pk %}" class="text-teal-400 hover:text-teal-300 font-medium">Download</a>
+          <td class="px-5 py-3 muted">{% if s.expires_at %}{{ s.expires_at|date:"M j, Y H:i" }}{% else %}—{% endif %}</td>
+          <td class="px-5 py-3 text-right whitespace-nowrap">
+            <a href="{{ s.open_url }}" class="text-teal-400 hover:text-teal-300 font-medium mr-3">{% if s.document %}View{% else %}Open locker{% endif %}</a>
+            {% if s.document and s.can_download %}<a href="{% url 'documents:download' s.document.pk %}" class="text-teal-400 hover:text-teal-300 font-medium">Download</a>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+        {% for g in received_temp %}
+        <tr class="border-b border-white/[0.04]">
+          <td class="px-5 py-3 text-slate-200">{{ g.owner.email }}</td>
+          <td class="px-5 py-3 muted">{% if g.document %}{{ g.document.original_name }}{% else %}{{ g.locker.name }} (locker){% endif %}</td>
+          <td class="px-5 py-3 muted">{{ g.get_permission_display }}{% if g.one_time %} · one-time{% endif %}
+            <span class="ml-1 text-[10px] font-bold uppercase {% if g.status == 'active' %}text-emerald-400{% elif g.status == 'used' %}text-amber-400{% else %}text-rose-400{% endif %}">{{ g.status_label }}</span>
+          </td>
+          <td class="px-5 py-3 muted">{{ g.expires_at|date:"M j, Y H:i" }}</td>
+          <td class="px-5 py-3 text-right whitespace-nowrap">
+            {% if g.status == 'active' %}
+              {% if g.document %}<a href="{% url 'documents:detail' g.document.pk %}" class="text-teal-400 hover:text-teal-300 font-medium mr-3">View</a>{% else %}<a href="{% url 'lockers:shared_detail' g.locker.pk %}" class="text-teal-400 hover:text-teal-300 font-medium">Open locker</a>{% endif %}
             {% else %}<span class="text-xs muted">—</span>{% endif %}
           </td>
         </tr>

@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.hashers import check_password
+from django.core.cache import cache
 from django.db import transaction
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -77,10 +78,21 @@ def public_link_view(request, token):
     if link.has_password and not request.session.get(_session_key(link)):
         error = None
         if request.method == 'POST':
+            ip = request.META.get('REMOTE_ADDR', 'unknown')
+            fail_key = f'link_pw_fail:{link.token}:{ip}'
+            attempts = cache.get(fail_key, 0)
+            if attempts >= 5:
+                log_event(request, 'link.password_throttled', metadata={'link_id': link.pk})
+                return render(request, 'links/public_password.html', {
+                    'link': link,
+                    'error': 'Too many failed attempts. Please try again in 15 minutes.',
+                }, status=429)
             password = request.POST.get('password', '')
             if check_password(password, link.password_hash):
+                cache.delete(fail_key)
                 request.session[_session_key(link)] = True
                 return redirect('public_links:public_link', token=link.token)
+            cache.set(fail_key, attempts + 1, 15 * 60)
             error = 'Incorrect password. Please try again.'
             log_event(request, 'link.password_failed', metadata={'link_id': link.pk})
         return render(request, 'links/public_password.html', {'link': link, 'error': error})

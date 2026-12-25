@@ -30,7 +30,7 @@
       </div>
       <div class="flex gap-3">
         <button class="btn btn-primary" type="submit">Save locker</button>
-        <a class="btn btn-ghost" href="{% url 'lockers:index' %}">Cancel</a>
+        <a class="btn btn-ghost" href="{% if cancel_url %}{{ cancel_url }}{% else %}{% url 'lockers:index' %}{% endif %}">Cancel</a>
       </div>
     </form>
   </div>

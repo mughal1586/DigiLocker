@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Edit document · DigiLocker{% endblock %}
+{% block content %}
+<div class="max-w-[560px] mx-auto">
+  <div class="mb-6"><a href="{% url 'documents:detail' doc.pk %}" class="text-sm text-teal-400 hover:text-teal-300">← Back to document</a></div>
+  <div class="card p-7">
+    <h1 class="text-2xl font-bold text-slate-100">Edit document name</h1>
+    <p class="muted text-sm mt-1 mb-6">The encrypted file contents are not changed. Only the display name is updated.</p>
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="text-sm text-slate-300 mb-1.5 block" for="id_original_name">File name</label>
+        <input class="input" type="text" name="original_name" id="id_original_name" maxlength="255" value="{{ form.original_name.value|default:'' }}" required autofocus>
+        {% if form.original_name.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.original_name.errors|striptags }}</p>{% endif %}
+      </div>
+      <div class="flex gap-3">
+        <button class="btn btn-primary" type="submit">Save changes</button>
+        <a class="btn btn-ghost" href="{% url 'documents:detail' doc.pk %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

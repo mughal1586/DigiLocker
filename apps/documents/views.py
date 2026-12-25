@@ -19,7 +19,7 @@ from apps.notifications.models import Notification
 from apps.notifications.services import notify
 from apps.sharing.models import user_can_access_document
 from apps.temporary_access.models import consume_temporary_access, temporary_access_denial_reason
-from .forms import DocumentUploadForm
+from .forms import DocumentEditForm, DocumentUploadForm
 from .models import Document
 from .services import EncryptionError, encrypt_bytes, decrypt_bytes, sha256_hex
 
@@ -146,6 +146,8 @@ def detail(request, pk):
         'doc': doc,
         'is_owner': is_owner,
         'can_download': user_can_access_document(request.user, doc, need='download'),
+        'can_edit': user_can_access_document(request.user, doc, need='edit'),
+        'can_reshare': user_can_access_document(request.user, doc, need='reshare'),
         'can_preview': doc.can_preview,
         'back_url': reverse('lockers:detail', args=[doc.locker_id]) if is_owner else reverse('sharing:index'),
     })
@@ -252,3 +254,32 @@ def restore(request, pk):
     log_event(request, 'document.restore', actor=request.user, target=doc, metadata={'document_id': doc.pk, 'name': doc.original_name})
     messages.success(request, 'Document restored.')
     return redirect('documents:detail', pk=doc.pk)
+
+@login_required
+def edit(request, pk):
+    doc = get_object_or_404(Document.objects.select_related('locker'), pk=pk)
+    if not user_can_access_document(request.user, doc, need='edit'):
+        raise Http404()
+    is_owner = doc.owner_id == request.user.id
+    if request.method == 'POST':
+        form = DocumentEditForm(request.POST)
+        if form.is_valid():
+            old_name = doc.original_name
+            doc.original_name = form.cleaned_data['original_name']
+            doc.save(update_fields=['original_name'])
+            log_event(request, 'document.update', actor=request.user, target=doc, metadata={
+                'document_id': doc.pk, 'old_name': old_name, 'new_name': doc.original_name,
+            })
+            if not is_owner:
+                notify(
+                    doc.owner,
+                    Notification.KIND_DOCUMENT_ACTIVITY,
+                    'Document edited',
+                    f'A user with edit permission renamed "{old_name}".',
+                    link=reverse('notifications:index'),
+                )
+            messages.success(request, 'Document updated.')
+            return redirect('documents:detail', pk=doc.pk)
+    else:
+        form = DocumentEditForm(initial={'original_name': doc.original_name})
+    return render(request, 'documents/edit.html', {'form': form, 'doc': doc})
