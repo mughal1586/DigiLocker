@@ -70,12 +70,18 @@ def user_can_access_document(user, document, need='view') -> bool:
         return False
     if document.owner_id == user.id:
         return True
-    shares = active_shares().filter(recipient=user).filter(
-        Q(document=document) | Q(locker_id=document.locker_id)
-    )
+    from apps.temporary_access.models import active_temporary_accesses, TemporaryAccess
+
+    target_filter = Q(document=document)
+    if document.locker_id:
+        target_filter |= Q(locker_id=document.locker_id)
+    shares = active_shares().filter(recipient=user).filter(target_filter)
+    grants = active_temporary_accesses().filter(recipient=user).filter(target_filter)
     if need == 'download':
-        return shares.filter(permission=Share.PERM_DOWNLOAD).exists()
-    return shares.exists()
+        return shares.filter(permission=Share.PERM_DOWNLOAD).exists() or grants.filter(
+            permission=TemporaryAccess.PERM_DOWNLOAD
+        ).exists()
+    return shares.exists() or grants.exists()
 
 
 def user_can_access_locker(user, locker) -> bool:
@@ -83,4 +89,8 @@ def user_can_access_locker(user, locker) -> bool:
         return False
     if locker.owner_id == user.id:
         return True
-    return active_shares().filter(recipient=user, locker=locker).exists()
+    from apps.temporary_access.models import active_temporary_accesses
+
+    if active_shares().filter(recipient=user, locker=locker).exists():
+        return True
+    return active_temporary_accesses().filter(recipient=user, locker=locker).exists()

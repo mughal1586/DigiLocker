@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Temporary access · DigiLocker{% endblock %}
+{% block page_title %}Temporary Access{% endblock %}
+{% block page_subtitle %}Time-limited and one-time grants{% endblock %}
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">Temporary access</h1>
+    <p class="muted mt-1 text-sm">Grant expiring or one-time access to a document or locker.</p>
+  </div>
+  <a href="{% url 'temporary_access:create' %}" class="btn btn-primary">New temporary grant</a>
+</div>
+<div class="card overflow-hidden">
+  {% if grants %}
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead><tr class="text-left text-slate-400 border-b border-white/[0.06]">
+        <th class="px-5 py-3 font-medium">Recipient</th><th class="px-5 py-3 font-medium">Item</th><th class="px-5 py-3 font-medium">Permission</th><th class="px-5 py-3 font-medium">Expires (server time)</th><th class="px-5 py-3 font-medium">Type</th><th class="px-5 py-3 font-medium">Status</th><th class="px-5 py-3"></th>
+      </tr></thead>
+      <tbody>
+      {% for g in grants %}
+      <tr class="border-b border-white/[0.04]">
+        <td class="px-5 py-3 text-slate-200">{{ g.recipient.email }}</td>
+        <td class="px-5 py-3 muted">{% if g.document %}{{ g.document.original_name }}{% else %}{{ g.locker.name }} (locker){% endif %}</td>
+        <td class="px-5 py-3 muted">{{ g.get_permission_display }}</td>
+        <td class="px-5 py-3 muted">{{ g.expires_at|date:"M j, Y H:i" }}</td>
+        <td class="px-5 py-3 muted">{% if g.one_time %}One-time{% else %}Time-limited{% endif %}</td>
+        <td class="px-5 py-3"><span class="text-xs font-semibold {% if g.status == 'active' %}text-emerald-400{% elif g.status == 'revoked' %}text-rose-400{% else %}text-amber-400{% endif %}">{{ g.status_label }}</span></td>
+        <td class="px-5 py-3 text-right">
+          {% if g.status == 'active' %}
+          <form method="post" action="{% url 'temporary_access:revoke' g.pk %}" class="inline">{% csrf_token %}<button class="text-rose-400 hover:text-rose-300 font-medium" type="submit">Revoke</button></form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="p-10 text-center"><p class="text-slate-200 font-medium">No temporary grants yet.</p><p class="muted text-sm mt-1">Grant access that expires automatically after a set duration.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

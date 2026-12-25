@@ -10,6 +10,7 @@ from .models import Document
 from .services import encrypt_bytes, decrypt_bytes, sha256_hex
 from apps.audit.services import log_event
 from apps.sharing.models import user_can_access_document
+from apps.temporary_access.models import consume_temporary_access, temporary_access_denial_reason
 
 
 @login_required
@@ -58,6 +59,9 @@ def upload(request):
 def download(request, pk):
     doc = get_object_or_404(Document, pk=pk)
     if not user_can_access_document(request.user, doc, need='download'):
+        reason = temporary_access_denial_reason(request.user, doc)
+        if reason:
+            return render(request, 'temporary_access/access_denied.html', {'reason': reason}, status=403)
         raise Http404()
     try:
         with doc.stored_file.open('rb') as fh:
@@ -66,7 +70,15 @@ def download(request, pk):
     except Exception:
         messages.error(request, 'Unable to download this file.')
         return redirect('lockers:detail', pk=doc.locker_id)
-    log_event(request, 'document.download', actor=request.user, target=doc, metadata={'name': doc.original_name})
+    consumed = consume_temporary_access(request.user, doc)
+    log_event(request, 'document.download', actor=request.user, target=doc, metadata={
+        'name': doc.original_name,
+        'temp_access_id': consumed.pk if consumed else None,
+    })
+    if consumed:
+        log_event(request, 'temp_access.use', actor=request.user, target=doc, metadata={
+            'grant_id': consumed.pk, 'document_id': doc.pk,
+        })
     resp = HttpResponse(content, content_type=doc.content_type or 'application/octet-stream')
     resp['Content-Disposition'] = f'attachment; filename="{doc.original_name}"'
     return resp
