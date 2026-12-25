@@ -2,7 +2,7 @@
 
 > **Project:** Secure Digital Locker & Document Management System (DigiLocker)  
 > **Course:** Secure Software Design & Development (SSDD) — Riphah International University  
-> **Team:** 62399 Abdul Rehman, 65589 Nouman Naeem, 65647 Muhammad Sagheer  
+> **Team:** Abdul Rehman, Nouman Naeem, Muhammad Sagheer  
 > **Instructor:** Sir Osama Raza  
 > **Version:** Updated D1 (Dec 25, 2026)  
 

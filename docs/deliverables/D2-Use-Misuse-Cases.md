@@ -2,7 +2,7 @@
 
 > **Project:** Secure Digital Locker & Document Management System (DigiLocker)  
 > **Course:** Secure Software Design & Development (SSDD)  
-> **Team:** 62399 Abdul Rehman, 65589 Nouman Naeem, 65647 Muhammad Sagheer  
+> **Team:** Abdul Rehman, Nouman Naeem, Muhammad Sagheer  
 > **Instructor:** Sir Osama Raza  
 
 ## Summary

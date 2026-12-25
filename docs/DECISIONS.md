@@ -1,7 +1,7 @@
 # D5 Decisions (locked)
 
 Date locked: 2026-12-24
-Owner: Muhammad Sagheer (65647)
+Owner: Muhammad Sagheer
 
 ## Product / scope
 - **Deliverable:** D5 Implementation (D6 Testing follows later).
