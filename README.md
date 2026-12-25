@@ -115,6 +115,8 @@ Current suite: **91 passing tests** covering M1–M10, including authorization d
 
 - [Build Plan](docs/BUILD-PLAN.md)
 - [Traceability Matrix](docs/TRACEABILITY.md) — all 118 D1 requirements mapped to code and tests
+- [D6 Test Plan](docs/D6-TEST-PLAN.md) — manual test cases and misuse-case verification checklist
+- [Demo Script](docs/DEMO-SCRIPT.md) — end-to-end demo flow
 - [AI Build Guide](docs/AI-BUILD-GUIDE.md)
 - [UI Guide](docs/UI-GUIDE.md)
 - [Deliverables (D1–D4)](docs/deliverables/)

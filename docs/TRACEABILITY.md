@@ -9,15 +9,17 @@ Test command: `.venv/bin/pytest -q` — 91 passing tests at time of writing.
 | Module | App | D3 Process | D3 Stores | D2 UCs | D2 MCs | Status |
 |---|---|---|---|---|---|---|
 | M1 User & Profile Mgmt | `apps/accounts` | P1 | D1,D2,D3,D4 | UC-01..UC-08 | MC (M1 set) | DONE |
-| M2 User Dashboard | `apps/dashboard` | P2 | reads D4-D13 | UC-09..UC-11 | MC (M2 set) | DONE |
-| M3 Digital Locker Mgmt | `apps/lockers` | P3 | D5 | UC-12..UC-16 | MC (M3 set) | DONE |
-| M4 Document Mgmt | `apps/documents` | P4 | D6,D7 | UC-17..UC-22 | MC (M4 set) | DONE |
-| M5 Sharing & Permission Mgmt | `apps/sharing` | P5 | D8 | UC-23..UC-28 | MC (M5 set) | DONE |
-| M6 Temporary Access Mgmt | `apps/temporary_access` | P6 | D11 | UC-29..UC-34 | MC (M6 set) | DONE |
+| M2 User Dashboard | `apps/dashboard` | P2 | reads D4-D13 | UC-09..UC-13 | MC (M2 set) | DONE |
+| M3 Digital Locker Mgmt | `apps/lockers` | P3 | D5 | UC-14..UC-18 | MC (M3 set) | DONE |
+| M4 Document Mgmt | `apps/documents` | P4 | D6,D7 | UC-19..UC-24 | MC (M4 set) | DONE |
+| M5 Sharing & Permission Mgmt | `apps/sharing` | P5 | D8 | UC-25..UC-30 | MC (M5 set) | DONE |
+| M6 Temporary Access Mgmt | `apps/temporary_access` | P6 | D11 | UC-31..UC-34 | MC (M6 set) | DONE |
 | M7 Friends & Groups | `apps/contacts` | P7 | D12 | UC-35..UC-39 | MC (M7 set) | DONE |
 | M8 Secure Sharing Links | `apps/links` | P8 | D13 | UC-40..UC-44 | MC (M8 set) | DONE |
 | M9 Notifications & Alerts | `apps/notifications` | P9 | D9 | UC-45..UC-49 | MC (M9 set) | DONE |
 | M10 Audit Logs & Access | `apps/audit` | P10 | D10 | UC-50..UC-54 | MC (M10 set) | DONE |
+
+> UC ranges follow the authoritative D2 use-case list (UC-01..UC-54) and account for shared-item/expiring-alert UCs placed in the dashboard module. D2's summary table at the bottom of the PDF groups some ranges two UCs earlier; the list is treated as source of truth here.
 
 ## Requirement-to-code-to-test mapping
 
