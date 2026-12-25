@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} · DigiLocker{% endblock %}
+{% block content %}
+<div class="max-w-[640px] mx-auto">
+  <div class="mb-6"><a href="{% url 'lockers:index' %}" class="text-sm text-teal-400 hover:text-teal-300">← Back to lockers</a></div>
+  <div class="card p-7">
+    <h1 class="text-2xl font-bold text-slate-100">{{ title }}</h1>
+    <p class="muted text-sm mt-1 mb-6">Lockers help you organize documents and control sharing.</p>
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="rounded-xl px-4 py-3 text-sm bg-rose-500/10 border border-rose-500/20 text-rose-300">{{ form.non_field_errors }}</div>{% endif %}
+      <div>
+        <label class="text-sm text-slate-300 mb-1.5 block" for="id_name">Name</label>
+        <input class="input" type="text" name="name" id="id_name" value="{{ form.name.value|default:'' }}" required maxlength="120">
+        {% if form.name.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.name.errors|striptags }}</p>{% endif %}
+      </div>
+      <div>
+        <label class="text-sm text-slate-300 mb-1.5 block" for="id_description">Description (optional)</label>
+        <textarea class="input min-h-[110px]" name="description" id="id_description">{{ form.description.value|default:'' }}</textarea>
+        {% if form.description.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.description.errors|striptags }}</p>{% endif %}
+      </div>
+      <div class="flex gap-3">
+        <button class="btn btn-primary" type="submit">Save locker</button>
+        <a class="btn btn-ghost" href="{% url 'lockers:index' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,5 +1,59 @@
-from django.http import HttpResponse
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+
+from .forms import LockerForm
+from .models import Locker
 
 
+@login_required
 def index(request):
-    return HttpResponse('Lockers placeholder (M3).')
+    lockers = Locker.objects.filter(owner=request.user)
+    return render(request, 'lockers/index.html', {'lockers': lockers})
+
+
+@login_required
+def create(request):
+    if request.method == 'POST':
+        form = LockerForm(request.POST)
+        if form.is_valid():
+            locker = form.save(commit=False)
+            locker.owner = request.user
+            try:
+                locker.save()
+            except Exception:
+                form.add_error('name', 'You already have a locker with this name.')
+            else:
+                messages.success(request, 'Locker created.')
+                return redirect('lockers:index')
+    else:
+        form = LockerForm()
+    return render(request, 'lockers/form.html', {'form': form, 'title': 'Create locker'})
+
+
+@login_required
+def edit(request, pk):
+    locker = get_object_or_404(Locker, pk=pk, owner=request.user)
+    if request.method == 'POST':
+        form = LockerForm(request.POST, instance=locker)
+        if form.is_valid():
+            try:
+                form.save()
+            except Exception:
+                form.add_error('name', 'You already have a locker with this name.')
+            else:
+                messages.success(request, 'Locker updated.')
+                return redirect('lockers:index')
+    else:
+        form = LockerForm(instance=locker)
+    return render(request, 'lockers/form.html', {'form': form, 'title': 'Edit locker', 'locker': locker})
+
+
+@login_required
+def delete(request, pk):
+    locker = get_object_or_404(Locker, pk=pk, owner=request.user)
+    if request.method == 'POST':
+        locker.delete()
+        messages.success(request, 'Locker deleted.')
+        return redirect('lockers:index')
+    return render(request, 'lockers/delete.html', {'locker': locker})
