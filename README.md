@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="docs/assets/banner.svg" alt="DigiLocker — Secure Digital Locker" width="100%" />
+</div>
+
 # Secure Digital Locker (DigiLocker)
 
 A secure web application for storing, managing, and sharing personal documents with controlled access, expiring links, and audit logging.
