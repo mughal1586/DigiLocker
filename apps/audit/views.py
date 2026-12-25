@@ -1,5 +1,9 @@
-from django.http import HttpResponse
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render
+from .models import AuditEvent
 
 
+@login_required
 def index(request):
-    return HttpResponse('Audit placeholder (M10).')
+    events = AuditEvent.objects.filter(actor=request.user)[:100]
+    return render(request, 'audit/index.html', {'events': events})

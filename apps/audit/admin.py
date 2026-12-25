@@ -1,0 +1,10 @@
+from django.contrib import admin
+from .models import AuditEvent
+
+
+@admin.register(AuditEvent)
+class AuditEventAdmin(admin.ModelAdmin):
+    list_display = ('created_at', 'actor', 'action', 'target_type', 'target_id', 'ip_address')
+    list_filter = ('action', 'target_type')
+    search_fields = ('action', 'target_id', 'actor__username', 'ip_address')
+    readonly_fields = [f.name for f in AuditEvent._meta.fields]

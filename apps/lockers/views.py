@@ -4,6 +4,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import LockerForm
 from .models import Locker
+from apps.audit.services import log_event
 
 
 @login_required
@@ -31,6 +32,7 @@ def create(request):
             except Exception:
                 form.add_error('name', 'You already have a locker with this name.')
             else:
+                log_event(request, 'locker.create', actor=request.user, target=locker, metadata={'name': locker.name})
                 messages.success(request, 'Locker created.')
                 return redirect('lockers:detail', pk=locker.pk)
     else:
@@ -49,6 +51,7 @@ def edit(request, pk):
             except Exception:
                 form.add_error('name', 'You already have a locker with this name.')
             else:
+                log_event(request, 'locker.update', actor=request.user, target=locker, metadata={'name': locker.name})
                 messages.success(request, 'Locker updated.')
                 return redirect('lockers:detail', pk=locker.pk)
     else:
@@ -60,7 +63,10 @@ def edit(request, pk):
 def delete(request, pk):
     locker = get_object_or_404(Locker, pk=pk, owner=request.user)
     if request.method == 'POST':
+        name = locker.name
+        lid = locker.pk
         locker.delete()
+        log_event(request, 'locker.delete', actor=request.user, metadata={'locker_id': lid, 'name': name})
         messages.success(request, 'Locker deleted.')
         return redirect('lockers:index')
     return render(request, 'lockers/delete.html', {'locker': locker})

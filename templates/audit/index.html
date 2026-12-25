@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Audit log · DigiLocker{% endblock %}
+{% block page_title %}Audit Log{% endblock %}
+{% block page_subtitle %}Security-relevant activity for your account{% endblock %}
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">Audit log</h1>
+  <p class="muted mt-1 text-sm">Recent actions recorded for your account.</p>
+</div>
+<div class="card overflow-hidden">
+  {% if events %}
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead><tr class="text-left text-slate-400 border-b border-white/[0.06]">
+        <th class="px-5 py-3 font-medium">Time</th><th class="px-5 py-3 font-medium">Action</th><th class="px-5 py-3 font-medium">Target</th><th class="px-5 py-3 font-medium">IP</th>
+      </tr></thead>
+      <tbody>
+      {% for e in events %}
+      <tr class="border-b border-white/[0.04]">
+        <td class="px-5 py-3 muted whitespace-nowrap">{{ e.created_at|date:"Y-m-d H:i:s" }}</td>
+        <td class="px-5 py-3 text-slate-200">{{ e.action }}</td>
+        <td class="px-5 py-3 muted">{{ e.target_type }} {{ e.target_id }}</td>
+        <td class="px-5 py-3 muted">{{ e.ip_address|default:"-" }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="p-10 text-center"><p class="text-slate-200 font-medium">No audit events yet.</p><p class="muted text-sm mt-1">Actions like login, upload, and sharing will appear here.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

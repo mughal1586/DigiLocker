@@ -11,6 +11,7 @@ from django.views.decorators.http import require_POST
 
 from .forms import RegisterForm, LoginForm, ProfileForm, StyledPasswordChangeForm, OTPForm
 from .mfa import generate_secret, verify_code, provisioning_uri, qr_data_uri
+from apps.audit.services import log_event
 
 User = get_user_model()
 
@@ -26,17 +27,28 @@ class UserLoginView(LoginView):
             # Don't complete login yet; require MFA.
             self.request.session['mfa_pending_user_id'] = user.pk
             self.request.session['mfa_next'] = self.get_success_url()
-            # Clear auth session created by LoginView? form_valid logs in; we must override.
             from django.contrib.auth import logout
             logout(self.request)
             self.request.session['mfa_pending_user_id'] = user.pk
             self.request.session['mfa_next'] = self.get_success_url()
+            log_event(self.request, 'auth.login.mfa_challenge', actor=user)
             return redirect('accounts:mfa_verify')
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        log_event(self.request, 'auth.login.success', actor=self.request.user)
+        return response
+
+    def form_invalid(self, form):
+        log_event(self.request, 'auth.login.failed', metadata={'username': form.data.get('username', '')[:150]})
+        return super().form_invalid(form)
 
 
 class UserLogoutView(LogoutView):
     next_page = reverse_lazy('accounts:login')
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            log_event(request, 'auth.logout', actor=request.user)
+        return super().dispatch(request, *args, **kwargs)
 
 
 def register_view(request):
@@ -47,6 +59,7 @@ def register_view(request):
         if form.is_valid():
             user = form.save()
             login(request, user)
+            log_event(request, 'auth.register', actor=user)
             messages.success(request, 'Account created successfully.')
             return redirect('dashboard:index')
     else:
@@ -116,6 +129,7 @@ def mfa_setup_view(request):
                 request.user.mfa_enabled = True
                 request.user.save(update_fields=['mfa_secret', 'mfa_enabled'])
                 request.session.pop('mfa_setup_secret', None)
+                log_event(request, 'auth.mfa.enabled', actor=request.user)
                 messages.success(request, 'Multi-factor authentication enabled.')
                 return redirect('accounts:profile')
             form.add_error('code', 'Invalid code. Please try again.')
@@ -139,6 +153,7 @@ def mfa_verify_view(request):
                 login(request, user)
                 request.session.pop('mfa_pending_user_id', None)
                 next_url = request.session.pop('mfa_next', None) or reverse_lazy('dashboard:index')
+                log_event(request, 'auth.login.mfa_success', actor=user)
                 messages.success(request, 'Signed in securely with MFA.')
                 return redirect(next_url)
             form.add_error('code', 'Invalid authentication code.')
@@ -153,5 +168,6 @@ def mfa_disable_view(request):
     request.user.mfa_enabled = False
     request.user.mfa_secret = ''
     request.user.save(update_fields=['mfa_enabled', 'mfa_secret'])
+    log_event(request, 'auth.mfa.disabled', actor=request.user)
     messages.success(request, 'Multi-factor authentication disabled.')
     return redirect('accounts:profile')

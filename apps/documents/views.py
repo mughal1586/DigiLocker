@@ -8,6 +8,7 @@ from apps.lockers.models import Locker
 from .forms import DocumentUploadForm
 from .models import Document
 from .services import encrypt_bytes, decrypt_bytes, sha256_hex
+from apps.audit.services import log_event
 
 
 @login_required
@@ -44,6 +45,7 @@ def upload(request):
             )
             doc.stored_file.save('upload.bin', ContentFile(encrypted), save=False)
             doc.save()
+            log_event(request, 'document.upload', actor=request.user, target=doc, metadata={'locker_id': locker.pk, 'name': doc.original_name})
             messages.success(request, 'Document uploaded and encrypted.')
             return redirect('lockers:detail', pk=locker.pk)
     else:
@@ -61,6 +63,7 @@ def download(request, pk):
     except Exception:
         messages.error(request, 'Unable to download this file.')
         return redirect('lockers:detail', pk=doc.locker_id)
+    log_event(request, 'document.download', actor=request.user, target=doc, metadata={'name': doc.original_name})
     resp = HttpResponse(content, content_type=doc.content_type or 'application/octet-stream')
     resp['Content-Disposition'] = f'attachment; filename="{doc.original_name}"'
     return resp
@@ -71,8 +74,11 @@ def delete(request, pk):
     doc = get_object_or_404(Document, pk=pk, owner=request.user)
     if request.method == 'POST':
         locker_id = doc.locker_id
+        name = doc.original_name
+        doc_id = doc.pk
         doc.stored_file.delete(save=False)
         doc.delete()
+        log_event(request, 'document.delete', actor=request.user, metadata={'document_id': doc_id, 'name': name, 'locker_id': locker_id})
         messages.success(request, 'Document deleted.')
         return redirect('lockers:detail', pk=locker_id)
     return render(request, 'documents/delete.html', {'doc': doc})
