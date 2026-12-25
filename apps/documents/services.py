@@ -1,4 +1,6 @@
+import base64
 import hashlib
+
 from cryptography.fernet import Fernet, InvalidToken
 from django.conf import settings
 
@@ -8,9 +10,15 @@ class EncryptionError(Exception):
 
 
 def _fernet() -> Fernet:
-    key = (settings.FILE_ENCRYPTION_KEY or '').strip()
+    key = (getattr(settings, 'FILE_ENCRYPTION_KEY', '') or '').strip()
     if not key:
-        raise EncryptionError('FILE_ENCRYPTION_KEY is not configured.')
+        # Dev convenience: derive a stable local key when DEBUG is on.
+        # Production must set FILE_ENCRYPTION_KEY explicitly.
+        if getattr(settings, 'DEBUG', False):
+            secret = (getattr(settings, 'SECRET_KEY', '') or 'digilocker-dev-key').encode()
+            key = base64.urlsafe_b64encode(hashlib.sha256(b'digilocker-file-key:' + secret).digest()).decode()
+        else:
+            raise EncryptionError('FILE_ENCRYPTION_KEY is not configured.')
     try:
         return Fernet(key.encode() if isinstance(key, str) else key)
     except Exception as exc:
