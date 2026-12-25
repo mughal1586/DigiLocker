@@ -12,27 +12,32 @@ The application is built as a modern web app with **dark mode (default)** and li
 
 ## Features
 
-- **Authentication & Profile (M1)** — Registration, login/logout, TOTP MFA, profile management, password change/reset, session management
-- **Dashboard (M2)** — Overview of lockers, recent documents, shares, and alerts
-- **Locker Management (M3)** — Create, rename, organize, and delete document lockers
-- **Document Management (M4)** — Upload, download, preview, and delete documents with validation and encryption at rest
-- **Sharing & Permissions (M5)** — Share documents/lockers with view/download permissions and revoke access
-- **Temporary Access (M6)** — Time-limited and usage-limited access grants with automatic expiry
-- **Contacts & Groups (M7)** — Manage contacts and groups for easier sharing
-- **Secure Links (M8)** — Tokenized share links with optional password, expiry, and revocation
-- **Notifications (M9)** — In-app security and activity alerts
-- **Audit Log (M10)** — Tamper-evident history of security-relevant actions
+- **Authentication & Profile (M1)** — Registration with name and email verification required before sign-in, email-or-username login, TOTP MFA with encrypted secrets, profile management, password change/reset, 3-attempt lockout, active session management, password-confirmed deactivation and account deletion
+- **Dashboard (M2)** — Live locker/document/sharing counts, recent audit activity, unread notifications, security alerts, shared-by-me/shared-with-me lists, and items expiring soon
+- **Locker Management (M3)** — Create, rename, categorize (Personal/Education/Work/Family), search and filter, soft-delete lockers with a 30-day owner-scoped trash and restore window
+- **Document Management (M4)** — Upload with type/size/content validation, encrypted storage, integrity-checked preview and download, search/filter by name, type, category and upload date, soft-delete and restore
+- **Sharing & Permissions (M5)** — Share documents or whole lockers with view, download, edit or re-share permissions; owner-side permission updates, immediate revocation, shared locker pages, and re-share chains invalidated when the source grant is revoked
+- **Temporary Access (M6)** — Time-limited (1h/24h/7d/custom) and one-time grants with server-side expiry, revocation, clear denial messages, and expiry reminders
+- **Contacts & Groups (M7)** — Friends list and role-based groups (owner/manager/member); group membership never grants document access
+- **Secure Links (M8)** — Cryptographically random tokens with optional password, expiry, max uses (1 = one-time), instant revocation, and password attempt rate limiting
+- **Notifications (M9)** — Immediate in-app notifications, customizable non-essential preferences, new-device and suspicious-login alerts, security emails to verified addresses
+- **Audit Log (M10)** — Hash-chained, tamper-evident activity log with owner/staff-scoped visibility, filters by date/event/resource, and on-demand integrity verification
 
 ## Security
 
 - Argon2 password hashing and Django session authentication
-- TOTP-based multi-factor authentication
+- Email verification required before login; email changes require re-verification
+- Persistent login lockout after 3 consecutive failures (15-minute window)
+- TOTP-based multi-factor authentication with Fernet-encrypted secrets
+- Password-confirmed deactivation and deletion, plus active session listing and revocation from the profile page
 - Object-level authorization on every resource (IDOR protection)
 - CSRF protection, ORM-based queries, and safe template rendering
-- Encrypted document storage at rest (Fernet)
-- High-entropy share tokens with expiry, max-use limits, and revocation
-- Append-only audit logging with integrity checks
-- Upload allowlisting, size limits, and randomized storage names
+- Encrypted document storage at rest (Fernet) with SHA-256 integrity verification on every preview/download
+- High-entropy share tokens with expiry, max-use limits, revocation, password hashing, and password brute-force throttling
+- Append-only, hash-chained audit logging with integrity verification
+- Upload allowlisting, content signature checks, size limits, and randomized storage names
+- Account deletion purges encrypted files and personal data while retaining audit records for compliance
+- No direct media routes: downloads and previews are always served through authorization-checked views
 
 ## Tech Stack
 
@@ -82,7 +87,7 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Set the required values in `.env` (`DJANGO_SECRET_KEY`, `FILE_ENCRYPTION_KEY`), then run:
+Set the required values in `.env` (`DJANGO_SECRET_KEY`, `FILE_ENCRYPTION_KEY`). `MFA_ENCRYPTION_KEY` is optional; if unset, MFA secrets are encrypted with a Fernet key derived from `DJANGO_SECRET_KEY`. Then run:
 
 ```bash
 python manage.py migrate
@@ -95,13 +100,21 @@ Open `http://127.0.0.1:8000`.
 ## Testing
 
 ```bash
-pytest
+.venv/bin/pytest -q
 ```
+
+Current suite: **91 passing tests** covering M1–M10, including authorization denials, IDOR checks, lockout, upload abuse, encryption/integrity tampering, expired/revoked access, rate limiting, audit visibility, and hash-chain tamper detection.
+
+## Backup (development / demo)
+
+- Database: back up `db.sqlite3` (stop the server or use SQLite's online backup API).
+- Files: back up `media/documents/` together with the database; encrypted files are useless without `FILE_ENCRYPTION_KEY` in `.env`.
+- Keep `.env` out of backups shared with others and never commit it to git.
 
 ## Documentation
 
 - [Build Plan](docs/BUILD-PLAN.md)
-- [Traceability Matrix](docs/TRACEABILITY.md)
+- [Traceability Matrix](docs/TRACEABILITY.md) — all 118 D1 requirements mapped to code and tests
 - [AI Build Guide](docs/AI-BUILD-GUIDE.md)
 - [UI Guide](docs/UI-GUIDE.md)
 - [Deliverables (D1–D4)](docs/deliverables/)

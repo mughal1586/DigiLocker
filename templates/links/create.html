@@ -27,6 +27,7 @@
         <div>
           <label class="text-sm text-slate-300 mb-1.5 block" for="id_max_uses">Maximum uses</label>
           <input class="input" type="number" name="max_uses" id="id_max_uses" min="1" max="10000" value="{{ form.max_uses.value|default:1 }}" required>
+          <p class="text-xs muted mt-1">Set to 1 for a one-time link.</p>
           {% if form.max_uses.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.max_uses.errors|striptags }}</p>{% endif %}
         </div>
       </div>

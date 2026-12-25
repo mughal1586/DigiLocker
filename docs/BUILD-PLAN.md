@@ -21,20 +21,22 @@ Build in vertical slices. Do not start a dependent module before its dependency 
 | 10 | M9 Notifications (`notifications`) | 4,5,6,8 | UC-45..UC-49 | security alerts, no sensitive data leakage |
 | 11 | Hardening + D6 prep | all | all mapped MCs | tests, checks, demo script, traceability complete |
 
+**Build status (D5 complete):** Phases 0–11 implemented. All 118 D1 requirements are mapped to code and tests in `docs/TRACEABILITY.md`; test suite passes (91 tests). D6 testing remains.
+
 > If time is tight, the minimum defensible demo = **M1 + M3 + M4 + M5 + M8 + M10** (auth, encrypted docs, sharing, secure link, audit trail).
 
 ## Per-module vertical slice checklist
 For each module:
-- [ ] Model(s) + migration
-- [ ] Admin registration (where useful)
-- [ ] Forms/serializers + validation
-- [ ] Views (queryset scoped to user / permission checked)
-- [ ] URLs
-- [ ] Templates (web-first, dark/light, states: empty/error/success)
-- [ ] Audit events emitted
-- [ ] Tests (happy path + authz denial + key abuse case)
-- [ ] `docs/TRACEABILITY.md` updated
-- [ ] `python manage.py check` + `pytest` pass
+- [x] Model(s) + migration
+- [x] Admin registration (where useful)
+- [x] Forms/serializers + validation
+- [x] Views (queryset scoped to user / permission checked)
+- [x] URLs
+- [x] Templates (web-first, dark/light, states: empty/error/success)
+- [x] Audit events emitted
+- [x] Tests (happy path + authz denial + key abuse case)
+- [x] `docs/TRACEABILITY.md` updated
+- [x] `python manage.py check` + `pytest` pass
 
 ## UI standard (must hold for every screen)
 - Web-first responsive layout (desktop primary, usable on smaller screens).

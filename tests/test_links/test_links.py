@@ -164,3 +164,20 @@ def test_password_link_rate_limited_after_failed_attempts(client, fernet_key):
     # download still denied
     res = client.get(reverse('public_links:public_download', args=[link.token]))
     assert res.status_code == 302
+
+
+@pytest.mark.django_db
+def test_link_download_detects_tampered_stored_document(client, fernet_key):
+    from apps.audit.models import AuditEvent
+    from apps.documents.services import encrypt_bytes
+    owner = make_owner()
+    doc = upload_doc(client, owner)
+    client.post(reverse('links:create'), {'document': doc.pk, 'expires_at': future(), 'max_uses': 3})
+    link = SecureLink.objects.get(owner=owner)
+    # Replace encrypted content with valid ciphertext of different plaintext.
+    with doc.stored_file.open('wb') as fh:
+        fh.write(encrypt_bytes(b'tampered content'))
+    client.logout()
+    res = client.get(reverse('public_links:public_download', args=[link.token]))
+    assert res.status_code == 404
+    assert AuditEvent.objects.filter(action='document.integrity_failed').exists()

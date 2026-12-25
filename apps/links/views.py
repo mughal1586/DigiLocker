@@ -6,10 +6,11 @@ from django.db import transaction
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.http import content_disposition_header
 from django.views.decorators.http import require_POST
 
 from apps.audit.services import log_event
-from apps.documents.services import decrypt_bytes
+from apps.documents.services import decrypt_bytes, sha256_hex
 from .forms import SecureLinkForm
 from .models import SecureLink
 
@@ -118,9 +119,13 @@ def public_link_download(request, token):
         content = decrypt_bytes(data) if doc.is_encrypted else data
     except Exception:
         return render(request, 'links/public_denied.html', status=404)
+    if sha256_hex(content) != doc.sha256:
+        log_event(request, 'document.integrity_failed', target=doc, metadata={'link_id': link.pk, 'document_id': doc.pk})
+        return render(request, 'links/public_denied.html', status=404)
     log_event(request, 'link.access', target=doc, metadata={
         'link_id': link.pk, 'document_id': doc.pk, 'used_count': locked.used_count,
     })
     resp = HttpResponse(content, content_type=doc.content_type or 'application/octet-stream')
-    resp['Content-Disposition'] = f'attachment; filename="{doc.original_name}"'
+    resp['Content-Disposition'] = content_disposition_header(True, doc.original_name)
+    resp['X-Content-Type-Options'] = 'nosniff'
     return resp

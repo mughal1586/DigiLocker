@@ -121,7 +121,10 @@ def upload(request):
             return redirect('lockers:detail', pk=locker.pk)
     else:
         form = DocumentUploadForm(user=request.user, initial=initial)
-    return render(request, 'documents/upload.html', {'form': form})
+    return render(request, 'documents/upload.html', {
+        'form': form,
+        'max_upload_size_mb': settings.MAX_UPLOAD_SIZE_MB,
+    })
 
 
 @login_required

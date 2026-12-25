@@ -7,7 +7,7 @@
     <h1 class="text-2xl font-bold text-slate-100">Upload document</h1>
     <p class="muted text-sm mt-1 mb-6">Files are validated, encrypted at rest, and stored securely.</p>
     {% if form.non_field_errors %}<div class="mb-4 rounded-xl px-4 py-3 text-sm bg-rose-500/10 border border-rose-500/20 text-rose-300">{{ form.non_field_errors }}</div>{% endif %}
-    <form method="post" enctype="multipart/form-data" class="space-y-4">
+    <form method="post" enctype="multipart/form-data" class="space-y-4" x-data="{ uploading: false }" @submit="uploading = true">
       {% csrf_token %}
       <div>
         <label class="text-sm text-slate-300 mb-1.5 block" for="id_locker">Locker</label>
@@ -21,11 +21,15 @@
       <div>
         <label class="text-sm text-slate-300 mb-1.5 block" for="id_file">File</label>
         <input class="input" type="file" name="file" id="id_file" required>
-        <p class="text-xs muted mt-1">Allowed: PDF, PNG, JPG, TXT, DOCX. Max {{ 10 }} MB.</p>
+        <p class="text-xs muted mt-1">Allowed: PDF, PNG, JPG, TXT, DOCX. Max {{ max_upload_size_mb }} MB.</p>
         {% if form.file.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.file.errors|striptags }}</p>{% endif %}
       </div>
+      <div x-show="uploading" x-cloak class="rounded-xl bg-teal-500/10 border border-teal-500/20 px-4 py-3">
+        <div class="flex items-center justify-between text-xs text-teal-300 mb-2"><span>Encrypting and uploading your file…</span><span>Please keep this page open</span></div>
+        <div class="h-1.5 rounded-full bg-teal-500/20 overflow-hidden"><div class="h-full w-1/2 bg-teal-400 rounded-full animate-pulse"></div></div>
+      </div>
       <div class="flex gap-3">
-        <button class="btn btn-primary" type="submit">Upload securely</button>
+        <button class="btn btn-primary" type="submit" :disabled="uploading" :class="uploading && 'opacity-60'"><span x-show="!uploading">Upload securely</span><span x-show="uploading" x-cloak>Uploading…</span></button>
         <a class="btn btn-ghost" href="{% url 'lockers:index' %}">Cancel</a>
       </div>
     </form>
