@@ -1,76 +1,112 @@
 {% extends 'base.html' %}
 {% block title %}Audit log · DigiLocker{% endblock %}
-{% block page_title %}Audit Log{% endblock %}
+{% block page_title %}Audit log{% endblock %}
 {% block page_subtitle %}Tamper-evident activity history{% endblock %}
 {% block content %}
-<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
   <div>
-    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">Audit log</h1>
-    <p class="muted mt-1 text-sm">{% if is_staff_view %}All recorded events (staff view).{% else %}Your actions and activity on resources you own.{% endif %}</p>
+    <h1 class="text-3xl font-bold tracking-tight text-slate-100 leading-tight">Audit log</h1>
+    <p class="muted text-sm mt-1.5 max-w-sm">{% if is_staff_view %}All recorded events (staff view).{% else %}Your actions and activity on resources you own.{% endif %}</p>
   </div>
-  {% if is_staff_view %}<a href="{% url 'audit:index' %}?verify=1" class="btn btn-ghost">Verify log integrity</a>{% endif %}
+  <div class="flex gap-3 flex-wrap">
+    {% if is_staff_view %}
+    <a href="{% url 'audit:index' %}?verify=1{{ request.GET.urlencode }}" class="btn btn-ghost btn-sm px-3.5">Verify log integrity</a>
+    {% endif %}
+  </div>
 </div>
 
-{% if chain_result %}
-<div class="mb-6 rounded-xl px-4 py-3 text-sm border {% if chain_result.valid %}bg-emerald-500/10 border-emerald-500/20 text-emerald-300{% else %}bg-rose-500/10 border-rose-500/20 text-rose-300{% endif %}">
-  {% if chain_result.valid %}Hash chain verified: {{ chain_result.checked }} event{{ chain_result.checked|pluralize }} intact.{% else %}Hash chain verification failed at event #{{ chain_result.first_bad_id }} ({{ chain_result.checked }} prior event{{ chain_result.checked|pluralize }} checked).{% endif %}
-</div>
-{% endif %}
-
-<form method="get" class="card p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-3 items-end">
-  <div>
-    <label class="text-xs muted mb-1 block" for="action">Event type</label>
-    <input class="input" type="text" name="action" id="action" value="{{ action }}" placeholder="e.g. download, login">
+<form method="get" class="card p-5 mb-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end sm:items-center animate-fade-in">
+  <div class="lg:col-span-2 relative flex-1 min-w-0">
+    <label class="form-label" for="q">Search</label>
+    <div class="absolute left-3 top-9 flex items-center text-slate-400">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </div>
+    <input class="input pl-9" type="search" name="q" id="q" value="{{ q }}" placeholder="Action, resource, or user…">
   </div>
-  <div>
-    <label class="text-xs muted mb-1 block" for="target_type">Resource type</label>
-    <select class="input" name="target_type" id="target_type">
-      <option value="">All types</option>
-      {% for t in target_types %}
-      <option value="{{ t }}" {% if target_type == t %}selected{% endif %}>{{ t }}</option>
-      {% endfor %}
+  <div class="sm:w-full lg:w-auto">
+    <label class="form-label" for="action">Action</label>
+    <select class="input" name="action" id="action">
+      <option value="">All actions</option>
+      {% for t in target_types %}<option value="{{ t }}" {% if action == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
     </select>
   </div>
-  <div>
-    <label class="text-xs muted mb-1 block" for="date_from">From</label>
+  <div class="sm:w-full lg:w-auto">
+    <label class="form-label" for="target_type">Target type</label>
+    <select class="input" name="target_type" id="target_type">
+      <option value="">All types</option>
+      {% for t in target_types %}<option value="{{ t }}" {% if target_type == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="sm:w-full lg:w-auto">
+    <label class="form-label" for="date_from">From</label>
     <input class="input" type="date" name="date_from" id="date_from" value="{{ date_from }}">
   </div>
-  <div>
-    <label class="text-xs muted mb-1 block" for="date_to">To</label>
+  <div class="sm:w-full lg:w-auto">
+    <label class="form-label" for="date_to">To</label>
     <input class="input" type="date" name="date_to" id="date_to" value="{{ date_to }}">
-  </div>
-  <div>
-    <label class="text-xs muted mb-1 block" for="q">Resource ID search</label>
-    <input class="input" type="search" name="q" id="q" value="{{ q }}" placeholder="Document/locker ID">
-  </div>
-  <div class="flex gap-2">
-    <button class="btn btn-primary" type="submit">Filter</button>
-    <a class="btn btn-ghost" href="{% url 'audit:index' %}">Clear</a>
   </div>
 </form>
 
-<div class="card overflow-hidden">
+{% if chain_result %}
+<div class="card p-6 mb-7 animate-fade-in {% if chain_result.valid %}border-brand-500/30 bg-brand-500/5{% else %}border-rose-500/30 bg-rose-500/5{% endif %}">
+  <div class="flex items-start gap-3">
+    <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 {% if chain_result.valid %}bg-brand-500/20 text-brand-400 border border-brand-500/30{% else %}bg-rose-500/20 text-rose-400 border border-rose-500/30{% endif %}">
+      {% if chain_result.valid %}<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>{% else %}<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12.01" y2="8"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>{% endif %}
+    </div>
+    <div>
+      <div class="font-bold text-sm {% if chain_result.valid %}text-brand-400{% else %}text-rose-400{% endif %}">
+        {% if chain_result.valid %}Audit chain is valid{% else %}Chain verification failed{% endif %}
+      </div>
+      <div class="text-[11px] text-slate-500 mt-0.5">
+        {% if chain_result.valid %}All {{ chain_result.checked }} events verified.{% else %}First bad event: #{{ chain_result.first_bad_id }} after {{ chain_result.checked }} valid events.{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card overflow-hidden animate-fade-in">
   {% if events %}
-  <div class="overflow-x-auto">
-    <table class="w-full text-sm">
-      <thead><tr class="text-left text-slate-400 border-b border-white/[0.06]">
-        <th class="px-5 py-3 font-medium">Time</th><th class="px-5 py-3 font-medium">Actor</th><th class="px-5 py-3 font-medium">Action</th><th class="px-5 py-3 font-medium">Target</th><th class="px-5 py-3 font-medium">IP</th>
-      </tr></thead>
-      <tbody>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr class="text-left border-b border-white/[0.04]">
+          <th class="px-6 py-4">Time</th>
+          <th class="px-6 py-4 text-right">Actor</th>
+          <th class="px-6 py-4 text-right">Action</th>
+          <th class="px-6 py-4 text-right">Target</th>
+          <th class="px-6 py-4 text-right">IP</th>
+          <th class="px-6 py-4 text-right"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-white/[0.03]">
       {% for e in events %}
-      <tr class="border-b border-white/[0.04]">
-        <td class="px-5 py-3 muted whitespace-nowrap">{{ e.created_at|date:"Y-m-d H:i:s" }}</td>
-        <td class="px-5 py-3 muted">{{ e.actor.email|default:"system" }}</td>
-        <td class="px-5 py-3 text-slate-200">{{ e.action }}</td>
-        <td class="px-5 py-3 muted">{{ e.target_type }} {{ e.target_id }}</td>
-        <td class="px-5 py-3 muted">{{ e.ip_address|default:"-" }}</td>
-      </tr>
+        <tr class="group">
+          <td class="px-6 py-4">
+            <div class="text-[11px] text-slate-500 font-medium whitespace-nowrap">{{ e.created_at|date:"M j, Y H:i" }}</div>
+          </td>
+          <td class="px-6 py-4 text-[11px] text-slate-400 font-medium text-right whitespace-nowrap">{{ e.actor.email|default:"system" }}</td>
+          <td class="px-6 py-4 text-sm text-slate-200 font-medium text-right">{{ e.action }}</td>
+          <td class="px-6 py-4 text-[11px] text-slate-400 text-right whitespace-nowrap">{{ e.target_type }} #{{ e.target_id }}</td>
+          <td class="px-6 py-4 text-[11px] text-slate-400 font-medium text-right whitespace-nowrap">{{ e.ip_address|default:"-" }}</td>
+          <td class="px-6 py-4 text-right whitespace-nowrap">
+            {% if e.metadata %}<a href="#" class="text-[11px] text-brand-400 hover:text-brand-300 font-bold px-2" title="Metadata">Meta</a>{% endif %}
+          </td>
+        </tr>
       {% endfor %}
       </tbody>
     </table>
   </div>
+  <p class="text-[11px] text-slate-500 mt-3 px-6 pb-4">Showing up to 200 events. Use filters above to narrow results.</p>
+</div>
   {% else %}
-  <div class="p-10 text-center"><p class="text-slate-200 font-medium">No audit events match.</p><p class="muted text-sm mt-1">Actions like login, upload, download, and sharing will appear here.</p></div>
+  <div class="p-12 text-center">
+    <div class="w-16 h-16 rounded-2xl bg-white/[0.03] text-slate-400 flex items-center justify-center mx-auto mb-5">
+      <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/></svg>
+    </div>
+    <h2 class="text-lg font-semibold text-slate-100">No events found</h2>
+    <p class="muted text-sm mt-2 mb-6 max-w-xs mx-auto">Try adjusting your search or filters.</p>
+  </div>
   {% endif %}
 </div>
 {% endblock %}

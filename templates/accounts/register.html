@@ -1,62 +1,67 @@
 {% extends 'base.html' %}
 {% block title %}Create account · DigiLocker{% endblock %}
+{% block page_title %}Create account{% endblock %}
+{% block page_subtitle %}Start protecting your documents{% endblock %}
 {% block content %}
-<div class="min-h-[calc(100vh-10rem)] grid place-items-center">
-  <div class="w-full max-w-[480px]">
-    <div class="text-center mb-8">
-      <div class="inline-flex items-center gap-3 mb-2">
-        <div class="w-11 h-11 rounded-2xl bg-teal-500 text-[#042f2c] flex items-center justify-center">
-          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2l7 4v5c0 5-3 7-7 9-4-2-7-4-7-9V6l7-4z"/><path d="m9 12 2 2 4-5"/></svg>
-        </div>
-        <span class="font-bold text-2xl tracking-tight text-slate-100">DigiLocker</span>
+<div class="w-full">
+  <div class="card p-8 sm:p-9 shadow-2xl shadow-black/20">
+    <div class="mb-8">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/15 text-teal-300 text-xs font-semibold mb-5">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2l7 4v5c0 5-3 7-7 9-4-2-7-4-7-9V6l7-4z"/><path d="m9 12 2 2 4-5"/></svg>
+        Free &amp; secure
       </div>
-      <p class="muted text-sm">Create your secure account</p>
+      <h1 class="font-display text-3xl sm:text-[2rem] font-bold text-slate-100 tracking-tight">Create your account</h1>
+      <p class="mt-2 text-sm text-slate-400 leading-relaxed">Set up your vault in minutes. Verify your email before signing in.</p>
     </div>
-    <div class="card p-7">
-      <h1 class="text-2xl font-bold text-slate-100">Create account</h1>
-      <p class="muted text-sm mt-1 mb-6">Store and share documents with control.</p>
+
+    <form method="post" class="space-y-5" novalidate>
+      {% csrf_token %}
       {% if form.non_field_errors %}
-      <div class="mb-4 rounded-xl px-4 py-3 text-sm bg-rose-500/10 border border-rose-500/20 text-rose-300">{{ form.non_field_errors }}</div>
+      <div class="rounded-xl px-4 py-3.5 text-sm border bg-rose-500/10 border-rose-500/20 text-rose-200">
+        {% for err in form.non_field_errors %}<p>{{ err }}</p>{% endfor %}
+      </div>
       {% endif %}
-      <form method="post" class="space-y-4">
-        {% csrf_token %}
+
+      <div>
+        <label class="form-label" for="id_name">Full name</label>
+        {{ form.name }}
+        {% if form.name.errors %}<p class="form-hint text-rose-400">{{ form.name.errors.0 }}</p>{% endif %}
+      </div>
+
+      <div>
+        <label class="form-label" for="id_email">Email address</label>
+        {{ form.email }}
+        {% if form.email.errors %}<p class="form-hint text-rose-400">{{ form.email.errors.0 }}</p>{% else %}<p class="form-hint">We’ll send a verification link to confirm it’s you.</p>{% endif %}
+      </div>
+
+      <div>
+        <label class="form-label" for="id_username">Username</label>
+        {{ form.username }}
+        {% if form.username.errors %}<p class="form-hint text-rose-400">{{ form.username.errors.0 }}</p>{% endif %}
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
         <div>
-          <label class="text-sm text-slate-300 mb-1.5 block" for="id_username">Username</label>
-          <input class="input" type="text" name="username" id="id_username" value="{{ form.username.value|default:'' }}" required autofocus>
-          {% if form.username.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.username.errors|striptags }}</p>{% endif %}
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="text-sm text-slate-300 mb-1.5 block" for="id_first_name">First name</label>
-            <input class="input" type="text" name="first_name" id="id_first_name" value="{{ form.first_name.value|default:'' }}" required>
-            {% if form.first_name.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.first_name.errors|striptags }}</p>{% endif %}
-          </div>
-          <div>
-            <label class="text-sm text-slate-300 mb-1.5 block" for="id_last_name">Last name</label>
-            <input class="input" type="text" name="last_name" id="id_last_name" value="{{ form.last_name.value|default:'' }}">
-            {% if form.last_name.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.last_name.errors|striptags }}</p>{% endif %}
-          </div>
-        </div>
-        <div>
-          <label class="text-sm text-slate-300 mb-1.5 block" for="id_email">Email</label>
-          <input class="input" type="email" name="email" id="id_email" value="{{ form.email.value|default:'' }}" required>
-          {% if form.email.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.email.errors|striptags }}</p>{% endif %}
-        </div>
-        <div>
-          <label class="text-sm text-slate-300 mb-1.5 block" for="id_password1">Password</label>
-          <input class="input" type="password" name="password1" id="id_password1" required>
-          {% if form.password1.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.password1.errors|striptags }}</p>{% endif %}
-          <p class="text-xs muted mt-1">At least 10 characters. Avoid common passwords.</p>
+          <label class="form-label" for="id_password1">Password</label>
+          {{ form.password1 }}
+          {% if form.password1.errors %}<p class="form-hint text-rose-400">{{ form.password1.errors.0 }}</p>{% else %}<p class="form-hint">At least 10 characters.</p>{% endif %}
         </div>
         <div>
-          <label class="text-sm text-slate-300 mb-1.5 block" for="id_password2">Confirm password</label>
-          <input class="input" type="password" name="password2" id="id_password2" required>
-          {% if form.password2.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.password2.errors|striptags }}</p>{% endif %}
+          <label class="form-label" for="id_password2">Confirm password</label>
+          {{ form.password2 }}
+          {% if form.password2.errors %}<p class="form-hint text-rose-400">{{ form.password2.errors.0 }}</p>{% endif %}
         </div>
-        <button class="btn btn-primary w-full justify-center !py-3 mt-2" type="submit">Create account</button>
-      </form>
-      <p class="text-sm muted mt-6 text-center">Already have an account? <a href="{% url 'accounts:login' %}" class="text-teal-400 hover:text-teal-300 font-medium">Sign in</a></p>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-full !py-3 text-[15px] mt-2">Create account</button>
+    </form>
+
+    <div class="mt-7 pt-6 border-t border-white/[0.06] flex items-center justify-between gap-4 flex-wrap">
+      <p class="text-sm text-slate-400">Already have an account?</p>
+      <a href="{% url 'accounts:login' %}" class="text-sm font-semibold text-teal-400 hover:text-teal-300 transition-colors">Sign in</a>
     </div>
   </div>
+
+  <p class="mt-6 text-center text-xs text-slate-500 leading-relaxed">By creating an account, you agree to use DigiLocker responsibly. Your files are encrypted at rest.</p>
 </div>
 {% endblock %}

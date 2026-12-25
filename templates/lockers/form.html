@@ -1,36 +1,30 @@
 {% extends 'base.html' %}
-{% block title %}{{ title }} · DigiLocker{% endblock %}
+{% block title %}Create locker · DigiLocker{% endblock %}
+{% block page_title %}New locker{% endblock %}
+{% block page_subtitle %}Create a secure locker to organize your documents{% endblock %}
 {% block content %}
-<div class="max-w-[640px] mx-auto">
-  <div class="mb-6"><a href="{% url 'lockers:index' %}" class="text-sm text-teal-400 hover:text-teal-300">← Back to lockers</a></div>
+<div class="max-w-xl mx-auto animate-slide-up">
   <div class="card p-7">
-    <h1 class="text-2xl font-bold text-slate-100">{{ title }}</h1>
-    <p class="muted text-sm mt-1 mb-6">Lockers help you organize documents and control sharing.</p>
-    <form method="post" class="space-y-4">
+    <form method="post" class="space-y-5">
       {% csrf_token %}
-      {% if form.non_field_errors %}<div class="rounded-xl px-4 py-3 text-sm bg-rose-500/10 border border-rose-500/20 text-rose-300">{{ form.non_field_errors }}</div>{% endif %}
-      <div>
-        <label class="text-sm text-slate-300 mb-1.5 block" for="id_name">Name</label>
-        <input class="input" type="text" name="name" id="id_name" value="{{ form.name.value|default:'' }}" required maxlength="120">
-        {% if form.name.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.name.errors|striptags }}</p>{% endif %}
+      <div class="form-group">
+        <label class="form-label" for="id_name">Locker name</label>
+        {{ form.name }}
+        {% if form.name.errors %}<p class="form-hint text-rose-400">{{ form.name.errors.0 }}</p>{% endif %}
       </div>
-      <div>
-        <label class="text-sm text-slate-300 mb-1.5 block" for="id_description">Description (optional)</label>
-        <textarea class="input min-h-[110px]" name="description" id="id_description">{{ form.description.value|default:'' }}</textarea>
-        {% if form.description.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.description.errors|striptags }}</p>{% endif %}
+      <div class="form-group">
+        <label class="form-label" for="id_description">Description (optional)</label>
+        {{ form.description }}
+        {% if form.description.errors %}<p class="form-hint text-rose-400">{{ form.description.errors.0 }}</p>{% endif %}
       </div>
-      <div>
-        <label class="text-sm text-slate-300 mb-1.5 block" for="id_category">Category</label>
-        <select class="input" name="category" id="id_category">
-          {% for value, label in form.fields.category.choices %}
-          <option value="{{ value }}" {% if form.category.value == value %}selected{% endif %}>{{ label }}</option>
-          {% endfor %}
-        </select>
-        {% if form.category.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.category.errors|striptags }}</p>{% endif %}
+      <div class="form-group">
+        <label class="form-label" for="id_category">Category</label>
+        {{ form.category }}
+        {% if form.category.errors %}<p class="form-hint text-rose-400">{{ form.category.errors.0 }}</p>{% endif %}
       </div>
-      <div class="flex gap-3">
-        <button class="btn btn-primary" type="submit">Save locker</button>
-        <a class="btn btn-ghost" href="{% if cancel_url %}{{ cancel_url }}{% else %}{% url 'lockers:index' %}{% endif %}">Cancel</a>
+      <div class="pt-3 flex gap-3">
+        <button type="submit" class="btn btn-primary flex-1">Create locker</button>
+        <a href="{% url 'lockers:index' %}" class="btn btn-ghost flex-1 text-center">Cancel</a>
       </div>
     </form>
   </div>

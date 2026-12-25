@@ -1,186 +1,339 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" class="dark scroll-smooth">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b0f17" />
   <title>{% block title %}DigiLocker{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    tailwind.config = { darkMode:'class', theme:{ extend:{ fontFamily:{sans:['Inter','ui-sans-serif','system-ui','sans-serif']} } } }
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
   </script>
   <style>
-    body{font-family:Inter,ui-sans-serif,system-ui,sans-serif}
-    .card{background:#111a2a;border:1px solid rgba(255,255,255,.06);border-radius:16px}
-    html:not(.dark) .card{background:#fff;border-color:#e6ebf2}
-    .input{width:100%;background:#0b1220;border:1px solid #26324a;color:#e5e7eb;border-radius:12px;padding:11px 14px;font-size:14px}
-    .input:focus{outline:none;border-color:#2dd4bf;box-shadow:0 0 0 3px rgba(45,212,191,.12)}
-    html:not(.dark) .input{background:#fff;border-color:#d7e0ea;color:#0f172a}
-    .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600}
-    .btn-primary{background:#14b8a6;color:#042f2c}.btn-primary:hover{background:#2dd4bf}
-    .btn-ghost{border:1px solid #2a354a;color:#d7e2ef}.btn-ghost:hover{background:#151d2b}
-    html:not(.dark) .btn-ghost{border-color:#d7e0ea;color:#334155}
-    .muted{color:#94a3b8} html:not(.dark) .muted{color:#64748b}
-    .nav-link{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:#94a3b8;font-size:14px}
-    .nav-link:hover{background:#131c2b;color:#e2e8f0}
-    .nav-link.active{background:#162235;color:#f1f5f9}
-    html:not(.dark) .nav-link{color:#475569}
-    html:not(.dark) .nav-link:hover{background:#f1f5f9;color:#0f172a}
-    html:not(.dark) .nav-link.active{background:#e8faf7;color:#115e59}
-    /* Light theme overrides for utility classes whose palette assumes dark surfaces */
-    html:not(.dark) .text-slate-100,
-    html:not(.dark) .text-slate-200,
-    html:not(.dark) .text-slate-300{color:#0f172a}
-    html:not(.dark) .text-slate-400{color:#475569}
-    html:not(.dark) .text-slate-500{color:#64748b}
-    html:not(.dark) .hover\:text-slate-100:hover,
-    html:not(.dark) .hover\:text-slate-200:hover{color:#0f172a}
-    html:not(.dark) .text-teal-300,
-    html:not(.dark) .text-teal-400,
-    html:not(.dark) .hover\:text-teal-300:hover{color:#0f766e}
-    html:not(.dark) .text-rose-300,
-    html:not(.dark) .text-rose-400,
-    html:not(.dark) .hover\:text-rose-300:hover{color:#be123c}
-    html:not(.dark) .text-emerald-300,
-    html:not(.dark) .text-emerald-400{color:#047857}
-    html:not(.dark) .text-amber-400,
-    html:not(.dark) .hover\:text-amber-300:hover{color:#b45309}
-    html:not(.dark) .text-sky-300,
-    html:not(.dark) .text-cyan-300{color:#0369a1}
-    html:not(.dark) .bg-\[\#0b1220\]{background-color:#f1f5f9}
-    html:not(.dark) .bg-white\/\[0\.06\]{background-color:rgba(15,23,42,.06)}
-    html:not(.dark) .hover\:bg-white\/\[0\.02\]:hover{background-color:#f1f5f9}
-    html:not(.dark) .border-white\/\[0\.06\],
-    html:not(.dark) .border-white\/\[0\.04\],
-    html:not(.dark) .border-white\/10{border-color:#e2e8f0}
-    html:not(.dark) .divide-white\/\[0\.04\] > :not([hidden]) ~ :not([hidden]),
-    html:not(.dark) .divide-white\/\[0\.05\] > :not([hidden]) ~ :not([hidden]),
-    html:not(.dark) .divide-white\/\[0\.06\] > :not([hidden]) ~ :not([hidden]){border-color:#e2e8f0}
+    :root{--accent:#0d9488;--accent-light:#2dd4bf;--accent-glow:rgba(13,148,136,.18);}
+    html{scroll-behavior:smooth}
+    body{font-family:'Inter',ui-sans-serif,system-ui,sans-serif;background:#0b0f17;color:#e5e7eb;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+    h1,h2,h3,.font-display{font-family:'Plus Jakarta Sans','Inter',ui-sans-serif,system-ui,sans-serif;letter-spacing:-0.02em}
+
+    /* Surfaces */
+    .card{background:#121722;border:1px solid rgba(255,255,255,.07);border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+    .card-soft{background:#0f141d;border:1px solid rgba(255,255,255,.05);border-radius:16px}
+    .surface{background:#121722}
+
+    /* Inputs */
+    .input, input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="date"], input[type="datetime-local"], input[type="url"], select, textarea{
+      width:100%;background:#0d121b;border:1px solid rgba(255,255,255,.1);color:#f3f4f6;border-radius:12px;
+      padding:11px 14px;font-size:14px;line-height:1.4;transition:border-color .18s ease, box-shadow .18s ease, background .18s ease;
+      outline:none;
+    }
+    .input::placeholder, input::placeholder, textarea::placeholder{color:#6b7280}
+    .input:hover, input:hover, select:hover, textarea:hover{border-color:rgba(255,255,255,.18)}
+    .input:focus, input:focus, select:focus, textarea:focus{border-color:#2dd4bf;box-shadow:0 0 0 4px rgba(45,212,191,.1);background:#0b1018}
+    select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%239ca3af'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:18px;padding-right:40px;appearance:none}
+    label, .form-label{display:block;font-size:13px;font-weight:600;color:#d1d5db;margin-bottom:6px}
+    .form-hint{font-size:12px;color:#6b7280;margin-top:6px;line-height:1.5}
+    .form-group{margin-bottom:2px}
+
+    /* Buttons */
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;font-size:14px;font-weight:600;border:1px solid transparent;cursor:pointer;transition:all .18s ease;white-space:nowrap;text-decoration:none;line-height:1.2}
+    .btn:active{transform:translateY(1px)}
+    .btn-primary{background:#0f9f93;color:#042f2e;box-shadow:0 1px 2px rgba(0,0,0,.2), 0 0 0 0 rgba(45,212,191,0)}
+    .btn-primary:hover{background:#2dd4bf;color:#042f2e;box-shadow:0 8px 24px -8px rgba(45,212,191,.45)}
+    .btn-ghost{background:transparent;border-color:rgba(255,255,255,.1);color:#e5e7eb}
+    .btn-ghost:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.18);color:#fff}
+    .btn-danger{background:rgba(239,68,68,.1);color:#fca5a5;border-color:rgba(239,68,68,.2)}
+    .btn-danger:hover{background:rgba(239,68,68,.16);color:#fecaca}
+    .btn-sm{padding:8px 14px;font-size:13px;border-radius:10px}
+    .btn-brand{background:#0f9f93;color:#042f2e}
+    .btn-brand:hover{background:#2dd4bf}
+
+    /* Text */
+    .muted{color:#8b93a1}
+    .text-muted{color:#8b93a1}
+
+    /* Badges */
+    .badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.01em;border:1px solid transparent}
+    .badge-outline{background:rgba(255,255,255,.04);color:#9ca3af;border-color:rgba(255,255,255,.08)}
+    .badge-brand{background:rgba(45,212,191,.1);color:#5eead4;border-color:rgba(45,212,191,.18)}
+    .badge-success{background:rgba(34,197,94,.1);color:#86efac;border-color:rgba(34,197,94,.18)}
+    .badge-danger{background:rgba(239,68,68,.1);color:#fca5a5;border-color:rgba(239,68,68,.18)}
+    .badge-warn{background:rgba(245,158,11,.1);color:#fcd34d;border-color:rgba(245,158,11,.18)}
+
+    /* Nav */
+    .nav-link{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;color:#9ca3af;font-size:14px;font-weight:500;transition:all .16s ease;text-decoration:none}
+    .nav-link:hover{background:rgba(255,255,255,.04);color:#f3f4f6}
+    .nav-link.active{background:rgba(45,212,191,.1);color:#5eead4}
+    .nav-dot{width:6px;height:6px;border-radius:999px;background:currentColor;opacity:.35;flex-shrink:0}
+    .nav-link.active .nav-dot{opacity:1;background:#2dd4bf;box-shadow:0 0 0 3px rgba(45,212,191,.12)}
+
+    /* Table */
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:separate;border-spacing:0}
+    thead th{font-size:12px;font-weight:600;color:#8b93a1;text-transform:uppercase;letter-spacing:.06em;padding:14px 24px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.015);white-space:nowrap}
+    tbody td{padding:16px 24px;font-size:14px;color:#d1d5db;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle}
+    tbody tr:hover{background:rgba(255,255,255,.018)}
+    tbody tr:last-child td{border-bottom:none}
+
+    /* Alerts */
+    .alert{padding:14px 16px;border-radius:14px;font-size:14px;border:1px solid transparent}
+    .alert-info{background:rgba(59,130,246,.08);color:#bfdbfe;border-color:rgba(59,130,246,.18)}
+    .alert-success{background:rgba(34,197,94,.08);color:#bbf7d0;border-color:rgba(34,197,94,.18)}
+    .alert-warning{background:rgba(245,158,11,.08);color:#fde68a;border-color:rgba(245,158,11,.18)}
+    .alert-error, .alert-danger{background:rgba(239,68,68,.08);color:#fecaca;border-color:rgba(239,68,68,.18)}
+
+    /* Misc */
+    .avatar{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#134e4a,#1e3a5f);color:#99f6e4;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;letter-spacing:.04em}
+    .divider{height:1px;background:rgba(255,255,255,.06)}
+    .glass{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+    .relative > input#id_password{padding-right:2.8rem;}
+
+    /* Auth layout */
+    .auth-shell{min-height:100vh;display:grid;grid-template-columns:1fr;}
+    @media(min-width:1024px){.auth-shell{grid-template-columns:1.05fr .95fr}}
+    .auth-panel{display:none}
+    @media(min-width:1024px){.auth-panel{display:flex}}
+    .auth-glow{position:absolute;width:420px;height:420px;border-radius:999px;filter:blur(80px);opacity:.55;pointer-events:none}
+
+    /* Light mode */
+    html:not(.dark) body{background:#f6f7f9;color:#111827}
+    html:not(.dark) .card{background:#ffffff;border-color:rgba(17,24,39,.08);box-shadow:0 1px 2px rgba(17,24,39,.04),0 8px 24px rgba(17,24,39,.04)}
+    html:not(.dark) .card-soft{background:#f9fafb;border-color:rgba(17,24,39,.06)}
+    html:not(.dark) .input, html:not(.dark) input[type="text"], html:not(.dark) input[type="email"], html:not(.dark) input[type="password"], html:not(.dark) input[type="number"], html:not(.dark) input[type="date"], html:not(.dark) input[type="datetime-local"], html:not(.dark) input[type="url"], html:not(.dark) select, html:not(.dark) textarea{background:#fff;border-color:#d1d5db;color:#111827}
+    html:not(.dark) .input:focus, html:not(.dark) input:focus, html:not(.dark) select:focus, html:not(.dark) textarea:focus{border-color:#0f9f93;box-shadow:0 0 0 4px rgba(15,159,147,.08);background:#fff}
+    html:not(.dark) label, html:not(.dark) .form-label{color:#374151}
+    html:not(.dark) .muted, html:not(.dark) .text-muted{color:#6b7280}
+    html:not(.dark) .nav-link{color:#6b7280}
+    html:not(.dark) .nav-link:hover{background:#f3f4f6;color:#111827}
+    html:not(.dark) .nav-link.active{background:#ecfdfb;color:#0f766e}
+    html:not(.dark) thead th{color:#6b7280;border-bottom-color:#e5e7eb;background:#fafafa}
+    html:not(.dark) tbody td{color:#374151;border-bottom-color:#f0f1f3}
+    html:not(.dark) tbody tr:hover{background:#fafbfc}
+    html:not(.dark) .btn-ghost{border-color:#d1d5db;color:#374151}
+    html:not(.dark) .btn-ghost:hover{background:#f9fafb;border-color:#9ca3af;color:#111827}
+    html:not(.dark) .badge-outline{background:#f9fafb;color:#6b7280;border-color:#e5e7eb}
+    html:not(.dark) .divider{background:#e5e7eb}
+    html:not(.dark) aside{background:rgba(255,255,255,.92)!important;border-color:#eaecef!important}
+    html:not(.dark) header{background:rgba(255,255,255,.88)!important;border-color:#eaecef!important}
+    html:not(.dark) .text-slate-100{color:#111827!important}
+    html:not(.dark) .text-slate-200{color:#1f2937!important}
+    html:not(.dark) .text-slate-300{color:#374151!important}
+    html:not(.dark) .text-slate-400{color:#6b7280!important}
+    html:not(.dark) .text-slate-500{color:#6b7280!important}
+    html:not(.dark) .border-white\/\[0\.04\],html:not(.dark) .border-white\/\[0\.05\],html:not(.dark) .border-white\/\[0\.06\],html:not(.dark) .border-white\/\[0\.07\],html:not(.dark) .border-white\/\[0\.08\],html:not(.dark) .border-white\/\[0\.1\]{border-color:#eaecef!important}
+    html:not(.dark) .bg-white\/\[0\.015\],html:not(.dark) .bg-white\/\[0\.02\],html:not(.dark) .bg-white\/\[0\.03\],html:not(.dark) .bg-white\/\[0\.04\],html:not(.dark) .bg-white\/\[0\.05\]{background-color:#f8f9fb!important}
+    html:not(.dark) .bg-\[\#0a0f1a\]\/60,html:not(.dark) .bg-\[\#0a0f1a\]\/40,html:not(.dark) .bg-\[\#0a0f1a\]\/30,html:not(.dark) .bg-\[\#0b0f17\]{background-color:#ffffff!important}
+    html:not(.dark) .bg-slate-700\/30{background-color:#f3f4f6!important;color:#6b7280!important}
+    html:not(.dark) .hover\:bg-white\/\[0\.02\]:hover,html:not(.dark) .hover\:bg-white\/\[0\.05\]:hover{background-color:#f3f4f6!important}
+    html:not(.dark) .alert-info{background:#eff6ff;color:#1e40af;border-color:#bfdbfe}
+    html:not(.dark) .alert-success{background:#f0fdf4;color:#166534;border-color:#bbf7d0}
+    html:not(.dark) .alert-warning{background:#fffbeb;color:#92400e;border-color:#fde68a}
+    html:not(.dark) .alert-error,html:not(.dark) .alert-danger{background:#fef2f2;color:#991b1b;border-color:#fecaca}
+    html:not(.dark) .bg-\[\#0b0f17\]{background-color:#f6f7f9!important}
+    html:not(.dark) .bg-\[\#0c1119\]{background-color:#ffffff!important}
+    html:not(.dark) .text-white{color:#0f172a!important}
+    html:not(.dark) .shadow-black\/20{box-shadow:0 1px 2px rgba(17,24,39,.04),0 12px 32px rgba(17,24,39,.08)!important}
+    html:not(.dark) .auth-glow{opacity:.25}
   </style>
   <script>
-    (function(){
+    (function () {
+      const root = document.documentElement;
       const serverTheme = {% if user.is_authenticated %}"{{ user.theme_preference|escapejs }}"{% else %}"dark"{% endif %};
       const stored = localStorage.getItem('theme');
-      const theme = stored || serverTheme || 'dark';
-      document.documentElement.classList.toggle('dark', theme !== 'light');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = stored || serverTheme || (prefersDark ? 'dark' : 'light') || 'dark';
+      root.classList.toggle('dark', theme !== 'light');
     })();
   </script>
 </head>
-<body class="bg-[#090d14] text-[#e6edf7] dark:bg-[#090d14] dark:text-[#e6edf7] min-h-screen">
+<body class="min-h-screen antialiased">
+  {% if user.is_authenticated %}
   <div class="min-h-screen flex">
-    {% if user.is_authenticated %}
-    <aside class="hidden lg:flex w-[252px] shrink-0 border-r border-white/[0.06] bg-[#0c121d] sticky top-0 h-screen flex-col">
-      <div class="h-16 px-5 flex items-center gap-3 border-b border-white/[0.06]">
-        <div class="w-9 h-9 rounded-xl bg-teal-500 text-[#042f2c] flex items-center justify-center">
-          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2l7 4v5c0 5-3 7-7 9-4-2-7-4-7-9V6l7-4z"/><path d="m9 12 2 2 4-5"/></svg>
+    <!-- Sidebar -->
+    <aside class="hidden lg:flex w-[260px] shrink-0 flex-col border-r border-white/[0.06] bg-[#0c1119] sticky top-0 h-screen">
+      <div class="h-[72px] px-6 flex items-center gap-3 border-b border-white/[0.06]">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center text-[#042f2e] shadow-lg shadow-teal-500/20">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l7 4v5c0 5-3 7-7 9-4-2-7-4-7-9V6l7-4z"/><path d="m9 12 2 2 4-5"/></svg>
         </div>
-        <div><div class="font-bold text-[15px] text-slate-100">DigiLocker</div><div class="text-[11px] text-slate-500">Secure document vault</div></div>
+        <div>
+          <div class="font-display font-bold text-[15px] text-slate-100">DigiLocker</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Secure document vault</div>
+        </div>
       </div>
-      <nav class="p-3 flex-1 space-y-1">
-        <a href="{% url 'dashboard:index' %}" class="nav-link {% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}">Dashboard</a>
-        <a href="{% url 'lockers:index' %}" class="nav-link {% if request.resolver_match.app_name == 'lockers' %}active{% endif %}">My Lockers</a>
-        <a href="{% url 'documents:index' %}" class="nav-link {% if request.resolver_match.app_name == 'documents' %}active{% endif %}">Documents</a>
-        <a href="{% url 'sharing:index' %}" class="nav-link {% if request.resolver_match.app_name == 'sharing' %}active{% endif %}">Sharing</a>
-        <a href="{% url 'temporary_access:index' %}" class="nav-link {% if request.resolver_match.app_name == 'temporary_access' %}active{% endif %}">Temporary Access</a>
-        <a href="{% url 'contacts:index' %}" class="nav-link {% if request.resolver_match.app_name == 'contacts' %}active{% endif %}">Friends &amp; Groups</a>
-        <a href="{% url 'links:index' %}" class="nav-link {% if request.resolver_match.app_name == 'links' %}active{% endif %}">Secure Links</a>
-        <a href="{% url 'audit:index' %}" class="nav-link {% if request.resolver_match.app_name == 'audit' %}active{% endif %}">Audit Log</a>
-        <a href="{% url 'notifications:index' %}" class="nav-link flex items-center justify-between {% if request.resolver_match.app_name == 'notifications' %}active{% endif %}"><span>Notifications</span>{% if unread_notifications_count %}<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-teal-500/15 text-teal-300">{{ unread_notifications_count }}</span>{% endif %}</a>
-        <div class="pt-4 mt-4 border-t border-white/[0.06]">
-          <a href="{% url 'accounts:profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">Profile & Security</a>
-        </div>
+      <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <p class="px-3 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-[.12em] text-slate-500">Workspace</p>
+        <a href="{% url 'dashboard:index' %}" class="nav-link {% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}"><span class="nav-dot"></span>Dashboard</a>
+        <a href="{% url 'lockers:index' %}" class="nav-link {% if request.resolver_match.app_name == 'lockers' %}active{% endif %}"><span class="nav-dot"></span>My Lockers</a>
+        <a href="{% url 'documents:index' %}" class="nav-link {% if request.resolver_match.app_name == 'documents' %}active{% endif %}"><span class="nav-dot"></span>Documents</a>
+        <p class="px-3 pb-2 pt-5 text-[11px] font-semibold uppercase tracking-[.12em] text-slate-500">Sharing</p>
+        <a href="{% url 'sharing:index' %}" class="nav-link {% if request.resolver_match.app_name == 'sharing' %}active{% endif %}"><span class="nav-dot"></span>Sharing</a>
+        <a href="{% url 'temporary_access:index' %}" class="nav-link {% if request.resolver_match.app_name == 'temporary_access' %}active{% endif %}"><span class="nav-dot"></span>Temporary Access</a>
+        <a href="{% url 'links:index' %}" class="nav-link {% if request.resolver_match.app_name == 'links' %}active{% endif %}"><span class="nav-dot"></span>Secure Links</a>
+        <a href="{% url 'contacts:index' %}" class="nav-link {% if request.resolver_match.app_name == 'contacts' %}active{% endif %}"><span class="nav-dot"></span>Friends &amp; Groups</a>
+        <p class="px-3 pb-2 pt-5 text-[11px] font-semibold uppercase tracking-[.12em] text-slate-500">Account</p>
+        <a href="{% url 'notifications:index' %}" class="nav-link {% if request.resolver_match.app_name == 'notifications' %}active{% endif %}"><span class="nav-dot"></span><span class="flex-1">Notifications</span>{% if unread_notifications_count %}<span class="ml-auto text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-300">{{ unread_notifications_count }}</span>{% endif %}</a>
+        <a href="{% url 'audit:index' %}" class="nav-link {% if request.resolver_match.app_name == 'audit' %}active{% endif %}"><span class="nav-dot"></span>Audit Log</a>
+        <a href="{% url 'accounts:profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}"><span class="nav-dot"></span>Profile &amp; Security</a>
       </nav>
       <div class="p-4 border-t border-white/[0.06]">
-        <div class="flex items-center gap-3 px-2">
-          <div class="w-9 h-9 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 text-slate-950 flex items-center justify-center text-xs font-extrabold">{{ user.username|slice:":2"|upper }}</div>
-          <div class="min-w-0"><div class="text-sm font-medium text-slate-200 truncate">{{ user.get_full_name|default:user.username }}</div><div class="text-[11px] text-slate-500 truncate">{{ user.email }}</div></div>
+        <div class="flex items-center gap-3 px-2 mb-3">
+          <div class="avatar">{{ user.username|slice:":2"|upper }}</div>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-semibold text-slate-200 truncate">{{ user.get_full_name|default:user.username }}</div>
+            <div class="text-[11px] text-slate-500 truncate">{{ user.email }}</div>
+          </div>
         </div>
+        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+          <button type="submit" class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-slate-400 hover:text-slate-200 hover:bg-white/[0.04] transition">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Sign out
+          </button>
+        </form>
       </div>
     </aside>
-    {% endif %}
 
     <div class="flex-1 min-w-0 flex flex-col">
-      <header class="h-16 border-b border-white/[0.06] bg-[#0c121d]/90 backdrop-blur sticky top-0 z-20 px-4 sm:px-6 flex items-center justify-between gap-4">
+      <header class="h-[72px] border-b border-white/[0.06] bg-[#0b0f17]/80 backdrop-blur-xl sticky top-0 z-30 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3 min-w-0">
-          {% if user.is_authenticated %}
-          <a href="{% url 'dashboard:index' %}" class="lg:hidden flex items-center gap-2 font-bold text-slate-100">
-            <span class="w-8 h-8 rounded-lg bg-teal-500 text-[#042f2c] flex items-center justify-center"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2l7 4v5c0 5-3 7-7 9-4-2-7-4-7-9V6l7-4z"/></svg></span>
-            DigiLocker
-          </a>
-          {% else %}
-          <a href="{% url 'accounts:login' %}" class="flex items-center gap-2 font-bold text-slate-100">
-            <span class="w-8 h-8 rounded-lg bg-teal-500 text-[#042f2c] flex items-center justify-center"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2l7 4v5c0 5-3 7-7 9-4-2-7-4-7-9V6l7-4z"/></svg></span>
-            DigiLocker
-          </a>
-          {% endif %}
+          <button id="menuBtn" type="button" class="lg:hidden p-2 -ml-2 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-white/[0.05]" aria-label="Open menu">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+          <div class="lg:hidden flex items-center gap-2 mr-2">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center text-[#042f2e]">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l7 4v5c0 5-3 7-7 9-4-2-7-4-7-9V6l7-4z"/></svg>
+            </div>
+            <span class="font-display font-bold text-sm text-slate-100">DigiLocker</span>
+          </div>
           <div class="min-w-0 hidden sm:block">
-            <div class="text-sm font-semibold text-slate-100">{% block page_title %}{% endblock %}</div>
-            <div class="text-xs muted">{% block page_subtitle %}{% endblock %}</div>
+            <div class="text-sm font-semibold text-slate-100 truncate">{% block page_title %}{% endblock %}</div>
+            <div class="text-xs text-slate-500 truncate mt-0.5">{% block page_subtitle %}{% endblock %}</div>
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="toggleTheme()" class="w-10 h-10 rounded-xl border border-white/10 bg-[#111a2a] text-slate-300 flex items-center justify-center hover:bg-[#162033]" title="Toggle theme" id="themeBtn" type="button">
-            <svg id="themeIcon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 109.8 9.8z"/></svg>
+          <button onclick="toggleTheme()" id="themeBtn" type="button" class="p-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-white/[0.05] transition" aria-label="Toggle theme" title="Toggle theme">
+            <svg id="themeIcon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
           </button>
-          {% if user.is_authenticated %}
-          <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn-ghost !py-2">Log out</button></form>
-          {% else %}
-          <a href="{% url 'accounts:login' %}" class="btn btn-ghost !py-2">Sign in</a>
-          <a href="{% url 'accounts:register' %}" class="btn btn-primary !py-2">Create account</a>
-          {% endif %}
+          <div class="hidden sm:flex items-center gap-2 pl-2 ml-1 border-l border-white/[0.08]">
+            <span class="text-sm text-slate-400">{{ user.get_full_name|default:user.username }}</span>
+          </div>
         </div>
       </header>
+      <main class="flex-1 px-4 sm:px-6 lg:px-8 py-8">
+        <div class="max-w-[1280px] mx-auto">
+  {% else %}
+  <div class="min-h-screen flex flex-col bg-[#0b0f17] relative overflow-hidden">
+    <div class="auth-glow bg-teal-500/20 -top-24 -left-24"></div>
+    <div class="auth-glow bg-blue-500/10 top-1/3 right-0"></div>
+    <header class="relative z-10 h-[72px] px-6 sm:px-8 flex items-center justify-between max-w-[1200px] w-full mx-auto">
+      <a href="{% url 'accounts:login' %}" class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center text-[#042f2e] shadow-lg shadow-teal-500/20">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l7 4v5c0 5-3 7-7 9-4-2-7-4-7-9V6l7-4z"/><path d="m9 12 2 2 4-5"/></svg>
+        </div>
+        <span class="font-display font-bold text-[15px] text-slate-100">DigiLocker</span>
+      </a>
+      <div class="flex items-center gap-3">
+        <button onclick="toggleTheme()" id="themeBtn" type="button" class="p-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-white/[0.05] transition" aria-label="Toggle theme">
+          <svg id="themeIcon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+        <a href="{% url 'accounts:login' %}" class="hidden sm:inline-flex btn btn-ghost btn-sm">Sign in</a>
+        <a href="{% url 'accounts:register' %}" class="hidden sm:inline-flex btn btn-primary btn-sm">Get started</a>
+      </div>
+    </header>
+    <main class="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12">
+      <div class="w-full max-w-[1040px] mx-auto grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+        <div class="hidden lg:block pr-4">
+          <p class="inline-flex items-center gap-2 text-sm font-medium text-teal-300/90 bg-teal-500/10 border border-teal-500/15 px-3 py-1.5 rounded-full mb-6">
+            <span class="w-1.5 h-1.5 rounded-full bg-teal-400"></span>
+            Secure by design
+          </p>
+          <h1 class="font-display text-4xl xl:text-[3.25rem] font-bold text-white leading-[1.08] tracking-tight">Your documents.<br><span class="text-teal-400">Protected, organized,</span><br>always in control.</h1>
+          <p class="mt-5 text-[17px] text-slate-400 leading-relaxed max-w-lg">DigiLocker keeps your files encrypted, shareable on your terms, and fully auditable — so you always know who accessed what, and when.</p>
+          <div class="mt-10 space-y-4 max-w-md">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/[0.06] flex items-center justify-center text-teal-400 shrink-0 mt-0.5"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg></div>
+              <div><div class="text-sm font-semibold text-slate-200">Encrypted at rest</div><div class="text-sm text-slate-500 mt-0.5">Every file is protected before it’s stored.</div></div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/[0.06] flex items-center justify-center text-teal-400 shrink-0 mt-0.5"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+              <div><div class="text-sm font-semibold text-slate-200">Controlled sharing</div><div class="text-sm text-slate-500 mt-0.5">Grant precise permissions and revoke anytime.</div></div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/[0.06] flex items-center justify-center text-teal-400 shrink-0 mt-0.5"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+              <div><div class="text-sm font-semibold text-slate-200">Clear audit trail</div><div class="text-sm text-slate-500 mt-0.5">See important activity with confidence.</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="w-full max-w-[480px] mx-auto lg:mx-0 lg:justify-self-end">
+  {% endif %}
 
-      <main class="flex-1 p-4 sm:p-6 lg:p-8">
-        <div class="max-w-[1200px] mx-auto">
           {% if messages %}
-          <div class="space-y-2 mb-5">
+          <div class="space-y-3 mb-5">
             {% for message in messages %}
-            <div class="rounded-xl px-4 py-3 text-sm border {% if message.tags == 'error' %}bg-rose-500/10 border-rose-500/20 text-rose-300{% elif message.tags == 'success' %}bg-emerald-500/10 border-emerald-500/20 text-emerald-300{% else %}bg-sky-500/10 border-sky-500/20 text-sky-300{% endif %}">{{ message }}</div>
+            <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
             {% endfor %}
           </div>
           {% endif %}
+
           {% block content %}{% endblock %}
+
+  {% if user.is_authenticated %}
         </div>
       </main>
     </div>
   </div>
-  <script>
-    function getCookie(name){
-      const row = document.cookie.split('; ').find(r => r.startsWith(name + '='));
-      return row ? decodeURIComponent(row.split('=').slice(1).join('=')) : '';
-    }
-    function toggleTheme(){
-      const dark = !document.documentElement.classList.contains('dark');
-      const theme = dark ? 'dark' : 'light';
-      document.documentElement.classList.toggle('dark', dark);
-      localStorage.setItem('theme', theme);
-      applyTheme(dark);
-      {% if user.is_authenticated %}
-      const token = getCookie('csrftoken') || (document.querySelector('[name=csrfmiddlewaretoken]') || {}).value || '';
-      fetch("{% url 'accounts:theme' %}", {
-        method: 'POST',
-        headers: {'X-CSRFToken': token, 'Content-Type': 'application/x-www-form-urlencoded'},
-        body: 'theme=' + encodeURIComponent(theme),
-        keepalive: true,
-      }).catch(() => {});
-      {% endif %}
-    }
-    function applyTheme(dark){
-      document.body.style.background = dark ? '#090d14' : '#f5f7fb';
-      document.body.style.color = dark ? '#e6edf7' : '#0f172a';
-      document.querySelectorAll('.card').forEach(c=>{c.style.background = dark?'#111a2a':'#fff'; c.style.borderColor = dark?'rgba(255,255,255,.06)':'#e6ebf2';});
-      document.querySelectorAll('.input').forEach(i=>{i.style.background=dark?'#0b1220':'#fff'; i.style.borderColor=dark?'#26324a':'#d7e0ea'; i.style.color=dark?'#e5e7eb':'#0f172a';});
-      document.querySelectorAll('.muted').forEach(m=>m.style.color = dark?'#94a3b8':'#64748b');
-      const h=document.querySelector('header'); if(h){h.style.background = dark?'rgba(12,18,29,0.9)':'rgba(255,255,255,0.9)'; h.style.borderColor = dark?'rgba(255,255,255,.06)':'#e6ebf2';}
-      const s=document.querySelector('aside'); if(s){s.style.background = dark?'#0c121d':'#ffffff'; s.style.borderColor = dark?'rgba(255,255,255,.06)':'#e6ebf2';}
-      const icon=document.getElementById('themeIcon');
-      if(icon) icon.innerHTML = dark ? '<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 109.8 9.8z"/>' : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/>';
-    }
-    document.addEventListener('DOMContentLoaded', ()=>applyTheme(document.documentElement.classList.contains('dark')));
-  </script>
-</body>
-</html>
+
+  <!-- Mobile menu -->
+  <div id="mobileMenu" class="fixed inset-0 z-[60] hidden">
+    <div class="absolute inset-0 bg-black/50" onclick="closeMenu()"></div>
+    <div class="absolute inset-y-0 left-0 w-[300px] max-w-[85vw] bg-[#0c1119] border-r border-white/[0.06] flex flex-col shadow-2xl">
+      <div class="h-[72px] px-5 flex items-center justify-between border-b border-white/[0.06]">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center text-[#042f2e]">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l7 4v5c0 5-3 7-7 9-4-2-7-4-7-9V6l7-4z"/></svg>
+          </div>
+          <span class="font-display font-bold text-slate-100">DigiLocker</span>
+        </div>
+        <button onclick="closeMenu()" class="p-2 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-white/[0.05]" aria-label="Close menu">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+        <a href="{% url 'dashboard:index' %}" class="nav-link {% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}"><span class="nav-dot"></span>Dashboard</a>
+        <a href="{% url 'lockers:index' %}" class="nav-link {% if request.resolver_match.app_name == 'lockers' %}active{% endif %}"><span class="nav-dot"></span>My Lockers</a>
+        <a href="{% url 'documents:index' %}" class="nav-link {% if request.resolver_match.app_name == 'documents' %}active{% endif %}"><span class="nav-dot"></span>Documents</a>
+        <a href="{% url 'sharing:index' %}" class="nav-link {% if request.resolver_match.app_name == 'sharing' %}active{% endif %}"><span class="nav-dot"></span>Sharing</a>
+        <a href="{% url 'temporary_access:index' %}" class="nav-link {% if request.resolver_match.app_name == 'temporary_access' %}active{% endif %}"><span class="nav-dot"></span>Temporary Access</a>
+        <a href="{% url 'contacts:index' %}" class="nav-link {% if request.resolver_match.app_name == 'contacts' %}active{% endif %}"><span class="nav-dot"></span>Friends &amp; Groups</a>
+        <a href="{% url 'links:index' %}" class="nav-link {% if request.resolver_match.app_name == 'links' %}active{% endif %}"><span class="nav-dot"></span>Secure Links</a>
+        <a href="{% url 'notifications:index' %}" class="nav-link {% if request.resolver_match.app_name == 'notifications' %}active{% endif %}"><span class="nav-dot"></span>Notifications</a>
+        <a href="{% url 'audit:index' %}" class="nav-link {% if request.resolver_match.app_name == 'audit' %}active{% endif %}"><span class="nav-dot"></span>Audit Log</a>
+        <a href="{% url 'accounts:profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}"><span class="nav-dot"></span>Profile &amp; Security</a>
+      </nav>
+      <div class="p-4 border-t border-white/[0.06] space-y-2">
+        <button onclick="toggleTheme(); closeMenu()" class="w-full btn btn-ghost btn-sm justify-start">Toggle theme</button>
+        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="w-full btn btn-ghost btn-sm justify-start">Sign out</button></form>
+      </div>
+    </div>
+  </div>
+  {% else %}
+        </div>
+      </div>
+    </main>
+    <footer class="relative z-10 py-6 text-center text-xs text-slate-500">
+      <p>© DigiLocker · Secure document storage &amp; controlled sharing</p>
+    </footer>
+  </div>
+  {% endif %}

@@ -1,24 +1,25 @@
 {% extends 'base.html' %}
 {% block title %}Deactivate account · DigiLocker{% endblock %}
+{% block page_title %}Deactivate your account{% endblock %}
+{% block page_subtitle %}Deactivation blocks sign-in until you reactivate{% endblock %}
 {% block content %}
-<div class="max-w-[560px] mx-auto">
-  <div class="mb-6"><a href="{% url 'accounts:profile' %}" class="text-sm text-teal-400 hover:text-teal-300">← Back to profile</a></div>
-  <div class="card p-7">
-    <h1 class="text-2xl font-bold text-slate-100">Deactivate account</h1>
-    <p class="muted mt-2 mb-6">Your account will be blocked from signing in immediately. Your lockers and documents are retained. Contact an administrator to reactivate your account.</p>
-    <form method="post" class="space-y-4">
+<div class="max-w-md mx-auto animate-slide-up">
+  <div class="card p-7 text-center">
+    <div class="w-12 h-12 rounded-full bg-amber-500/10 text-amber-400 flex items-center justify-center mx-auto mb-4">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12.01" y2="8"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    </div>
+    <h2 class="text-xl font-bold text-slate-100 mb-1">Deactivate account</h2>
+    <p class="text-sm text-slate-400 mb-6">Deactivated accounts are blocked from signing in. You can reactivate at any time by contacting support.</p>
+    <form method="post" class="space-y-3">
       {% csrf_token %}
-      {% if form.non_field_errors %}<div class="rounded-xl px-4 py-3 text-sm bg-rose-500/10 border border-rose-500/20 text-rose-300">{{ form.non_field_errors }}</div>{% endif %}
-      <div>
-        <label class="text-sm text-slate-300 mb-1.5 block" for="id_password">Current password</label>
-        <input class="input" type="password" name="password" id="id_password" autocomplete="current-password" required autofocus>
-        {% if form.password.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.password.errors|striptags }}</p>{% endif %}
+      <div class="form-group">
+        <label class="form-label" for="id_password">Confirm current password</label>
+        {{ form.password }}
+        {% if form.password.errors %}<p class="form-hint text-rose-400">{{ form.password.errors.0 }}</p>{% endif %}
       </div>
-      <div class="flex gap-3">
-        <button class="btn btn-danger" type="submit">Deactivate account</button>
-        <a class="btn btn-ghost" href="{% url 'accounts:profile' %}">Cancel</a>
-      </div>
+      <button type="submit" class="btn btn-danger w-full">Deactivate account</button>
     </form>
+    <p class="mt-5 text-[11px] text-slate-500">Permanently remove your data instead? <a href="{% url 'accounts:delete_account' %}" class="font-bold text-rose-400 hover:text-rose-300 transition-colors">Delete account</a></p>
   </div>
 </div>
 {% endblock %}

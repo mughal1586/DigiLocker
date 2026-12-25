@@ -1,26 +1,29 @@
 {% extends 'base.html' %}
 {% block title %}Documents · DigiLocker{% endblock %}
 {% block page_title %}Documents{% endblock %}
-{% block page_subtitle %}All documents you own across lockers{% endblock %}
+{% block page_subtitle %}All your encrypted documents across lockers{% endblock %}
 {% block content %}
-<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
   <div>
-    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">Documents</h1>
-    <p class="muted mt-1 text-sm">All documents you own across lockers. Encrypted at rest and integrity checked.</p>
+    <h1 class="text-3xl font-bold tracking-tight text-slate-100 leading-tight">Documents</h1>
+    <p class="muted text-sm mt-1.5 max-w-sm">Encrypted at rest with SHA-256 integrity checks on every preview and download.</p>
   </div>
-  <div class="flex gap-2">
-    <a href="{% url 'documents:trash' %}" class="btn btn-ghost">Trash</a>
-    <a href="{% url 'documents:upload' %}" class="btn btn-primary">Upload</a>
+  <div class="flex gap-3 flex-wrap">
+    <a href="{% url 'documents:trash' %}" class="btn btn-ghost btn-sm px-3.5">Trash</a>
+    <a href="{% url 'documents:upload' %}" class="btn btn-primary btn-sm px-4">Upload</a>
   </div>
 </div>
 
-<form method="get" class="card p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-3 items-end">
-  <div class="xl:col-span-2">
-    <label class="text-xs muted mb-1 block" for="q">Search</label>
-    <input class="input" type="search" name="q" id="q" value="{{ q }}" placeholder="File or locker name">
+<form method="get" class="card p-5 mb-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end sm:items-center animate-fade-in">
+  <div class="lg:col-span-2 relative flex-1 min-w-0">
+    <label class="form-label" for="q">Search</label>
+    <div class="absolute left-3 top-9 flex items-center text-slate-400">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </div>
+    <input class="input pl-9" type="search" name="q" id="q" value="{{ q }}" placeholder="File or locker name…">
   </div>
-  <div>
-    <label class="text-xs muted mb-1 block" for="file_type">File type</label>
+  <div class="sm:w-full lg:w-auto">
+    <label class="form-label" for="file_type">File type</label>
     <select class="input" name="file_type" id="file_type">
       <option value="">All types</option>
       {% for value, label in file_types %}
@@ -28,8 +31,8 @@
       {% endfor %}
     </select>
   </div>
-  <div>
-    <label class="text-xs muted mb-1 block" for="locker_category">Locker category</label>
+  <div class="sm:w-full lg:w-auto">
+    <label class="form-label" for="locker_category">Locker category</label>
     <select class="input" name="locker_category" id="locker_category">
       <option value="">All categories</option>
       {% for value, label in categories %}
@@ -37,47 +40,76 @@
       {% endfor %}
     </select>
   </div>
-  <div>
-    <label class="text-xs muted mb-1 block" for="date_from">From</label>
+  <div class="sm:w-full lg:w-auto">
+    <label class="form-label" for="date_from">From</label>
     <input class="input" type="date" name="date_from" id="date_from" value="{{ date_from }}">
   </div>
-  <div>
-    <label class="text-xs muted mb-1 block" for="date_to">To</label>
+  <div class="sm:w-full lg:w-auto">
+    <label class="form-label" for="date_to">To</label>
     <input class="input" type="date" name="date_to" id="date_to" value="{{ date_to }}">
   </div>
-  <div class="xl:col-span-6 flex gap-2">
-    <button class="btn btn-primary" type="submit">Apply filters</button>
-    {% if q or file_type or locker_category or date_from or date_to %}<a class="btn btn-ghost" href="{% url 'documents:index' %}">Clear</a>{% endif %}
+  <div class="lg:col-span-5 flex gap-3">
+    <button class="btn btn-primary btn-sm px-4 whitespace-nowrap" type="submit">Apply filters</button>
+    {% if q or file_type or locker_category or date_from or date_to %}<a class="btn btn-ghost btn-sm px-3.5 whitespace-nowrap" href="{% url 'documents:index' %}">Clear</a>{% endif %}
   </div>
 </form>
 
-<div class="card overflow-hidden">
+<div class="card overflow-hidden animate-fade-in">
   {% if documents %}
-  <div class="overflow-x-auto">
-    <table class="w-full text-sm">
-      <thead><tr class="text-left text-slate-400 border-b border-white/[0.06]">
-        <th class="px-5 py-3 font-medium">Name</th><th class="px-5 py-3 font-medium">Locker</th><th class="px-5 py-3 font-medium">Category</th><th class="px-5 py-3 font-medium">Size</th><th class="px-5 py-3 font-medium">Uploaded</th><th class="px-5 py-3"></th>
-      </tr></thead>
-      <tbody>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr class="text-left border-b border-white/[0.04]">
+          <th class="px-6 py-4">Name</th>
+          <th class="px-6 py-4 text-right">Locker</th>
+          <th class="px-6 py-4 text-right">Category</th>
+          <th class="px-6 py-4 text-right">Size</th>
+          <th class="px-6 py-4 text-right">Uploaded</th>
+          <th class="px-6 py-4 text-right"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-white/[0.03]">
       {% for doc in documents %}
-        <tr class="border-b border-white/[0.04]">
-          <td class="px-5 py-3 text-slate-200 font-medium"><a class="hover:text-teal-300" href="{% url 'documents:detail' doc.pk %}">{{ doc.original_name }}</a></td>
-          <td class="px-5 py-3 muted">{{ doc.locker.name }}</td>
-          <td class="px-5 py-3"><span class="text-[10px] uppercase tracking-wide font-bold px-2 py-0.5 rounded-full bg-white/[0.06] text-slate-300">{{ doc.locker.get_category_display }}</span></td>
-          <td class="px-5 py-3 muted">{{ doc.size_bytes|filesizeformat }}</td>
-          <td class="px-5 py-3 muted">{{ doc.uploaded_at|date:"M j, Y H:i" }}</td>
-          <td class="px-5 py-3 text-right whitespace-nowrap">
-            <a href="{% url 'documents:detail' doc.pk %}" class="text-slate-300 hover:text-slate-100 mr-3">View</a>
-            <a href="{% url 'documents:download' doc.pk %}" class="text-teal-400 hover:text-teal-300 mr-3">Download</a>
-            <a href="{% url 'documents:delete' doc.pk %}" class="text-rose-400 hover:text-rose-300">Delete</a>
+        <tr class="group">
+          <td class="px-6 py-4">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-slate-700/30 flex items-center justify-center text-slate-400 group-hover:bg-brand-500/20 group-hover:text-brand-400 transition-colors">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm text-slate-200 font-medium truncate"><a class="hover:text-brand-400 transition-colors" href="{% url 'documents:detail' doc.pk %}">{{ doc.original_name }}</a></div>
+                <div class="text-[11px] text-slate-500 mt-0.5">{{ doc.locker.name }}</div>
+              </div>
+            </div>
+          </td>
+          <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right">{{ doc.locker.get_category_display }}</td>
+          <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right">
+            <span class="badge badge-outline">{{ doc.locker.get_category_display }}</span>
+          </td>
+          <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right">{{ doc.size_bytes|filesizeformat }}</td>
+          <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right whitespace-nowrap">{{ doc.uploaded_at|date:"M j, Y H:i" }}</td>
+          <td class="px-6 py-4 text-right whitespace-nowrap group-hover:opacity-100 opacity-70">
+            <div class="flex items-center justify-end gap-2">
+              {% if doc.can_preview %}<a href="{% url 'documents:preview' doc.pk %}" class="text-[11px] text-slate-400 hover:text-brand-400 transition-colors px-2">Preview</a>{% endif %}
+              <a href="{% url 'documents:download' doc.pk %}" class="text-[11px] text-brand-400 hover:text-brand-300 transition-colors font-bold px-2">Download</a>
+              <a href="{% url 'documents:delete' doc.pk %}" class="text-[11px] text-rose-400 hover:text-rose-300 transition-colors px-2">Delete</a>
+            </div>
           </td>
         </tr>
       {% endfor %}
       </tbody>
     </table>
   </div>
+</div>
   {% else %}
-  <div class="p-10 text-center"><p class="text-slate-200 font-medium">{% if q or file_type or locker_category or date_from or date_to %}No documents match these filters.{% else %}No documents yet.{% endif %}</p><p class="muted text-sm mt-1">Upload a document into a locker.</p></div>
+  <div class="p-12 text-center">
+    <div class="w-16 h-16 rounded-2xl bg-white/[0.03] text-slate-400 flex items-center justify-center mx-auto mb-5">
+      <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+    </div>
+    <h2 class="text-lg font-semibold text-slate-100">{% if q or file_type or locker_category or date_from or date_to %}No documents match these filters{% else %}No documents yet{% endif %}</h2>
+    <p class="muted text-sm mt-2 mb-6 max-w-xs mx-auto">{% if q or file_type or locker_category or date_from or date_to %}Try a different search term or filter combination.{% else %}Upload a document into a locker to get started.{% endif %}</p>
+    <a href="{% url 'documents:upload' %}" class="btn btn-primary">Upload document</a>
+  </div>
   {% endif %}
 </div>
 {% endblock %}

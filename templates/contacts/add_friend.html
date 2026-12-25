@@ -1,19 +1,22 @@
 {% extends 'base.html' %}
 {% block title %}Add friend · DigiLocker{% endblock %}
+{% block page_title %}Add friend{% endblock %}
+{% block page_subtitle %}Send a contact request by email{% endblock %}
 {% block content %}
-<div class="max-w-[520px] mx-auto">
-  <div class="mb-6"><a href="{% url 'contacts:index' %}" class="text-sm text-teal-400 hover:text-teal-300">← Back to friends &amp; groups</a></div>
+<div class="max-w-lg mx-auto animate-slide-up">
   <div class="card p-7">
-    <h1 class="text-2xl font-bold text-slate-100">Add a friend</h1>
-    <p class="muted text-sm mt-1 mb-6">Only registered users with a verified email can be added.</p>
-    <form method="post" class="space-y-4">
+    <form method="post" class="space-y-5">
       {% csrf_token %}
-      <div>
-        <label class="text-sm text-slate-300 mb-1.5 block" for="id_email">Email address</label>
-        <input class="input" type="email" name="email" id="id_email" value="{{ form.email.value|default:'' }}" required autofocus>
-        {% if form.email.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.email.errors|striptags }}</p>{% endif %}
+      <div class="form-group">
+        <label class="form-label" for="id_email">Friend's email</label>
+        {{ form.email }}
+        <p class="form-hint">They must have a DigiLocker account.</p>
+        {% if form.email.errors %}<p class="form-hint text-rose-400">{{ form.email.errors.0 }}</p>{% endif %}
       </div>
-      <button class="btn btn-primary" type="submit">Add friend</button>
+      <div class="pt-4 flex gap-3">
+        <button type="submit" class="btn btn-primary flex-1">Add friend</button>
+        <a href="{% url 'contacts:index' %}" class="btn btn-ghost flex-1 text-center">Cancel</a>
+      </div>
     </form>
   </div>
 </div>

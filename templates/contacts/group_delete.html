@@ -1,13 +1,20 @@
 {% extends 'base.html' %}
-{% block title %}Delete {{ group.name }} · DigiLocker{% endblock %}
+{% block title %}Delete group · DigiLocker{% endblock %}
+{% block page_title %}Delete group{% endblock %}
+{% block page_subtitle %}This cannot be undone{% endblock %}
 {% block content %}
-<div class="max-w-[520px] mx-auto card p-7">
-  <h1 class="text-2xl font-bold text-slate-100">Delete group?</h1>
-  <p class="muted text-sm mt-2 mb-6">This permanently deletes <span class="text-slate-200 font-medium">{{ group.name }}</span> and its membership list. It does not delete any shared documents or lockers.</p>
-  <form method="post" class="flex gap-3">
-    {% csrf_token %}
-    <button class="btn !bg-rose-500 !text-white hover:!bg-rose-400" type="submit">Yes, delete group</button>
-    <a class="btn btn-ghost" href="{% url 'contacts:group_detail' group.pk %}">Cancel</a>
-  </form>
+<div class="max-w-md mx-auto animate-slide-up">
+  <div class="card p-7 text-center">
+    <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-400 flex items-center justify-center mx-auto mb-4">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h2 class="text-xl font-bold text-slate-100 mb-1">Delete "{{ group.name }}"?</h2>
+    <p class="text-sm text-slate-400 mb-6">Deleting a group removes it and its memberships. Group membership never grants document access, so your documents are unaffected.</p>
+    <form method="post" class="flex gap-3 justify-center">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger flex-1">Delete group</button>
+      <a href="{% url 'contacts:group_detail' group.pk %}" class="btn btn-ghost flex-1 text-center">Cancel</a>
+    </form>
+  </div>
 </div>
 {% endblock %}

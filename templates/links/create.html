@@ -1,45 +1,38 @@
 {% extends 'base.html' %}
-{% block title %}New secure link · DigiLocker{% endblock %}
+{% block title %}Create link · DigiLocker{% endblock %}
+{% block page_title %}Create secure link{% endblock %}
+{% block page_subtitle %}Share a document publicly with a random token{% endblock %}
 {% block content %}
-<div class="max-w-[640px] mx-auto">
-  <div class="mb-6"><a href="{% url 'links:index' %}" class="text-sm text-teal-400 hover:text-teal-300">← Back to links</a></div>
+<div class="max-w-lg mx-auto animate-slide-up">
   <div class="card p-7">
-    <h1 class="text-2xl font-bold text-slate-100">Create secure link</h1>
-    <p class="muted text-sm mt-1 mb-6">The link is unguessable and can be limited by time, uses, and password.</p>
-    {% if form.non_field_errors %}<div class="mb-4 rounded-xl px-4 py-3 text-sm bg-rose-500/10 border border-rose-500/20 text-rose-300">{{ form.non_field_errors }}</div>{% endif %}
-    <form method="post" class="space-y-4">
+    <form method="post" class="space-y-5">
       {% csrf_token %}
-      <div>
-        <label class="text-sm text-slate-300 mb-1.5 block" for="id_document">Document</label>
-        <select class="input" name="document" id="id_document" required>
-          {% for d in form.fields.document.queryset %}
-          <option value="{{ d.pk }}" {% if form.document.value|stringformat:'s' == d.pk|stringformat:'s' %}selected{% endif %}>{{ d.original_name }}</option>
-          {% endfor %}
-        </select>
-        {% if form.document.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.document.errors|striptags }}</p>{% endif %}
+      <div class="form-group">
+        <label class="form-label" for="id_document">Document</label>
+        {{ form.document }}
+        {% if form.document.errors %}<p class="form-hint text-rose-400">{{ form.document.errors.0 }}</p>{% endif %}
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label class="text-sm text-slate-300 mb-1.5 block" for="id_expires_at">Expires at</label>
-          <input class="input" type="datetime-local" name="expires_at" id="id_expires_at" value="{{ form.expires_at.value|default:'' }}" required>
-          {% if form.expires_at.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.expires_at.errors|striptags }}</p>{% endif %}
-        </div>
-        <div>
-          <label class="text-sm text-slate-300 mb-1.5 block" for="id_max_uses">Maximum uses</label>
-          <input class="input" type="number" name="max_uses" id="id_max_uses" min="1" max="10000" value="{{ form.max_uses.value|default:1 }}" required>
-          <p class="text-xs muted mt-1">Set to 1 for a one-time link.</p>
-          {% if form.max_uses.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.max_uses.errors|striptags }}</p>{% endif %}
-        </div>
+      <div class="form-group">
+        <label class="form-label" for="id_password">Password (optional)</label>
+        {{ form.password }}
+        <p class="form-hint">Leave blank for an open link. If set, recipients must enter the password.</p>
+        {% if form.password.errors %}<p class="form-hint text-rose-400">{{ form.password.errors.0 }}</p>{% endif %}
       </div>
-      <div>
-        <label class="text-sm text-slate-300 mb-1.5 block" for="id_password">Password (optional)</label>
-        <input class="input" type="password" name="password" id="id_password" autocomplete="new-password">
-        <p class="text-xs muted mt-1">Visitors must enter this password before downloading.</p>
-        {% if form.password.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.password.errors|striptags }}</p>{% endif %}
+      <div class="form-group">
+        <label class="form-label" for="id_max_uses">Max uses</label>
+        {{ form.max_uses }}
+        <p class="form-hint">Enter 1 for a one-time link. Leave blank for unlimited.</p>
+        {% if form.max_uses.errors %}<p class="form-hint text-rose-400">{{ form.max_uses.errors.0 }}</p>{% endif %}
       </div>
-      <div class="flex gap-3">
-        <button class="btn btn-primary" type="submit">Create link</button>
-        <a class="btn btn-ghost" href="{% url 'links:index' %}">Cancel</a>
+      <div class="form-group">
+        <label class="form-label" for="id_expires_at">Expires at (optional)</label>
+        {{ form.expires_at }}
+        <p class="form-hint">Leave blank for no expiry.</p>
+        {% if form.expires_at.errors %}<p class="form-hint text-rose-400">{{ form.expires_at.errors.0 }}</p>{% endif %}
+      </div>
+      <div class="pt-4 flex gap-3">
+        <button type="submit" class="btn btn-primary flex-1">Create link</button>
+        <a href="{% url 'links:index' %}" class="btn btn-ghost flex-1 text-center">Cancel</a>
       </div>
     </form>
   </div>

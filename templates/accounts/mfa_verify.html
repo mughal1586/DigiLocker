@@ -1,20 +1,20 @@
 {% extends 'base.html' %}
-{% block title %}Verify MFA · DigiLocker{% endblock %}
+{% block title %}Verify code · DigiLocker{% endblock %}
+{% block page_title %}Two-factor authentication{% endblock %}
+{% block page_subtitle %}Enter the code from your authenticator app{% endblock %}
 {% block content %}
-<div class="min-h-[calc(100vh-10rem)] grid place-items-center">
-  <div class="w-full max-w-[440px] card p-7">
-    <h1 class="text-2xl font-bold text-slate-100">Two-factor verification</h1>
-    <p class="muted text-sm mt-1 mb-6">Enter the 6-digit code from your authenticator app.</p>
-    <form method="post" class="space-y-4">
+<div class="max-w-md mx-auto animate-slide-up">
+  <div class="card p-7">
+    <form method="post" class="space-y-5">
       {% csrf_token %}
-      <div>
-        <label class="text-sm text-slate-300 mb-1.5 block" for="id_code">Authentication code</label>
-        <input class="input" type="text" name="code" id="id_code" maxlength="6" pattern="[0-9]{6}" required autofocus>
-        {% if form.code.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.code.errors|striptags }}</p>{% endif %}
+      <div class="form-group">
+        <label class="form-label" for="id_code">Authentication code</label>
+        {{ form.code }}
+        <p class="form-hint">6-digit code from Google Authenticator, Authy, or similar.</p>
+        {% if form.code.errors %}<p class="form-hint text-rose-400">{{ form.code.errors.0 }}</p>{% endif %}
       </div>
-      <button class="btn btn-primary w-full justify-center" type="submit">Verify and sign in</button>
+      <button type="submit" class="btn btn-primary w-full">Verify &amp; sign in</button>
     </form>
-    <p class="text-sm muted mt-6 text-center"><a href="{% url 'accounts:login' %}" class="text-teal-400 hover:text-teal-300">Back to sign in</a></p>
   </div>
 </div>
 {% endblock %}

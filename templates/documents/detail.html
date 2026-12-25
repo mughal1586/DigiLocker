@@ -1,45 +1,114 @@
 {% extends 'base.html' %}
-{% block title %}{{ doc.original_name }} · DigiLocker{% endblock %}
+{% block title %}Document details · DigiLocker{% endblock %}
+{% block page_title %}{{ doc.original_name }}{% endblock %}
+{% block page_subtitle %}{{ doc.locker.name }} · {{ doc.size_bytes|filesizeformat }}{% endblock %}
 {% block content %}
-<div class="max-w-[960px] mx-auto">
-  <div class="mb-6"><a href="{{ back_url }}" class="text-sm text-teal-400 hover:text-teal-300">← Back</a></div>
-  <div class="card p-6 sm:p-7 mb-6">
-    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-      <div class="min-w-0">
-        <div class="flex items-center gap-2 flex-wrap mb-1">
-          <h1 class="text-2xl font-bold text-slate-100 break-words">{{ doc.original_name }}</h1>
-          {% if doc.is_encrypted %}<span class="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400">Encrypted</span>{% endif %}
-        </div>
-        <p class="muted text-sm">In locker {{ doc.locker.name }} · {{ doc.locker.get_category_display }} · uploaded {{ doc.uploaded_at|date:"M j, Y H:i" }}</p>
-      </div>
-      <div class="flex flex-wrap gap-2 shrink-0">
-        {% if can_download %}<a href="{% url 'documents:download' doc.pk %}" class="btn btn-primary !py-2">Download</a>{% endif %}
-        {% if can_edit %}<a href="{% url 'documents:edit' doc.pk %}" class="btn btn-ghost !py-2">Edit name</a>{% endif %}
-        {% if can_reshare %}<a href="{% url 'sharing:create' %}?document={{ doc.pk }}" class="btn btn-ghost !py-2">Share</a>{% endif %}
-        {% if is_owner %}<a href="{% url 'documents:delete' doc.pk %}" class="btn btn-ghost !py-2 !text-rose-300">Delete</a>{% endif %}
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
+  <div>
+    <a href="{% if is_owner %}{% url 'lockers:detail' doc.locker.pk %}{% else %}{% url 'sharing:index' %}{% endif %}" class="text-[11px] font-bold text-brand-400 hover:text-brand-300 flex items-center gap-1 mb-1.5">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Back
+    </a>
+    <h1 class="text-3xl font-bold tracking-tight text-slate-100 leading-tight">{{ doc.original_name }}</h1>
+    <div class="flex items-center gap-3 mt-1.5">
+      <span class="badge badge-outline">{{ doc.locker.get_category_display }}</span>
+      <span class="text-xs font-bold text-teal-400 bg-teal-500/10 px-2 py-0.5 rounded-full">Encrypted</span>
+      <span class="text-xs font-bold text-slate-500 bg-white/[0.04] px-2 py-0.5 rounded-full border border-white/10">{{ doc.size_bytes|filesizeformat }}</span>
+    </div>
+  </div>
+  <div class="flex gap-3 flex-wrap">
+    {% if can_preview %}<a href="{% url 'documents:preview' doc.pk %}" class="btn btn-ghost btn-sm px-3.5">Preview</a>{% endif %}
+    {% if can_download %}<a href="{% url 'documents:download' doc.pk %}" class="btn btn-primary btn-sm px-4">Download</a>{% endif %}
+    {% if can_edit %}<a href="{% url 'documents:edit' doc.pk %}" class="btn btn-ghost btn-sm px-3.5">Edit name</a>{% endif %}
+    {% if is_owner %}<a href="{% url 'documents:delete' doc.pk %}" class="btn btn-danger btn-sm px-3.5">Delete</a>{% endif %}
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div class="lg:col-span-2 card overflow-hidden animate-fade-in">
+    <div class="px-6 py-4 border-b border-white/[0.04] flex items-center justify-between gap-3">
+      <div>
+        <h2 class="font-semibold text-slate-100">Document details</h2>
+        <p class="text-[11px] text-slate-500 mt-0.5">Metadata, encryption, and integrity information</p>
       </div>
     </div>
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
-      <div class="p-3 rounded-xl bg-[#0b1220] border border-white/[0.06]"><div class="text-[11px] muted mb-1">Size</div><div class="text-sm font-medium text-slate-200">{{ doc.size_bytes|filesizeformat }}</div></div>
-      <div class="p-3 rounded-xl bg-[#0b1220] border border-white/[0.06]"><div class="text-[11px] muted mb-1">Type</div><div class="text-sm font-medium text-slate-200 truncate">{{ doc.content_type }}</div></div>
-      <div class="p-3 rounded-xl bg-[#0b1220] border border-white/[0.06]"><div class="text-[11px] muted mb-1">SHA-256</div><div class="text-xs font-mono text-slate-300 truncate" title="{{ doc.sha256 }}">{{ doc.sha256|slice:":12" }}…</div></div>
-      <div class="p-3 rounded-xl bg-[#0b1220] border border-white/[0.06]"><div class="text-[11px] muted mb-1">Preview</div><div class="text-sm font-medium {% if can_preview %}text-emerald-400{% else %}text-amber-400{% endif %}">{% if can_preview %}Available{% else %}Download only{% endif %}</div></div>
+    <div class="divide-y divide-white/[0.03]">
+      <div class="px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-slate-700/30 flex items-center justify-center text-slate-400">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div>
+            <div class="text-sm text-slate-200 font-medium">{{ doc.original_name }}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">{{ doc.content_type|default:"application/octet-stream" }}</div>
+          </div>
+        </div>
+        <div class="text-right">
+          <div class="text-sm font-bold text-slate-100">{{ doc.size_bytes|filesizeformat }}</div>
+          <div class="text-[11px] text-slate-500">Size</div>
+        </div>
+      </div>
+      <div class="px-6 py-4 flex items-center justify-between">
+        <div>
+          <div class="text-sm text-slate-200 font-medium">Locker</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">{{ doc.locker.name }}</div>
+        </div>
+        <div class="text-right">
+          <div class="text-sm font-bold text-slate-100">{{ doc.uploaded_at|date:"M j, Y H:i" }}</div>
+          <div class="text-[11px] text-slate-500">Uploaded</div>
+        </div>
+      </div>
+      <div class="px-6 py-4 flex items-center justify-between">
+        <div>
+          <div class="text-sm text-slate-200 font-medium">Encryption</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Fernet at rest</div>
+        </div>
+        <div class="text-right">
+          <div class="text-xs font-bold text-teal-400 bg-teal-500/10 px-2 py-0.5 rounded-full">Verified</div>
+          <div class="text-[11px] text-slate-500">SHA-256 integrity</div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="card overflow-hidden">
-    <div class="px-5 py-4 border-b border-white/[0.06] flex items-center justify-between gap-3">
-      <div><h2 class="font-semibold text-slate-100">Preview</h2><p class="text-xs muted mt-0.5">Decrypted in memory only for authorized viewers.</p></div>
-      {% if can_preview %}<a href="{% url 'documents:preview' doc.pk %}" target="_blank" rel="noopener" class="text-sm text-teal-400 hover:text-teal-300">Open in new tab</a>{% endif %}
+  <div class="space-y-6">
+    <div class="card overflow-hidden animate-fade-in" style="animation-delay: 100ms">
+      <div class="px-6 py-4 border-b border-white/[0.04]">
+        <h2 class="font-semibold text-slate-100">Sharing &amp; access</h2>
+        <p class="text-[11px] text-slate-500 mt-0.5">Grant controlled access to other users</p>
+      </div>
+      <div class="px-6 py-4">
+        {% if can_reshare %}
+        <a href="{% url 'sharing:create' %}?document={{ doc.pk }}" class="btn btn-primary btn-sm w-full">Share this document</a>
+        {% else %}
+        <p class="text-sm text-slate-500">You do not have permission to share this document.</p>
+        {% endif %}
+      </div>
     </div>
-    {% if can_preview %}
-    <iframe src="{% url 'documents:preview' doc.pk %}" title="Preview of {{ doc.original_name }}" class="w-full h-[520px] bg-[#0b1220] border-0"></iframe>
-    {% else %}
-    <div class="p-8 text-center"><p class="text-slate-200 font-medium">Preview is not supported for this file type.</p><p class="muted text-sm mt-1">{% if can_download %}Download the file to view it on your device.{% else %}Ask the owner for download permission to view it.{% endif %}</p></div>
-    {% endif %}
+
+    <div class="card overflow-hidden animate-fade-in" style="animation-delay: 150ms">
+      <div class="px-6 py-4 border-b border-white/[0.04]">
+        <h2 class="font-semibold text-slate-100">Temporary access</h2>
+        <p class="text-[11px] text-slate-500 mt-0.5">Time-limited, one-time access grants</p>
+      </div>
+      <div class="px-6 py-4">
+        <a href="{% url 'temporary_access:create' %}?document={{ doc.pk }}" class="btn btn-ghost btn-sm w-full text-left">Create temporary grant</a>
+      </div>
+    </div>
+
+    <div class="card overflow-hidden animate-fade-in" style="animation-delay: 200ms">
+      <div class="px-6 py-4 border-b border-white/[0.04]">
+        <h2 class="font-semibold text-slate-100">Actions</h2>
+        <p class="text-[11px] text-slate-500 mt-0.5">Manage this document</p>
+      </div>
+      <div class="px-6 py-4 space-y-3">
+        {% if can_edit %}
+        <a href="{% url 'documents:edit' doc.pk %}" class="btn btn-ghost btn-sm w-full text-left">Rename document</a>
+        {% endif %}
+        {% if is_owner %}
+        <a href="{% url 'documents:delete' doc.pk %}" class="btn btn-danger btn-sm w-full text-left">Delete document</a>
+        {% endif %}
+      </div>
+    </div>
   </div>
-  {% if not is_owner %}
-  <p class="text-xs muted mt-4">You are viewing a shared document. Access is checked on every request and may be revoked at any time.</p>
-  {% endif %}
 </div>
 {% endblock %}

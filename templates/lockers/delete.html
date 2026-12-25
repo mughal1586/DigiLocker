@@ -1,14 +1,19 @@
 {% extends 'base.html' %}
 {% block title %}Delete locker · DigiLocker{% endblock %}
+{% block page_title %}Delete locker{% endblock %}
+{% block page_subtitle %}This action cannot be undone{% endblock %}
 {% block content %}
-<div class="max-w-[560px] mx-auto">
-  <div class="card p-7">
-    <h1 class="text-2xl font-bold text-slate-100">Delete locker</h1>
-    <p class="muted mt-2">Are you sure you want to delete <span class="text-slate-200 font-medium">{{ locker.name }}</span>? This moves the locker to trash. You can restore it within the recovery window.</p>
-    <form method="post" class="mt-6 flex gap-3">
+<div class="max-w-md mx-auto animate-slide-up">
+  <div class="card p-7 text-center">
+    <div class="w-12 h-12 rounded-full bg-rose-500/10 text-rose-400 flex items-center justify-center mx-auto mb-4">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12.01" y2="8"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    </div>
+    <h2 class="text-xl font-bold text-slate-100 mb-1">Delete "{{ locker.name }}"?</h2>
+    <p class="text-sm text-slate-400 mb-6">Deleting a locker moves its documents to trash. Documents can be restored within the recovery window.</p>
+    <form method="post" class="flex gap-3 justify-center">
       {% csrf_token %}
-      <button class="btn btn-danger" type="submit">Delete locker</button>
-      <a class="btn btn-ghost" href="{% url 'lockers:index' %}">Cancel</a>
+      <button type="submit" class="btn btn-danger flex-1">Delete locker</button>
+      <a href="{% url 'lockers:detail' locker.pk %}" class="btn btn-ghost flex-1 text-center">Cancel</a>
     </form>
   </div>
 </div>

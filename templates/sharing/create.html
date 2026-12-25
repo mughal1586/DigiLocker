@@ -1,59 +1,38 @@
 {% extends 'base.html' %}
-{% block title %}New share · DigiLocker{% endblock %}
+{% block title %}Create share · DigiLocker{% endblock %}
+{% block page_title %}Share document{% endblock %}
+{% block page_subtitle %}Grant controlled access to another user{% endblock %}
 {% block content %}
-<div class="max-w-[680px] mx-auto">
-  <div class="mb-6"><a href="{% url 'sharing:index' %}" class="text-sm text-teal-400 hover:text-teal-300">← Back to sharing</a></div>
+<div class="max-w-lg mx-auto animate-slide-up">
   <div class="card p-7">
-    <h1 class="text-2xl font-bold text-slate-100">Share an item</h1>
-    <p class="muted text-sm mt-1 mb-6">Choose a document or whole locker. Recipients must be verified users. Items you received with re-share permission can be re-shared, but re-shares cannot grant re-share permission.</p>
-    {% if form.non_field_errors %}<div class="mb-4 rounded-xl px-4 py-3 text-sm bg-rose-500/10 border border-rose-500/20 text-rose-300">{{ form.non_field_errors }}</div>{% endif %}
     <form method="post" class="space-y-5">
       {% csrf_token %}
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label class="text-sm text-slate-300 mb-1.5 block" for="id_document">Document</label>
-          <select class="input" name="document" id="id_document">
-            <option value="">— None —</option>
-            {% for d in form.fields.document.queryset %}
-            <option value="{{ d.pk }}" {% if form.document.value|stringformat:'s' == d.pk|stringformat:'s' %}selected{% endif %}>{{ d.original_name }}</option>
-            {% endfor %}
-          </select>
-          {% if form.document.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.document.errors|striptags }}</p>{% endif %}
-        </div>
-        <div>
-          <label class="text-sm text-slate-300 mb-1.5 block" for="id_locker">Or whole locker</label>
-          <select class="input" name="locker" id="id_locker">
-            <option value="">— None —</option>
-            {% for l in form.fields.locker.queryset %}
-            <option value="{{ l.pk }}" {% if form.locker.value|stringformat:'s' == l.pk|stringformat:'s' %}selected{% endif %}>{{ l.name }}</option>
-            {% endfor %}
-          </select>
-          {% if form.locker.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.locker.errors|striptags }}</p>{% endif %}
-        </div>
+      <div class="form-group">
+        <label class="form-label" for="id_document">Document</label>
+        {{ form.document }}
+        {% if form.document.errors %}<p class="form-hint text-rose-400">{{ form.document.errors.0 }}</p>{% endif %}
       </div>
-      <div>
-        <label class="text-sm text-slate-300 mb-1.5 block" for="id_recipient_email">Recipient email</label>
-        <input class="input" type="email" name="recipient_email" id="id_recipient_email" value="{{ form.recipient_email.value|default:'' }}" required>
-        {% if form.recipient_email.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.recipient_email.errors|striptags }}</p>{% endif %}
+      <div class="form-group">
+        <label class="form-label" for="id_recipient">Recipient (email)</label>
+        {{ form.recipient }}
+        <p class="form-hint">The recipient must have a DigiLocker account.</p>
+        {% if form.recipient.errors %}<p class="form-hint text-rose-400">{{ form.recipient.errors.0 }}</p>{% endif %}
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label class="text-sm text-slate-300 mb-1.5 block" for="id_permission">Permission</label>
-          <select class="input" name="permission" id="id_permission">
-            {% for value, label in form.fields.permission.choices %}
-            <option value="{{ value }}" {% if form.permission.value == value %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div>
-          <label class="text-sm text-slate-300 mb-1.5 block" for="id_expires_at">Expires at (optional)</label>
-          <input class="input" type="datetime-local" name="expires_at" id="id_expires_at" value="{{ form.expires_at.value|default:'' }}">
-          {% if form.expires_at.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.expires_at.errors|striptags }}</p>{% endif %}
-        </div>
+      <div class="form-group">
+        <label class="form-label" for="id_permission">Permission</label>
+        {{ form.permission }}
+        <p class="form-hint">View <span class="text-xs text-slate-400">→</span> Download <span class="text-xs text-slate-400">→</span> Edit <span class="text-xs text-slate-400">→</span> Re-share</p>
+        {% if form.permission.errors %}<p class="form-hint text-rose-400">{{ form.permission.errors.0 }}</p>{% endif %}
       </div>
-      <div class="flex gap-3">
-        <button class="btn btn-primary" type="submit">Create share</button>
-        <a class="btn btn-ghost" href="{% url 'sharing:index' %}">Cancel</a>
+      <div class="form-group">
+        <label class="form-label" for="id_expires_at">Expires at (optional)</label>
+        {{ form.expires_at }}
+        <p class="form-hint">Leave blank for no expiry.</p>
+        {% if form.expires_at.errors %}<p class="form-hint text-rose-400">{{ form.expires_at.errors.0 }}</p>{% endif %}
+      </div>
+      <div class="pt-4 flex gap-3">
+        <button type="submit" class="btn btn-primary flex-1">Create share</button>
+        <a href="{% url 'sharing:index' %}" class="btn btn-ghost flex-1 text-center">Cancel</a>
       </div>
     </form>
   </div>

@@ -1,40 +1,67 @@
 {% extends 'base.html' %}
 {% block title %}Secure links · DigiLocker{% endblock %}
-{% block page_title %}Secure Links{% endblock %}
-{% block page_subtitle %}Tokenized download links with expiry, limits, and revocation{% endblock %}
+{% block page_title %}Secure links{% endblock %}
+{% block page_subtitle %}Cryptographically random, time-limited public links{% endblock %}
 {% block content %}
-<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
   <div>
-    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">Secure links</h1>
-    <p class="muted mt-1 text-sm">Create expiring, usage-limited download links for your documents.</p>
+    <h1 class="text-3xl font-bold tracking-tight text-slate-100 leading-tight">Secure links</h1>
+    <p class="muted text-sm mt-1.5 max-w-sm">Share documents publicly with optional password, expiry, and max-use limits.</p>
   </div>
-  <a href="{% url 'links:create' %}" class="btn btn-primary">New link</a>
+  <div class="flex gap-3 flex-wrap">
+    <a href="{% url 'links:create' %}" class="btn btn-primary btn-sm px-4">Create link</a>
+  </div>
 </div>
-<div class="card overflow-hidden">
-  {% if links %}
-  <div class="overflow-x-auto">
-    <table class="w-full text-sm">
-      <thead><tr class="text-left text-slate-400 border-b border-white/[0.06]">
-        <th class="px-5 py-3 font-medium">Document</th><th class="px-5 py-3 font-medium">Created</th><th class="px-5 py-3 font-medium">Expires</th><th class="px-5 py-3 font-medium">Uses</th><th class="px-5 py-3 font-medium">Status</th><th class="px-5 py-3"></th>
-      </tr></thead>
-      <tbody>
+
+{% if links %}
+<div class="card overflow-hidden animate-fade-in">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr class="text-left border-b border-white/[0.04]">
+          <th class="px-6 py-4">Document</th>
+          <th class="px-6 py-4 text-right">Token</th>
+          <th class="px-6 py-4 text-right">Password</th>
+          <th class="px-6 py-4 text-right">Max uses</th>
+          <th class="px-6 py-4 text-right">Expires</th>
+          <th class="px-6 py-4 text-right"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-white/[0.03]">
       {% for l in links %}
-      <tr class="border-b border-white/[0.04]">
-        <td class="px-5 py-3 text-slate-200 font-medium">{{ l.document.original_name }}</td>
-        <td class="px-5 py-3 muted">{{ l.created_at|date:"M j, Y H:i" }}</td>
-        <td class="px-5 py-3 muted">{{ l.expires_at|date:"M j, Y H:i" }}</td>
-        <td class="px-5 py-3 muted">{{ l.used_count }} / {{ l.max_uses }}</td>
-        <td class="px-5 py-3"><span class="text-xs font-semibold {% if l.status == 'active' %}text-emerald-400{% elif l.status == 'revoked' %}text-rose-400{% else %}text-amber-400{% endif %}">{{ l.status_label }}</span></td>
-        <td class="px-5 py-3 text-right">
-          {% if l.status == 'active' %}<form method="post" action="{% url 'links:revoke' l.pk %}" class="inline">{% csrf_token %}<button class="text-rose-400 hover:text-rose-300 font-medium" type="submit">Revoke</button></form>{% endif %}
-        </td>
-      </tr>
+        <tr class="group">
+          <td class="px-6 py-4">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-slate-700/30 flex items-center justify-center text-slate-400">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm text-slate-200 font-medium truncate">{{ l.document.original_name }}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">{{ l.document.locker.name }}</div>
+              </div>
+            </div>
+          </td>
+          <td class="px-6 py-4 text-[11px] font-mono text-slate-400 text-right">{{ l.token|slice:":12" }}…</td>
+          <td class="px-6 py-4 text-[11px] font-bold text-right"><span class="badge {% if l.has_password %}badge-brand{% else %}badge-outline{% endif %} px-2 py-1">{% if l.has_password %}Protected{% else %}Open{% endif %}</span></td>
+          <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right whitespace-nowrap">{{ l.max_uses|default:"Unlimited" }}</td>
+          <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right whitespace-nowrap">{{ l.expires_at|date:"M j, Y H:i"|default:"Never" }}</td>
+          <td class="px-6 py-4 text-right whitespace-nowrap group-hover:opacity-100 opacity-70">
+            <a href="{% url 'links:revoke' l.pk %}" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold px-2">Revoke</a>
+          </td>
+        </tr>
       {% endfor %}
       </tbody>
     </table>
   </div>
-  {% else %}
-  <div class="p-10 text-center"><p class="text-slate-200 font-medium">No secure links yet.</p><p class="muted text-sm mt-1">Create a link to share a document with anyone, safely.</p></div>
-  {% endif %}
 </div>
+{% else %}
+<div class="card p-12 text-center animate-fade-in">
+  <div class="w-16 h-16 rounded-2xl bg-white/[0.03] text-slate-400 flex items-center justify-center mx-auto mb-5">
+    <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/><line x1="8" y1="3" x2="8" y2="21"/></svg>
+  </div>
+  <h2 class="text-lg font-semibold text-slate-100">No secure links yet</h2>
+  <p class="muted text-sm mt-2 mb-6 max-w-xs mx-auto">Create cryptographically random links to share documents publicly with optional protection.</p>
+  <a href="{% url 'links:create' %}" class="btn btn-primary">Create link</a>
+</div>
+{% endif %}
 {% endblock %}

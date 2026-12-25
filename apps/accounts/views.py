@@ -61,6 +61,15 @@ class UserLoginView(LoginView):
             self.request.session['mfa_next'] = self.get_success_url()
             log_event(self.request, 'auth.login.mfa_challenge', actor=user)
             return redirect('accounts:mfa_verify')
+        user = form.get_user()
+        if not user.email_verified:
+            log_event(
+                self.request,
+                'auth.login.failed',
+                metadata={'username': user.get_username(), 'reason': 'email_not_verified'},
+            )
+            messages.error(self.request, 'Please verify your email address before signing in.')
+            return self.render_to_response(self.get_context_data(form=form))
         response = super().form_valid(form)
         handle_successful_login(self.request, self.request.user)
         log_event(self.request, 'auth.login.success', actor=self.request.user)

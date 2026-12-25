@@ -1,113 +1,65 @@
 {% extends 'base.html' %}
 {% block title %}Sharing · DigiLocker{% endblock %}
 {% block page_title %}Sharing{% endblock %}
-{% block page_subtitle %}Manage who can access your documents and lockers{% endblock %}
+{% block page_subtitle %}Manage documents and lockers shared with others{% endblock %}
 {% block content %}
-<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
   <div>
-    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">Sharing</h1>
-    <p class="muted mt-1 text-sm">Grant least-privilege access, adjust permissions, and revoke it at any time.</p>
+    <h1 class="text-3xl font-bold tracking-tight text-slate-100 leading-tight">Sharing</h1>
+    <p class="muted text-sm mt-1.5 max-w-sm">Grant view, download, edit, or re-share permissions with controlled access.</p>
   </div>
-  <a href="{% url 'sharing:create' %}" class="btn btn-primary">New share</a>
-</div>
-
-<div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-  <div class="card overflow-hidden">
-    <div class="px-5 py-4 border-b border-white/[0.06]">
-      <h2 class="font-semibold text-slate-100">Shared by me</h2>
-      <p class="text-xs muted mt-0.5">Items you granted, plus any re-shares of your items</p>
-    </div>
-    {% if given %}
-    <div class="overflow-x-auto">
-      <table class="w-full text-sm">
-        <thead><tr class="text-left text-slate-400 border-b border-white/[0.06]">
-          <th class="px-5 py-3 font-medium">Recipient</th><th class="px-5 py-3 font-medium">Item</th><th class="px-5 py-3 font-medium">Permission</th><th class="px-5 py-3 font-medium">Status</th><th class="px-5 py-3"></th>
-        </tr></thead>
-        <tbody>
-        {% for s in given %}
-        <tr class="border-b border-white/[0.04]">
-          <td class="px-5 py-3 text-slate-200">{{ s.recipient.email }}{% if not s.is_direct %}<div class="text-[11px] muted">via {{ s.owner.email }}</div>{% endif %}</td>
-          <td class="px-5 py-3 muted">{% if s.document %}{{ s.document.original_name }}{% else %}{{ s.locker.name }} (locker){% endif %}</td>
-          <td class="px-5 py-3">
-            {% if s.is_active %}
-            <form method="post" action="{% url 'sharing:update_permission' s.pk %}" class="flex items-center gap-2">
-              {% csrf_token %}
-              <select name="permission" class="input !py-1.5 !text-xs !w-auto">
-                {% for value, label in permission_choices %}
-                {% if s.is_direct or value != 'reshare' %}
-                <option value="{{ value }}" {% if s.permission == value %}selected{% endif %}>{{ label }}</option>
-                {% endif %}
-                {% endfor %}
-              </select>
-              <button class="text-teal-400 hover:text-teal-300 text-xs font-medium" type="submit">Update</button>
-            </form>
-            {% else %}<span class="muted text-xs">{{ s.get_permission_display }}</span>{% endif %}
-          </td>
-          <td class="px-5 py-3">
-            {% if s.is_active %}<span class="text-emerald-400 text-xs font-semibold">Active</span>
-            {% elif s.revoked_at %}<span class="text-rose-400 text-xs font-semibold">Revoked</span>
-            {% else %}<span class="text-amber-400 text-xs font-semibold">Expired</span>{% endif %}
-          </td>
-          <td class="px-5 py-3 text-right">
-            {% if s.is_active %}
-            <form method="post" action="{% url 'sharing:revoke' s.pk %}" class="inline">{% csrf_token %}<button class="text-rose-400 hover:text-rose-300 font-medium" type="submit">Revoke</button></form>
-            {% endif %}
-          </td>
-        </tr>
-        {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% else %}
-    <div class="p-8 text-center"><p class="text-slate-200 font-medium">Nothing shared yet.</p><p class="muted text-sm mt-1">Share a document or locker with a verified user.</p></div>
-    {% endif %}
-  </div>
-
-  <div class="card overflow-hidden">
-    <div class="px-5 py-4 border-b border-white/[0.06]">
-      <h2 class="font-semibold text-slate-100">Shared with me</h2>
-      <p class="text-xs muted mt-0.5">Active shares and temporary grants others gave you</p>
-    </div>
-    {% if received or received_temp %}
-    <div class="overflow-x-auto">
-      <table class="w-full text-sm">
-        <thead><tr class="text-left text-slate-400 border-b border-white/[0.06]">
-          <th class="px-5 py-3 font-medium">From</th><th class="px-5 py-3 font-medium">Item</th><th class="px-5 py-3 font-medium">Permission</th><th class="px-5 py-3 font-medium">Expiry</th><th class="px-5 py-3"></th>
-        </tr></thead>
-        <tbody>
-        {% for s in received %}
-        <tr class="border-b border-white/[0.04]">
-          <td class="px-5 py-3 text-slate-200">{{ s.owner.email }}</td>
-          <td class="px-5 py-3 muted">{% if s.document %}{{ s.document.original_name }}{% else %}{{ s.locker.name }} (locker){% endif %}</td>
-          <td class="px-5 py-3 muted">{{ s.get_permission_display }}</td>
-          <td class="px-5 py-3 muted">{% if s.expires_at %}{{ s.expires_at|date:"M j, Y H:i" }}{% else %}—{% endif %}</td>
-          <td class="px-5 py-3 text-right whitespace-nowrap">
-            <a href="{{ s.open_url }}" class="text-teal-400 hover:text-teal-300 font-medium mr-3">{% if s.document %}View{% else %}Open locker{% endif %}</a>
-            {% if s.document and s.can_download %}<a href="{% url 'documents:download' s.document.pk %}" class="text-teal-400 hover:text-teal-300 font-medium">Download</a>{% endif %}
-          </td>
-        </tr>
-        {% endfor %}
-        {% for g in received_temp %}
-        <tr class="border-b border-white/[0.04]">
-          <td class="px-5 py-3 text-slate-200">{{ g.owner.email }}</td>
-          <td class="px-5 py-3 muted">{% if g.document %}{{ g.document.original_name }}{% else %}{{ g.locker.name }} (locker){% endif %}</td>
-          <td class="px-5 py-3 muted">{{ g.get_permission_display }}{% if g.one_time %} · one-time{% endif %}
-            <span class="ml-1 text-[10px] font-bold uppercase {% if g.status == 'active' %}text-emerald-400{% elif g.status == 'used' %}text-amber-400{% else %}text-rose-400{% endif %}">{{ g.status_label }}</span>
-          </td>
-          <td class="px-5 py-3 muted">{{ g.expires_at|date:"M j, Y H:i" }}</td>
-          <td class="px-5 py-3 text-right whitespace-nowrap">
-            {% if g.status == 'active' %}
-              {% if g.document %}<a href="{% url 'documents:detail' g.document.pk %}" class="text-teal-400 hover:text-teal-300 font-medium mr-3">View</a>{% else %}<a href="{% url 'lockers:shared_detail' g.locker.pk %}" class="text-teal-400 hover:text-teal-300 font-medium">Open locker</a>{% endif %}
-            {% else %}<span class="text-xs muted">—</span>{% endif %}
-          </td>
-        </tr>
-        {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% else %}
-    <div class="p-8 text-center"><p class="text-slate-200 font-medium">No shared items.</p><p class="muted text-sm mt-1">When someone shares with you, it will appear here.</p></div>
-    {% endif %}
+  <div class="flex gap-3 flex-wrap">
+    <a href="{% url 'sharing:create' %}" class="btn btn-primary btn-sm px-4">Share document</a>
   </div>
 </div>
+
+{% if given %}
+<div class="card overflow-hidden animate-fade-in">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr class="text-left border-b border-white/[0.04]">
+          <th class="px-6 py-4">Document / locker</th>
+          <th class="px-6 py-4 text-right">Shared with</th>
+          <th class="px-6 py-4 text-right">Permission</th>
+          <th class="px-6 py-4 text-right">Expires</th>
+          <th class="px-6 py-4 text-right"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-white/[0.03]">
+      {% for s in given %}
+        <tr class="group">
+          <td class="px-6 py-4">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-slate-700/30 flex items-center justify-center text-slate-400">
+                {% if s.document %}<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>{% else %}<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>{% endif %}
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm text-slate-200 font-medium truncate">{% if s.document %}{{ s.document.original_name }}{% else %}{{ s.locker.name }}{% endif %}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">{% if s.document %}{{ s.document.locker.name }}{% else %}Locker{% endif %}</div>
+              </div>
+            </div>
+          </td>
+          <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right">{{ s.recipient.email }}</td>
+          <td class="px-6 py-4 text-[11px] font-bold text-right"><span class="badge badge-outline px-2 py-1">{{ s.get_permission_display }}</span></td>
+          <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right whitespace-nowrap">{{ s.expires_at|date:"M j, Y H:i"|default:"Never" }}</td>
+          <td class="px-6 py-4 text-right whitespace-nowrap group-hover:opacity-100 opacity-70">
+            <a href="{% url 'sharing:revoke' s.pk %}" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold px-2">Revoke</a>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card p-12 text-center animate-fade-in">
+  <div class="w-16 h-16 rounded-2xl bg-white/[0.03] text-slate-400 flex items-center justify-center mx-auto mb-5">
+    <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+  </div>
+  <h2 class="text-lg font-semibold text-slate-100">Nothing shared yet</h2>
+  <p class="muted text-sm mt-2 mb-6 max-w-xs mx-auto">Share documents or lockers with specific users and granular permissions.</p>
+  <a href="{% url 'sharing:create' %}" class="btn btn-primary">Share a document</a>
+</div>
+{% endif %}
 {% endblock %}

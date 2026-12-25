@@ -1,74 +1,55 @@
 {% extends 'base.html' %}
-{% block title %}{{ group.name }} · DigiLocker{% endblock %}
+{% block title %}Group details · DigiLocker{% endblock %}
+{% block page_title %}{{ group.name }}{% endblock %}
+{% block page_subtitle %}{{ group.memberships.count }} members{% endblock %}
 {% block content %}
-<div class="max-w-[860px] mx-auto">
-  <div class="mb-6"><a href="{% url 'contacts:index' %}" class="text-sm text-teal-400 hover:text-teal-300">← Back to friends &amp; groups</a></div>
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
+  <div>
+    <a href="{% url 'contacts:index' %}" class="text-[11px] font-bold text-brand-400 hover:text-brand-300 flex items-center gap-1 mb-1.5">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Back to groups
+    </a>
+    <h1 class="text-3xl font-bold tracking-tight text-slate-100 leading-tight">{{ group.name }}</h1>
+    <p class="muted text-sm mt-1.5">Your role: <span class="font-bold text-slate-200">{{ group.my_role }}</span></p>
+  </div>
+  <div class="flex gap-3 flex-wrap">
+    {% if is_owner %}
+    <a href="{% url 'contacts:member_add' group.pk %}" class="btn btn-primary btn-sm px-4">Add member</a>
+    <a href="{% url 'contacts:group_edit' group.pk %}" class="btn btn-ghost btn-sm px-3.5">Edit group</a>
+    <a href="{% url 'contacts:group_delete' group.pk %}" class="btn btn-danger btn-sm px-3.5">Delete group</a>
+    {% endif %}
+  </div>
+</div>
 
-  <div class="card p-6 sm:p-7 mb-6">
-    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-      <div class="min-w-0">
-        <div class="flex items-center gap-2 flex-wrap">
-          <h1 class="text-2xl font-bold text-slate-100">{{ group.name }}</h1>
-          <span class="text-xs font-semibold px-2 py-0.5 rounded-full {% if membership.role == 'owner' %}bg-teal-500/10 text-teal-400{% elif membership.role == 'manager' %}bg-cyan-500/10 text-cyan-300{% else %}bg-white/[0.06] text-slate-300{% endif %}">{{ membership.get_role_display }}</span>
+<div class="card overflow-hidden animate-fade-in">
+  <div class="px-6 py-4 border-b border-white/[0.04]">
+    <h2 class="font-semibold text-slate-100">Members</h2>
+    <p class="text-[11px] text-slate-500 mt-0.5">Group membership does not grant document access.</p>
+  </div>
+  {% if memberships %}
+  <div class="divide-y divide-white/[0.03]">
+    {% for m in memberships %}
+    <div class="px-6 py-4 flex items-center justify-between gap-3 group">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="avatar shrink-0">{{ m.user.username|slice:":2"|upper }}</div>
+        <div class="min-w-0">
+          <div class="text-sm text-slate-200 font-medium truncate">{{ m.user.get_full_name|default:m.user.username }}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5 truncate">{{ m.user.email }}</div>
         </div>
-        <p class="muted text-sm mt-2">{{ group.description|default:"No description provided." }}</p>
-        <p class="text-xs muted mt-3">Owner: {{ group.owner.get_full_name|default:group.owner.username }} · {{ group.memberships.count }} member{{ group.memberships.count|pluralize }}</p>
       </div>
-      {% if is_owner %}
-      <div class="flex gap-2 shrink-0">
-        <a href="{% url 'contacts:group_edit' group.pk %}" class="btn btn-ghost !py-2">Rename</a>
-        <a href="{% url 'contacts:group_delete' group.pk %}" class="btn !py-2 !text-rose-300 !border-rose-500/20 hover:!bg-rose-500/10">Delete</a>
+      <div class="flex items-center gap-2">
+        <span class="badge badge-outline {% if m.role == 'owner' %}badge-brand{% elif m.role == 'manager' %}badge-success{% endif %} px-2.5 py-1">{{ m.get_role_display }}</span>
+        {% if is_owner and m.role != 'owner' %}
+        <div class="flex gap-1">
+          <a href="{% url 'contacts:member_role' group.pk m.pk %}?role=manager" class="p-1.5 rounded-lg hover:bg-white/[0.05] text-slate-400 hover:text-brand-400" title="Make manager"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg></a>
+          <a href="{% url 'contacts:member_remove' group.pk m.pk %}" class="p-1.5 rounded-lg hover:bg-white/[0.05] text-slate-400 hover:text-rose-400" title="Remove member"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></a>
+        </div>
+        {% endif %}
       </div>
-      {% endif %}
     </div>
+    {% endfor %}
   </div>
-
-  {% if can_manage %}
-  <div class="card p-6 mb-6">
-    <h2 class="font-semibold text-slate-100 mb-1">Add member</h2>
-    <p class="text-xs muted mb-4">Members can view this group but do not automatically get access to any shared documents or lockers.</p>
-    <form method="post" action="{% url 'contacts:member_add' group.pk %}" class="flex flex-col sm:flex-row gap-3">
-      {% csrf_token %}
-      <input class="input flex-1" type="email" name="email" placeholder="member@example.com" required>
-      <button class="btn btn-primary shrink-0" type="submit">Add member</button>
-    </form>
-  </div>
-  {% endif %}
-
-  <div class="card overflow-hidden">
-    <div class="px-5 py-4 border-b border-white/[0.06]">
-      <h2 class="font-semibold text-slate-100">Members</h2>
-    </div>
-    <div class="overflow-x-auto">
-      <table class="w-full text-sm">
-        <thead><tr class="text-left text-slate-400 border-b border-white/[0.06]">
-          <th class="px-5 py-3 font-medium">User</th><th class="px-5 py-3 font-medium">Email</th><th class="px-5 py-3 font-medium">Role</th><th class="px-5 py-3"></th>
-        </tr></thead>
-        <tbody>
-        {% for m in members %}
-        <tr class="border-b border-white/[0.04]">
-          <td class="px-5 py-3 text-slate-200 font-medium">{{ m.user.get_full_name|default:m.user.username }}</td>
-          <td class="px-5 py-3 muted">{{ m.user.email }}</td>
-          <td class="px-5 py-3">
-            <span class="text-xs font-semibold {% if m.role == 'owner' %}text-teal-400{% elif m.role == 'manager' %}text-cyan-300{% else %}text-slate-300{% endif %}">{{ m.get_role_display }}</span>
-          </td>
-          <td class="px-5 py-3 text-right">
-            <div class="flex items-center justify-end gap-3">
-              {% if is_owner and m.role == 'member' %}
-              <form method="post" action="{% url 'contacts:member_role' group.pk m.pk %}">{% csrf_token %}<input type="hidden" name="action" value="promote"><button class="text-teal-400 hover:text-teal-300 font-medium" type="submit">Make manager</button></form>
-              {% elif is_owner and m.role == 'manager' %}
-              <form method="post" action="{% url 'contacts:member_role' group.pk m.pk %}">{% csrf_token %}<input type="hidden" name="action" value="demote"><button class="text-amber-400 hover:text-amber-300 font-medium" type="submit">Make member</button></form>
-              {% endif %}
-              {% if can_manage and m.role != 'owner' and not m.user_id == user.id and m.role != 'manager' or is_owner and m.role == 'manager' %}
-              <form method="post" action="{% url 'contacts:member_remove' group.pk m.pk %}">{% csrf_token %}<button class="text-rose-400 hover:text-rose-300 font-medium" type="submit">Remove</button></form>
-              {% endif %}
-            </div>
-          </td>
-        </tr>
-        {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </div>
+{% else %}
+<div class="p-10 text-center"><p class="text-sm text-slate-500 font-medium">No members.</p></div>
+{% endif %}
 </div>
 {% endblock %}

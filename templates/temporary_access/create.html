@@ -1,71 +1,43 @@
 {% extends 'base.html' %}
-{% block title %}New temporary grant · DigiLocker{% endblock %}
+{% block title %}Create grant · DigiLocker{% endblock %}
+{% block page_title %}Create temporary access{% endblock %}
+{% block page_subtitle %}Time-limited access to a document{% endblock %}
 {% block content %}
-<div class="max-w-[680px] mx-auto">
-  <div class="mb-6"><a href="{% url 'temporary_access:index' %}" class="text-sm text-teal-400 hover:text-teal-300">← Back to temporary access</a></div>
+<div class="max-w-lg mx-auto animate-slide-up">
   <div class="card p-7">
-    <h1 class="text-2xl font-bold text-slate-100">Grant temporary access</h1>
-    <p class="muted text-sm mt-1 mb-6">Access expires automatically according to server-side time.</p>
-    {% if form.non_field_errors %}<div class="mb-4 rounded-xl px-4 py-3 text-sm bg-rose-500/10 border border-rose-500/20 text-rose-300">{{ form.non_field_errors }}</div>{% endif %}
     <form method="post" class="space-y-5">
       {% csrf_token %}
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label class="text-sm text-slate-300 mb-1.5 block" for="id_document">Document</label>
-          <select class="input" name="document" id="id_document">
-            <option value="">— None —</option>
-            {% for d in form.fields.document.queryset %}
-            <option value="{{ d.pk }}" {% if form.document.value|stringformat:'s' == d.pk|stringformat:'s' %}selected{% endif %}>{{ d.original_name }}</option>
-            {% endfor %}
-          </select>
-          {% if form.document.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.document.errors|striptags }}</p>{% endif %}
-        </div>
-        <div>
-          <label class="text-sm text-slate-300 mb-1.5 block" for="id_locker">Or whole locker</label>
-          <select class="input" name="locker" id="id_locker">
-            <option value="">— None —</option>
-            {% for l in form.fields.locker.queryset %}
-            <option value="{{ l.pk }}" {% if form.locker.value|stringformat:'s' == l.pk|stringformat:'s' %}selected{% endif %}>{{ l.name }}</option>
-            {% endfor %}
-          </select>
-          {% if form.locker.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.locker.errors|striptags }}</p>{% endif %}
-        </div>
+      <div class="form-group">
+        <label class="form-label" for="id_document">Document</label>
+        {{ form.document }}
+        {% if form.document.errors %}<p class="form-hint text-rose-400">{{ form.document.errors.0 }}</p>{% endif %}
       </div>
-      <div>
-        <label class="text-sm text-slate-300 mb-1.5 block" for="id_recipient_email">Recipient email</label>
-        <input class="input" type="email" name="recipient_email" id="id_recipient_email" value="{{ form.recipient_email.value|default:'' }}" required>
-        {% if form.recipient_email.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.recipient_email.errors|striptags }}</p>{% endif %}
+      <div class="form-group">
+        <label class="form-label" for="id_recipient">Recipient (email)</label>
+        {{ form.recipient }}
+        <p class="form-hint">The recipient must have a DigiLocker account.</p>
+        {% if form.recipient.errors %}<p class="form-hint text-rose-400">{{ form.recipient.errors.0 }}</p>{% endif %}
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label class="text-sm text-slate-300 mb-1.5 block" for="id_permission">Permission</label>
-          <select class="input" name="permission" id="id_permission">
-            <option value="view" {% if form.permission.value == 'view' %}selected{% endif %}>View only</option>
-            <option value="download" {% if form.permission.value == 'download' %}selected{% endif %}>View &amp; download</option>
-          </select>
-        </div>
-        <div>
-          <label class="text-sm text-slate-300 mb-1.5 block" for="id_duration">Access duration</label>
-          <select class="input" name="duration" id="id_duration">
-            <option value="1h" {% if form.duration.value == '1h' %}selected{% endif %}>1 hour</option>
-            <option value="24h" {% if form.duration.value == '24h' or not form.duration.value %}selected{% endif %}>24 hours</option>
-            <option value="7d" {% if form.duration.value == '7d' %}selected{% endif %}>7 days</option>
-            <option value="custom" {% if form.duration.value == 'custom' %}selected{% endif %}>Custom expiry</option>
-          </select>
-        </div>
+      <div class="form-group">
+        <label class="form-label" for="id_duration">Duration</label>
+        {{ form.duration }}
+        <p class="form-hint">One-time grants are consumed on first preview/download.</p>
+        {% if form.duration.errors %}<p class="form-hint text-rose-400">{{ form.duration.errors.0 }}</p>{% endif %}
       </div>
-      <div>
-        <label class="text-sm text-slate-300 mb-1.5 block" for="id_custom_expires_at">Custom expiry date &amp; time (only when Duration is Custom)</label>
-        <input class="input" type="datetime-local" name="custom_expires_at" id="id_custom_expires_at" value="{{ form.custom_expires_at.value|default:'' }}">
-        {% if form.custom_expires_at.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.custom_expires_at.errors|striptags }}</p>{% endif %}
+      <div class="form-group">
+        <label class="form-label" for="id_custom_duration">Custom hours (if "custom" selected)</label>
+        {{ form.custom_duration }}
+        <p class="form-hint">Number of hours until expiry.</p>
+        {% if form.custom_duration.errors %}<p class="form-hint text-rose-400">{{ form.custom_duration.errors.0 }}</p>{% endif %}
       </div>
-      <label class="flex items-start gap-3 text-sm text-slate-300 cursor-pointer">
-        <input type="checkbox" name="one_time" id="id_one_time" class="mt-0.5 accent-teal-500" {% if form.one_time.value %}checked{% endif %}>
-        <span>One-time access <span class="muted">— invalidated after the first successful use</span></span>
-      </label>
-      <div class="flex gap-3">
-        <button class="btn btn-primary" type="submit">Grant access</button>
-        <a class="btn btn-ghost" href="{% url 'temporary_access:index' %}">Cancel</a>
+      <div class="form-group">
+        <label class="form-check" class="block">
+          {{ form.one_time }} <span class="ml-2 text-sm text-slate-600">One-time access (consumed after first use)</span>
+        </label>
+      </div>
+      <div class="pt-4 flex gap-3">
+        <button type="submit" class="btn btn-primary flex-1">Create grant</button>
+        <a href="{% url 'temporary_access:index' %}" class="btn btn-ghost flex-1 text-center">Cancel</a>
       </div>
     </form>
   </div>

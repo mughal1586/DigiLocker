@@ -1,33 +1,57 @@
 {% extends 'base.html' %}
-{% block title %}Document trash · DigiLocker{% endblock %}
+{% block title %}Trash · DigiLocker{% endblock %}
+{% block page_title %}Trash{% endblock %}
+{% block page_subtitle %}Soft-deleted documents. Restore within {{ recovery_days }} days{% endblock %}
 {% block content %}
-<div class="max-w-[900px] mx-auto">
-  <div class="mb-6"><a href="{% url 'documents:index' %}" class="text-sm text-teal-400 hover:text-teal-300">← Back to documents</a></div>
-  <div class="mb-6">
-    <h1 class="text-2xl font-bold text-slate-100">Document trash</h1>
-    <p class="muted text-sm mt-1">Deleted documents can be restored within {{ recovery_days }} days. After that they are eligible for permanent removal.</p>
-  </div>
-  <div class="card overflow-hidden">
-    {% if documents %}
-    <div class="overflow-x-auto">
-      <table class="w-full text-sm">
-        <thead><tr class="text-left text-slate-400 border-b border-white/[0.06]"><th class="px-5 py-3 font-medium">Document</th><th class="px-5 py-3 font-medium">Locker</th><th class="px-5 py-3 font-medium">Size</th><th class="px-5 py-3 font-medium">Deleted</th><th class="px-5 py-3"></th></tr></thead>
-        <tbody>
+<div class="max-w-3xl mx-auto animate-slide-up">
+  <h1 class="text-3xl font-bold tracking-tight text-slate-100 mb-1">Trash</h1>
+  <p class="muted text-sm mb-7">Soft-deleted documents can be restored within {{ recovery_days }} days of deletion.</p>
+
+  {% if documents %}
+  <div class="card overflow-hidden animate-fade-in">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr class="text-left border-b border-white/[0.04]">
+            <th class="px-6 py-4">Name</th>
+            <th class="px-6 py-4 text-right">Locker</th>
+            <th class="px-6 py-4 text-right">Deleted</th>
+            <th class="px-6 py-4 text-right"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/[0.03]">
         {% for doc in documents %}
-        <tr class="border-b border-white/[0.04]">
-          <td class="px-5 py-3 text-slate-200 font-medium">{{ doc.original_name }}</td>
-          <td class="px-5 py-3 muted">{{ doc.locker.name }}</td>
-          <td class="px-5 py-3 muted">{{ doc.size_bytes|filesizeformat }}</td>
-          <td class="px-5 py-3 muted">{{ doc.deleted_at|date:"M j, Y H:i" }}</td>
-          <td class="px-5 py-3 text-right"><form method="post" action="{% url 'documents:restore' doc.pk %}">{% csrf_token %}<button class="text-teal-400 hover:text-teal-300 font-medium" type="submit">Restore</button></form></td>
-        </tr>
+          <tr class="group">
+            <td class="px-6 py-4">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-slate-700/30 flex items-center justify-center text-slate-400">
+                  <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-sm text-slate-200 font-medium truncate">{{ doc.original_name }}</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">{{ doc.locker.name }}</div>
+                </div>
+              </div>
+            </td>
+            <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right">{{ doc.locker.get_category_display }}</td>
+            <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right whitespace-nowrap">{{ doc.deleted_at|date:"M j, Y H:i" }}</td>
+            <td class="px-6 py-4 text-right whitespace-nowrap">
+              <a href="{% url 'documents:restore' doc.pk %}" class="btn btn-brand btn-sm px-3.5">Restore</a>
+            </td>
+          </tr>
         {% endfor %}
         </tbody>
       </table>
     </div>
-    {% else %}
-    <div class="p-10 text-center"><p class="text-slate-200 font-medium">Trash is empty.</p><p class="muted text-sm mt-1">Recently deleted documents appear here.</p></div>
-    {% endif %}
   </div>
+{% else %}
+  <div class="card p-12 text-center animate-fade-in">
+    <div class="w-16 h-16 rounded-2xl bg-white/[0.03] text-slate-400 flex items-center justify-center mx-auto mb-5">
+      <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h2 class="text-lg font-semibold text-slate-100">Trash is empty</h2>
+    <p class="muted text-sm mt-2 mb-6">No documents in trash.</p>
+  </div>
+  {% endif %}
 </div>
 {% endblock %}

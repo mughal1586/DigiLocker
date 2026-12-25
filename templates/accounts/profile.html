@@ -1,110 +1,118 @@
 {% extends 'base.html' %}
-{% block title %}Profile · DigiLocker{% endblock %}
-{% block page_title %}Profile & Security{% endblock %}
-{% block page_subtitle %}Manage your account and protection settings{% endblock %}
+{% block title %}Profile & security · DigiLocker{% endblock %}
+{% block page_title %}Profile &amp; security{% endblock %}
+{% block page_subtitle %}Manage your account settings and active sessions{% endblock %}
 {% block content %}
-<div class="mb-6">
-  <h1 class="text-2xl font-bold text-slate-100">Profile & security</h1>
-  <p class="muted mt-1 text-sm">Update your details and manage account security.</p>
-</div>
-<div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
-  <div class="card p-6">
-    <div class="flex items-center gap-4 mb-6">
-      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-teal-400 to-cyan-500 text-slate-950 flex items-center justify-center text-lg font-extrabold">{{ user.username|slice:":2"|upper }}</div>
-      <div>
-        <div class="text-lg font-semibold text-slate-100">{{ user.get_full_name|default:user.username }}</div>
-        <div class="text-sm muted">{{ user.email }}</div>
-      </div>
-    </div>
-    <form method="post" class="space-y-4" id="profile-form">
-      {% csrf_token %}
-      {% if form.non_field_errors %}<div class="rounded-xl px-4 py-3 text-sm bg-rose-500/10 border border-rose-500/20 text-rose-300">{{ form.non_field_errors }}</div>{% endif %}
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="text-sm text-slate-300 mb-1.5 block" for="id_first_name">First name</label>
-          <input class="input" type="text" name="first_name" id="id_first_name" value="{{ form.first_name.value|default:'' }}">
+<div class="max-w-3xl mx-auto animate-slide-up">
+  <div class="grid grid-cols-1 lg:grid-cols-4 gap-7">
+    <aside class="lg:col-span-1 space-y-3">
+      <div class="card p-5">
+        <div class="flex items-center gap-3 px-1 mb-5 pb-4 border-b border-white/[0.04]">
+          <div class="avatar">{{ user.username|slice:":2"|upper }}</div>
+          <div class="min-w-0">
+            <div class="text-sm font-semibold text-slate-100 truncate">{{ user.get_full_name|default:user.username }}</div>
+            <div class="text-[11px] text-slate-500 truncate">{{ user.email }}</div>
+          </div>
         </div>
-        <div>
-          <label class="text-sm text-slate-300 mb-1.5 block" for="id_last_name">Last name</label>
-          <input class="input" type="text" name="last_name" id="id_last_name" value="{{ form.last_name.value|default:'' }}">
+        <nav class="space-y-1">
+          <a href="{% url 'accounts:profile' %}" class="nav-link active block">Profile</a>
+          <a href="{% url 'accounts:password_change' %}" class="nav-link block">Password</a>
+          <a href="{% url 'accounts:mfa_setup' %}" class="nav-link block">{% if user.mfa_enabled %}Manage MFA{% else %}Set up MFA{% endif %}</a>
+          <a href="{% url 'notifications:index' %}" class="nav-link block">Notifications</a>
+          <a href="{% url 'accounts:deactivate' %}" class="nav-link block text-rose-400 hover:text-rose-300">Deactivate account</a>
+        </nav>
+      </div>
+    </aside>
+
+    <div class="lg:col-span-3 space-y-7">
+      <form method="post" id="profile-form" class="card p-6 space-y-6">
+        {% csrf_token %}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="form-group">
+            <label class="form-label" for="id_first_name">First name</label>
+            {{ form.first_name }}
+            {% if form.first_name.errors %}<p class="form-hint text-rose-400">{{ form.first_name.errors.0 }}</p>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="id_last_name">Last name</label>
+            {{ form.last_name }}
+            {% if form.last_name.errors %}<p class="form-hint text-rose-400">{{ form.last_name.errors.0 }}</p>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="id_email">Email address</label>
+            {{ form.email }}
+            <p class="form-hint">Changing your email requires re-verification and signs out all sessions.</p>
+            {% if form.email.errors %}<p class="form-hint text-rose-400">{{ form.email.errors.0 }}</p>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="id_phone_number">Phone number</label>
+            {{ form.phone_number }}
+            {% if form.phone_number.errors %}<p class="form-hint text-rose-400">{{ form.phone_number.errors.0 }}</p>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="id_theme_preference">Theme preference</label>
+            {{ form.theme_preference }}
+            {% if form.theme_preference.errors %}<p class="form-hint text-rose-400">{{ form.theme_preference.errors.0 }}</p>{% endif %}
+          </div>
         </div>
-      </div>
-      <div>
-        <label class="text-sm text-slate-300 mb-1.5 block" for="id_email">Email</label>
-        <input class="input" type="email" name="email" id="id_email" value="{{ form.email.value|default:'' }}" required>
-        {% if form.email.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.email.errors|striptags }}</p>{% endif %}
-        <p class="text-xs muted mt-1">Changing your email requires verifying the new address before you can sign in again.</p>
-      </div>
-      <div>
-        <label class="text-sm text-slate-300 mb-1.5 block" for="id_phone_number">Phone number</label>
-        <input class="input" type="text" name="phone_number" id="id_phone_number" value="{{ form.phone_number.value|default:'' }}">
-      </div>
-      <div>
-        <label class="text-sm text-slate-300 mb-1.5 block" for="id_theme_preference">Theme preference</label>
-        <select class="input" name="theme_preference" id="id_theme_preference">
-          <option value="dark" {% if form.theme_preference.value == 'dark' %}selected{% endif %}>Dark (default)</option>
-          <option value="light" {% if form.theme_preference.value == 'light' %}selected{% endif %}>Light</option>
-        </select>
-      </div>
-      <button class="btn btn-primary" type="submit">Save changes</button>
-    </form>
-  </div>
-  <div class="card p-6 xl:col-span-2">
-    <h2 class="font-semibold text-slate-100 mb-1">Security settings</h2>
-    <p class="text-sm muted mb-5">Core account protections.</p>
-    <div class="space-y-3">
-      <div class="flex items-center justify-between gap-4 p-4 rounded-xl bg-[#0b1220] border border-white/[0.06]">
-        <div>
-          <div class="font-medium text-slate-200">Password</div>
-          <div class="text-sm muted mt-1">Hashed with Argon2. Change it regularly.</div>
+        <div class="pt-4 flex gap-3">
+          <button type="submit" class="btn btn-primary px-5">Save changes</button>
         </div>
-        <a class="btn btn-ghost" href="{% url 'accounts:password_change' %}">Change password</a>
-      </div>
-      <div class="flex items-center justify-between gap-4 p-4 rounded-xl bg-[#0b1220] border border-white/[0.06]">
-        <div>
-          <div class="font-medium text-slate-200">Multi-factor authentication (TOTP)</div>
-          <div class="text-sm muted mt-1">{% if user.mfa_enabled %}Enabled. You will be asked for a code when signing in.{% else %}Add an extra verification step using an authenticator app.{% endif %}</div>
-        </div>
-        {% if user.mfa_enabled %}
-        <form method="post" action="{% url 'accounts:mfa_disable' %}" class="flex items-center gap-2">
-          {% csrf_token %}
-          <input type="password" name="password" required placeholder="Current password" autocomplete="current-password" class="input" style="width:11rem;padding:8px 10px" aria-label="Current password">
-          <button class="btn btn-ghost" type="submit">Disable</button>
-        </form>
-        {% else %}
-        <a class="btn btn-ghost" href="{% url 'accounts:mfa_setup' %}">Enable</a>
-        {% endif %}
-      </div>
-      <div class="p-4 rounded-xl bg-[#0b1220] border border-white/[0.06]">
-        <div class="flex items-center justify-between gap-4">
+      </form>
+
+      <div class="card p-6">
+        <div class="flex items-center justify-between mb-5">
           <div>
-            <div class="font-medium text-slate-200">Active sessions</div>
-            <div class="text-sm muted mt-1">Signed-in devices you can revoke individually.</div>
+            <h2 class="font-semibold text-slate-100">Security settings</h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">Core account protections</p>
           </div>
-          <form method="post" action="{% url 'accounts:revoke_other_sessions' %}">{% csrf_token %}<button class="btn btn-ghost" type="submit">Sign out other sessions</button></form>
         </div>
-        {% if sessions %}
-        <div class="mt-4 divide-y divide-white/[0.06] border-t border-white/[0.06]">
-          {% for s in sessions %}
-          <div class="flex items-center justify-between gap-3 py-3">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-4 p-4 rounded-xl bg-white/[0.02] border border-white/[0.04]">
             <div>
-              <div class="text-sm text-slate-200 font-mono">{{ s.short_key }}… {% if s.is_current %}<span class="ml-2 text-[10px] font-bold uppercase text-teal-400">This device</span>{% endif %}</div>
-              <div class="text-xs muted">Expires {{ s.expire_date|date:"M j, Y H:i" }}</div>
+              <div class="font-semibold text-slate-100">Password</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Hashed with Argon2. Change it regularly.</div>
             </div>
-            <form method="post" action="{% url 'accounts:revoke_session' s.key %}">{% csrf_token %}<button class="text-xs text-rose-400 hover:text-rose-300 font-medium" type="submit">Sign out</button></form>
+            <a href="{% url 'accounts:password_change' %}" class="text-xs font-bold text-brand-400 hover:text-brand-300">Change password</a>
           </div>
-          {% endfor %}
-        </div>
-        {% else %}
-        <p class="text-sm muted mt-3">No active sessions found.</p>
-        {% endif %}
-      </div>
-      <div class="p-4 rounded-xl bg-[#0b1220] border border-white/[0.06]">
-        <div class="font-medium text-slate-200">Account lifecycle</div>
-        <div class="text-sm muted mt-1 mb-4">Deactivation blocks sign-in immediately. Deletion removes encrypted files and personal data while retaining audit records for compliance.</div>
-        <div class="flex flex-wrap gap-2">
-          <a class="btn btn-ghost !text-amber-300" href="{% url 'accounts:deactivate' %}">Deactivate account</a>
-          <a class="btn btn-ghost !text-rose-300" href="{% url 'accounts:delete_account' %}">Delete account</a>
+          <div class="flex items-center justify-between gap-4 p-4 rounded-xl bg-white/[0.02] border border-white/[0.04]">
+            <div>
+              <div class="font-semibold text-slate-100">Multi-factor authentication (TOTP)</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">{% if user.mfa_enabled %}Enabled. You will be asked for a code when signing in.{% else %}Add an extra verification step using an authenticator app.{% endif %}</div>
+            </div>
+            {% if user.mfa_enabled %}
+            <form method="post" action="{% url 'accounts:mfa_disable' %}" class="flex items-center gap-2">
+              {% csrf_token %}
+              <input type="password" name="password" required placeholder="Current password" autocomplete="current-password" class="input text-sm w-48" style="padding:6px 10px">
+              <button class="btn btn-ghost btn-sm px-3">Disable</button>
+            </form>
+            {% else %}
+            <a href="{% url 'accounts:mfa_setup' %}" class="btn btn-ghost btn-sm px-4">Set up MFA</a>
+            {% endif %}
+          </div>
+          <div class="flex items-center justify-between gap-4 p-4 rounded-xl bg-white/[0.02] border border-white/[0.04]">
+            <div>
+              <div class="font-semibold text-slate-100">Active sessions</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Signed-in devices you can revoke individually.</div>
+            </div>
+            <form method="post" action="{% url 'accounts:revoke_other_sessions' %}" class="ml-auto">{% csrf_token %}<button class="btn btn-ghost btn-sm px-3">Sign out other sessions</button></form>
+          </div>
+          {% if sessions %}
+          <div class="divide-y divide-white/[0.03] border-t border-white/[0.04] pt-4">
+            {% for s in sessions %}
+            <div class="px-4 py-3 flex items-center justify-between gap-3 group">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-7 h-7 rounded-full bg-white/[0.05] text-slate-400 flex items-center justify-center shrink-0">{{ s.short_key|slice:"-2"|upper }}</div>
+                <div class="min-w-0">
+                  <div class="text-sm text-slate-200 font-medium truncate">Session {{ s.short_key|slice:":6" }}</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">Expires {{ s.expire_date|date:"M j, Y H:i" }}{% if s.is_current %} · This device{% endif %}</div>
+                </div>
+              </div>
+              <form method="post" action="{% url 'accounts:revoke_session' s.key %}">{% csrf_token %}<button class="text-xs text-rose-400 hover:text-rose-300 font-medium">Sign out</button></form>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
         </div>
       </div>
     </div>

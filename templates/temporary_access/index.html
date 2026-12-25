@@ -1,43 +1,72 @@
 {% extends 'base.html' %}
 {% block title %}Temporary access · DigiLocker{% endblock %}
-{% block page_title %}Temporary Access{% endblock %}
-{% block page_subtitle %}Time-limited and one-time grants{% endblock %}
+{% block page_title %}Temporary access{% endblock %}
+{% block page_subtitle %}Time-limited and one-time access grants{% endblock %}
 {% block content %}
-<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
   <div>
-    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">Temporary access</h1>
-    <p class="muted mt-1 text-sm">Grant expiring or one-time access to a document or locker.</p>
+    <h1 class="text-3xl font-bold tracking-tight text-slate-100 leading-tight">Temporary access</h1>
+    <p class="muted text-sm mt-1.5 max-w-sm">Grant time-limited (1h/24h/7d/custom) or one-time access to documents.</p>
   </div>
-  <a href="{% url 'temporary_access:create' %}" class="btn btn-primary">New temporary grant</a>
+  <div class="flex gap-3 flex-wrap">
+    <a href="{% url 'temporary_access:create' %}" class="btn btn-primary btn-sm px-4">Create grant</a>
+  </div>
 </div>
-<div class="card overflow-hidden">
-  {% if grants %}
-  <div class="overflow-x-auto">
-    <table class="w-full text-sm">
-      <thead><tr class="text-left text-slate-400 border-b border-white/[0.06]">
-        <th class="px-5 py-3 font-medium">Recipient</th><th class="px-5 py-3 font-medium">Item</th><th class="px-5 py-3 font-medium">Permission</th><th class="px-5 py-3 font-medium">Expires (server time)</th><th class="px-5 py-3 font-medium">Type</th><th class="px-5 py-3 font-medium">Status</th><th class="px-5 py-3"></th>
-      </tr></thead>
-      <tbody>
+
+{% if grants %}
+<div class="card overflow-hidden animate-fade-in">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr class="text-left border-b border-white/[0.04]">
+          <th class="px-6 py-4">Document</th>
+          <th class="px-6 py-4 text-right">Granted to</th>
+          <th class="px-6 py-4 text-right">Type</th>
+          <th class="px-6 py-4 text-right">Expires</th>
+          <th class="px-6 py-4 text-right">Status</th>
+          <th class="px-6 py-4 text-right"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-white/[0.03]">
       {% for g in grants %}
-      <tr class="border-b border-white/[0.04]">
-        <td class="px-5 py-3 text-slate-200">{{ g.recipient.email }}</td>
-        <td class="px-5 py-3 muted">{% if g.document %}{{ g.document.original_name }}{% else %}{{ g.locker.name }} (locker){% endif %}</td>
-        <td class="px-5 py-3 muted">{{ g.get_permission_display }}</td>
-        <td class="px-5 py-3 muted">{{ g.expires_at|date:"M j, Y H:i" }}</td>
-        <td class="px-5 py-3 muted">{% if g.one_time %}One-time{% else %}Time-limited{% endif %}</td>
-        <td class="px-5 py-3"><span class="text-xs font-semibold {% if g.status == 'active' %}text-emerald-400{% elif g.status == 'revoked' %}text-rose-400{% else %}text-amber-400{% endif %}">{{ g.status_label }}</span></td>
-        <td class="px-5 py-3 text-right">
-          {% if g.status == 'active' %}
-          <form method="post" action="{% url 'temporary_access:revoke' g.pk %}" class="inline">{% csrf_token %}<button class="text-rose-400 hover:text-rose-300 font-medium" type="submit">Revoke</button></form>
-          {% endif %}
-        </td>
-      </tr>
+        <tr class="group">
+          <td class="px-6 py-4">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-slate-700/30 flex items-center justify-center text-slate-400">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm text-slate-200 font-medium truncate">{{ g.document.original_name }}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">{{ g.document.locker.name }}</div>
+              </div>
+            </div>
+          </td>
+          <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right">{{ g.recipient.email }}</td>
+          <td class="px-6 py-4 text-[11px] font-bold text-right"><span class="badge {% if g.one_time %}badge-outline{% else %}badge-brand{% endif %} px-2 py-1">{% if g.one_time %}One-time{% else %}Timed{% endif %}</span></td>
+          <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right whitespace-nowrap">{{ g.expires_at|date:"M j, Y H:i" }}</td>
+          <td class="px-6 py-4 text-[11px] font-bold text-right">
+            {% if g.revoked_at %}<span class="badge badge-danger px-2 py-1">Revoked</span>
+            {% elif g.is_expired %}<span class="badge badge-danger px-2 py-1">Expired</span>
+            {% elif g.consumed %}<span class="badge badge-outline px-2 py-1">Used</span>
+            {% else %}<span class="badge badge-success px-2 py-1">Active</span>{% endif %}
+          </td>
+          <td class="px-6 py-4 text-right whitespace-nowrap group-hover:opacity-100 opacity-70">
+            {% if not g.revoked_at and not g.is_expired and not g.consumed %}<a href="{% url 'temporary_access:revoke' g.pk %}" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold px-2">Revoke</a>{% else %}<span class="text-[11px] text-slate-600">—</span>{% endif %}
+          </td>
+        </tr>
       {% endfor %}
       </tbody>
     </table>
   </div>
-  {% else %}
-  <div class="p-10 text-center"><p class="text-slate-200 font-medium">No temporary grants yet.</p><p class="muted text-sm mt-1">Grant access that expires automatically after a set duration.</p></div>
-  {% endif %}
 </div>
+{% else %}
+<div class="card p-12 text-center animate-fade-in">
+  <div class="w-16 h-16 rounded-2xl bg-white/[0.03] text-slate-400 flex items-center justify-center mx-auto mb-5">
+    <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2v20M4.93 4.93l7.07 7.07M17.5 19.5l-7.07-7.07"/><line x1="16" y1="8" x2="16" y2="8.01"/><line x1="12" y1="12" x2="12" y2="12.01"/><line x1="8" y1="16" x2="8" y2="16.01"/></svg>
+  </div>
+  <h2 class="text-lg font-semibold text-slate-100">No temporary grants</h2>
+  <p class="muted text-sm mt-2 mb-6 max-w-xs mx-auto">Create time-limited or one-time access grants for specific documents.</p>
+  <a href="{% url 'temporary_access:create' %}" class="btn btn-primary">Create grant</a>
+</div>
+{% endif %}
 {% endblock %}

@@ -1,9 +1,16 @@
 {% extends 'base.html' %}
 {% block title %}Invalid verification link · DigiLocker{% endblock %}
+{% block page_title %}Invalid verification link{% endblock %}
+{% block page_subtitle %}The link may have expired or already been used{% endblock %}
 {% block content %}
-<div class="max-w-[520px] mx-auto card p-7 text-center">
-  <h1 class="text-2xl font-bold text-slate-100">Invalid or expired link</h1>
-  <p class="muted mt-2 mb-6">This email verification link is invalid or has expired.</p>
-  <a class="btn btn-primary" href="{% url 'accounts:resend_verification' %}">Request a new link</a>
+<div class="max-w-md mx-auto animate-slide-up">
+  <div class="card p-9 text-center">
+    <div class="w-14 h-14 rounded-2xl bg-rose-500/10 text-rose-400 flex items-center justify-center mx-auto mb-5">
+      <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12.01" y2="8"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    </div>
+    <h2 class="text-xl font-bold text-slate-100 mb-1">Invalid verification link</h2>
+    <p class="text-sm text-slate-400 mb-6">This link may have expired or already been used. Request a new verification email.</p>
+    <a href="{% url 'accounts:resend_verification' %}" class="btn btn-primary btn-sm px-4">Resend verification email</a>
+  </div>
 </div>
 {% endblock %}

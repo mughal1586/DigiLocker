@@ -1,64 +1,83 @@
 {% extends 'base.html' %}
-{% block title %}Friends &amp; Groups · DigiLocker{% endblock %}
-{% block page_title %}Friends &amp; Groups{% endblock %}
-{% block page_subtitle %}Manage trusted contacts and sharing groups{% endblock %}
+{% block title %}Friends & groups · DigiLocker{% endblock %}
+{% block page_title %}Friends &amp; groups{% endblock %}
+{% block page_subtitle %}Manage contacts and role-based groups{% endblock %}
 {% block content %}
-<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
   <div>
-    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">Friends &amp; groups</h1>
-    <p class="muted mt-1 text-sm">Friends are trusted contacts. Groups help you organize people; membership never grants document access on its own.</p>
+    <h1 class="text-3xl font-bold tracking-tight text-slate-100 leading-tight">Friends &amp; groups</h1>
+    <p class="muted text-sm mt-1.5 max-w-sm">Add friends and organize them into role-based groups. Group membership never grants document access.</p>
   </div>
-  <div class="flex gap-2">
-    <a href="{% url 'contacts:add_friend' %}" class="btn btn-ghost">Add friend</a>
-    <a href="{% url 'contacts:group_create' %}" class="btn btn-primary">New group</a>
+  <div class="flex gap-3 flex-wrap">
+    <a href="{% url 'contacts:add_friend' %}" class="btn btn-primary btn-sm px-4">Add friend</a>
+    <a href="{% url 'contacts:group_create' %}" class="btn btn-ghost btn-sm px-4">New group</a>
   </div>
 </div>
 
-<div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-  <div class="card overflow-hidden">
-    <div class="px-5 py-4 border-b border-white/[0.06]">
-      <h2 class="font-semibold text-slate-100">Friends</h2>
-      <p class="text-xs muted mt-0.5">People you can quickly share with</p>
-    </div>
-    {% if friends %}
-    <div class="divide-y divide-white/[0.04]">
-      {% for f in friends %}
-      <div class="px-5 py-3.5 flex items-center justify-between gap-4">
-        <div class="min-w-0">
-          <div class="text-sm font-medium text-slate-200 truncate">{{ f.friend.get_full_name|default:f.friend.username }}</div>
-          <div class="text-xs muted truncate">{{ f.friend.email }}</div>
-        </div>
-        <form method="post" action="{% url 'contacts:remove_friend' f.pk %}">{% csrf_token %}<button class="text-rose-400 hover:text-rose-300 text-sm font-medium" type="submit">Remove</button></form>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div class="lg:col-span-2 space-y-6">
+    <div class="card overflow-hidden animate-fade-in">
+      <div class="px-6 py-4 border-b border-white/[0.04]">
+        <h2 class="font-semibold text-slate-100">Friends</h2>
+        <p class="text-[11px] text-slate-500 mt-0.5">Your accepted contacts</p>
       </div>
-      {% endfor %}
+      {% if friends %}
+      <div class="divide-y divide-white/[0.03]">
+        {% for f in friends %}
+        <div class="px-6 py-4 flex items-center justify-between gap-3 group">
+          <div class="flex items-center gap-3">
+            <div class="avatar shrink-0">{{ f.username|slice:":2"|upper }}</div>
+            <div class="min-w-0">
+              <div class="text-sm text-slate-200 font-medium truncate">{{ f.get_full_name|default:f.username }}</div>
+              <div class="text-[11px] text-slate-500 truncate">{{ f.email }}</div>
+            </div>
+          </div>
+          <a href="{% url 'contacts:remove_friend' f.pk %}" class="text-xs text-rose-400 hover:text-rose-300 font-medium">Remove</a>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="p-8 text-center"><p class="text-sm text-slate-500 font-medium">No friends yet.</p></div>
+      {% endif %}
     </div>
-    {% else %}
-    <div class="p-8 text-center"><p class="text-slate-200 font-medium">No friends yet.</p><p class="muted text-sm mt-1">Add a registered, verified user by email.</p></div>
-    {% endif %}
+
+    <div class="card overflow-hidden animate-fade-in" style="animation-delay: 100ms">
+      <div class="px-6 py-4 border-b border-white/[0.04]">
+        <h2 class="font-semibold text-slate-100">Groups</h2>
+        <p class="text-[11px] text-slate-500 mt-0.5">Role-based groups (owner / manager / member)</p>
+      </div>
+      {% if groups %}
+      <div class="divide-y divide-white/[0.03]">
+        {% for g in groups %}
+        <div class="px-6 py-4 flex items-center justify-between gap-3 group">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center shrink-0">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm text-slate-200 font-medium truncate">{{ g.name }}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">{{ g.memberships.count }} member{{ g.memberships.count|pluralize }} · Your role: {{ g.my_role }}</div>
+            </div>
+          </div>
+          <a href="{% url 'contacts:group_detail' g.pk %}" class="text-xs font-bold text-brand-400 hover:text-brand-300 shrink-0">Open</a>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="p-8 text-center"><p class="text-sm text-slate-500 font-medium">No groups yet.</p></div>
+      {% endif %}
+    </div>
   </div>
 
-  <div class="card overflow-hidden">
-    <div class="px-5 py-4 border-b border-white/[0.06]">
-      <h2 class="font-semibold text-slate-100">Groups</h2>
-      <p class="text-xs muted mt-0.5">Groups you own or belong to</p>
+  <div class="space-y-6">
+    <div class="card p-6 animate-fade-in" style="animation-delay: 150ms">
+      <h2 class="font-semibold text-slate-100 mb-3">How groups work</h2>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex items-start gap-2"><span class="text-brand-400 mt-0.5">•</span> Group membership never grants document access by itself.</li>
+        <li class="flex items-start gap-2"><span class="text-brand-400 mt-0.5">•</span> Only the group owner can add, remove, or rename members.</li>
+        <li class="flex items-start gap-2"><span class="text-brand-400 mt-0.5">•</span> Documents are shared individually through the Sharing module.</li>
+      </ul>
     </div>
-    {% if groups %}
-    <div class="divide-y divide-white/[0.04]">
-      {% for g in groups %}
-      <a href="{% url 'contacts:group_detail' g.pk %}" class="block px-5 py-3.5 hover:bg-white/[0.02] transition">
-        <div class="flex items-center justify-between gap-4">
-          <div class="min-w-0">
-            <div class="text-sm font-medium text-slate-200 truncate">{{ g.name }}</div>
-            <div class="text-xs muted truncate">{{ g.description|default:"No description" }}</div>
-          </div>
-          <div class="text-xs muted whitespace-nowrap">{{ g.memberships.count }} member{{ g.memberships.count|pluralize }}</div>
-        </div>
-      </a>
-      {% endfor %}
-    </div>
-    {% else %}
-    <div class="p-8 text-center"><p class="text-slate-200 font-medium">No groups yet.</p><p class="muted text-sm mt-1">Create a group to organize members.</p></div>
-    {% endif %}
   </div>
 </div>
 {% endblock %}
