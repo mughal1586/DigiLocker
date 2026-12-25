@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Delete {{ group.name }} · DigiLocker{% endblock %}
+{% block content %}
+<div class="max-w-[520px] mx-auto card p-7">
+  <h1 class="text-2xl font-bold text-slate-100">Delete group?</h1>
+  <p class="muted text-sm mt-2 mb-6">This permanently deletes <span class="text-slate-200 font-medium">{{ group.name }}</span> and its membership list. It does not delete any shared documents or lockers.</p>
+  <form method="post" class="flex gap-3">
+    {% csrf_token %}
+    <button class="btn !bg-rose-500 !text-white hover:!bg-rose-400" type="submit">Yes, delete group</button>
+    <a class="btn btn-ghost" href="{% url 'contacts:group_detail' group.pk %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

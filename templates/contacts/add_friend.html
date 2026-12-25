@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Add friend · DigiLocker{% endblock %}
+{% block content %}
+<div class="max-w-[520px] mx-auto">
+  <div class="mb-6"><a href="{% url 'contacts:index' %}" class="text-sm text-teal-400 hover:text-teal-300">← Back to friends &amp; groups</a></div>
+  <div class="card p-7">
+    <h1 class="text-2xl font-bold text-slate-100">Add a friend</h1>
+    <p class="muted text-sm mt-1 mb-6">Only registered users with a verified email can be added.</p>
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="text-sm text-slate-300 mb-1.5 block" for="id_email">Email address</label>
+        <input class="input" type="email" name="email" id="id_email" value="{{ form.email.value|default:'' }}" required autofocus>
+        {% if form.email.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.email.errors|striptags }}</p>{% endif %}
+      </div>
+      <button class="btn btn-primary" type="submit">Add friend</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

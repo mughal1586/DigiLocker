@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} · DigiLocker{% endblock %}
+{% block content %}
+<div class="max-w-[600px] mx-auto">
+  <div class="mb-6">
+    {% if group %}<a href="{% url 'contacts:group_detail' group.pk %}" class="text-sm text-teal-400 hover:text-teal-300">← Back to group</a>
+    {% else %}<a href="{% url 'contacts:index' %}" class="text-sm text-teal-400 hover:text-teal-300">← Back to friends &amp; groups</a>{% endif %}
+  </div>
+  <div class="card p-7">
+    <h1 class="text-2xl font-bold text-slate-100">{{ title }}</h1>
+    <p class="muted text-sm mt-1 mb-6">Groups are for organization only. Members do not receive document access unless you share separately.</p>
+    {% if form.non_field_errors %}<div class="mb-4 rounded-xl px-4 py-3 text-sm bg-rose-500/10 border border-rose-500/20 text-rose-300">{{ form.non_field_errors }}</div>{% endif %}
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="text-sm text-slate-300 mb-1.5 block" for="id_name">Group name</label>
+        <input class="input" type="text" name="name" id="id_name" maxlength="80" value="{{ form.name.value|default:'' }}" required autofocus>
+        {% if form.name.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.name.errors|striptags }}</p>{% endif %}
+      </div>
+      <div>
+        <label class="text-sm text-slate-300 mb-1.5 block" for="id_description">Description (optional)</label>
+        <textarea class="input" name="description" id="id_description" rows="3" maxlength="500">{{ form.description.value|default:'' }}</textarea>
+        {% if form.description.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.description.errors|striptags }}</p>{% endif %}
+      </div>
+      <div class="flex gap-3">
+        <button class="btn btn-primary" type="submit">Save group</button>
+        <a class="btn btn-ghost" href="{% url 'contacts:index' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

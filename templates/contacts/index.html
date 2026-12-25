@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Friends &amp; Groups · DigiLocker{% endblock %}
+{% block page_title %}Friends &amp; Groups{% endblock %}
+{% block page_subtitle %}Manage trusted contacts and sharing groups{% endblock %}
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">Friends &amp; groups</h1>
+    <p class="muted mt-1 text-sm">Friends are trusted contacts. Groups help you organize people; membership never grants document access on its own.</p>
+  </div>
+  <div class="flex gap-2">
+    <a href="{% url 'contacts:add_friend' %}" class="btn btn-ghost">Add friend</a>
+    <a href="{% url 'contacts:group_create' %}" class="btn btn-primary">New group</a>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+  <div class="card overflow-hidden">
+    <div class="px-5 py-4 border-b border-white/[0.06]">
+      <h2 class="font-semibold text-slate-100">Friends</h2>
+      <p class="text-xs muted mt-0.5">People you can quickly share with</p>
+    </div>
+    {% if friends %}
+    <div class="divide-y divide-white/[0.04]">
+      {% for f in friends %}
+      <div class="px-5 py-3.5 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <div class="text-sm font-medium text-slate-200 truncate">{{ f.friend.get_full_name|default:f.friend.username }}</div>
+          <div class="text-xs muted truncate">{{ f.friend.email }}</div>
+        </div>
+        <form method="post" action="{% url 'contacts:remove_friend' f.pk %}">{% csrf_token %}<button class="text-rose-400 hover:text-rose-300 text-sm font-medium" type="submit">Remove</button></form>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="p-8 text-center"><p class="text-slate-200 font-medium">No friends yet.</p><p class="muted text-sm mt-1">Add a registered, verified user by email.</p></div>
+    {% endif %}
+  </div>
+
+  <div class="card overflow-hidden">
+    <div class="px-5 py-4 border-b border-white/[0.06]">
+      <h2 class="font-semibold text-slate-100">Groups</h2>
+      <p class="text-xs muted mt-0.5">Groups you own or belong to</p>
+    </div>
+    {% if groups %}
+    <div class="divide-y divide-white/[0.04]">
+      {% for g in groups %}
+      <a href="{% url 'contacts:group_detail' g.pk %}" class="block px-5 py-3.5 hover:bg-white/[0.02] transition">
+        <div class="flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <div class="text-sm font-medium text-slate-200 truncate">{{ g.name }}</div>
+            <div class="text-xs muted truncate">{{ g.description|default:"No description" }}</div>
+          </div>
+          <div class="text-xs muted whitespace-nowrap">{{ g.memberships.count }} member{{ g.memberships.count|pluralize }}</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="p-8 text-center"><p class="text-slate-200 font-medium">No groups yet.</p><p class="muted text-sm mt-1">Create a group to organize members.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

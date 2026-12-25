@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}{{ group.name }} · DigiLocker{% endblock %}
+{% block content %}
+<div class="max-w-[860px] mx-auto">
+  <div class="mb-6"><a href="{% url 'contacts:index' %}" class="text-sm text-teal-400 hover:text-teal-300">← Back to friends &amp; groups</a></div>
+
+  <div class="card p-6 sm:p-7 mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-2xl font-bold text-slate-100">{{ group.name }}</h1>
+          <span class="text-xs font-semibold px-2 py-0.5 rounded-full {% if membership.role == 'owner' %}bg-teal-500/10 text-teal-400{% elif membership.role == 'manager' %}bg-cyan-500/10 text-cyan-300{% else %}bg-white/[0.06] text-slate-300{% endif %}">{{ membership.get_role_display }}</span>
+        </div>
+        <p class="muted text-sm mt-2">{{ group.description|default:"No description provided." }}</p>
+        <p class="text-xs muted mt-3">Owner: {{ group.owner.get_full_name|default:group.owner.username }} · {{ group.memberships.count }} member{{ group.memberships.count|pluralize }}</p>
+      </div>
+      {% if is_owner %}
+      <div class="flex gap-2 shrink-0">
+        <a href="{% url 'contacts:group_edit' group.pk %}" class="btn btn-ghost !py-2">Rename</a>
+        <a href="{% url 'contacts:group_delete' group.pk %}" class="btn !py-2 !text-rose-300 !border-rose-500/20 hover:!bg-rose-500/10">Delete</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if can_manage %}
+  <div class="card p-6 mb-6">
+    <h2 class="font-semibold text-slate-100 mb-1">Add member</h2>
+    <p class="text-xs muted mb-4">Members can view this group but do not automatically get access to any shared documents or lockers.</p>
+    <form method="post" action="{% url 'contacts:member_add' group.pk %}" class="flex flex-col sm:flex-row gap-3">
+      {% csrf_token %}
+      <input class="input flex-1" type="email" name="email" placeholder="member@example.com" required>
+      <button class="btn btn-primary shrink-0" type="submit">Add member</button>
+    </form>
+  </div>
+  {% endif %}
+
+  <div class="card overflow-hidden">
+    <div class="px-5 py-4 border-b border-white/[0.06]">
+      <h2 class="font-semibold text-slate-100">Members</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="text-left text-slate-400 border-b border-white/[0.06]">
+          <th class="px-5 py-3 font-medium">User</th><th class="px-5 py-3 font-medium">Email</th><th class="px-5 py-3 font-medium">Role</th><th class="px-5 py-3"></th>
+        </tr></thead>
+        <tbody>
+        {% for m in members %}
+        <tr class="border-b border-white/[0.04]">
+          <td class="px-5 py-3 text-slate-200 font-medium">{{ m.user.get_full_name|default:m.user.username }}</td>
+          <td class="px-5 py-3 muted">{{ m.user.email }}</td>
+          <td class="px-5 py-3">
+            <span class="text-xs font-semibold {% if m.role == 'owner' %}text-teal-400{% elif m.role == 'manager' %}text-cyan-300{% else %}text-slate-300{% endif %}">{{ m.get_role_display }}</span>
+          </td>
+          <td class="px-5 py-3 text-right">
+            <div class="flex items-center justify-end gap-3">
+              {% if is_owner and m.role == 'member' %}
+              <form method="post" action="{% url 'contacts:member_role' group.pk m.pk %}">{% csrf_token %}<input type="hidden" name="action" value="promote"><button class="text-teal-400 hover:text-teal-300 font-medium" type="submit">Make manager</button></form>
+              {% elif is_owner and m.role == 'manager' %}
+              <form method="post" action="{% url 'contacts:member_role' group.pk m.pk %}">{% csrf_token %}<input type="hidden" name="action" value="demote"><button class="text-amber-400 hover:text-amber-300 font-medium" type="submit">Make member</button></form>
+              {% endif %}
+              {% if can_manage and m.role != 'owner' and not m.user_id == user.id and m.role != 'manager' or is_owner and m.role == 'manager' %}
+              <form method="post" action="{% url 'contacts:member_remove' group.pk m.pk %}">{% csrf_token %}<button class="text-rose-400 hover:text-rose-300 font-medium" type="submit">Remove</button></form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
