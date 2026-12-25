@@ -26,7 +26,7 @@
           {% if form.username.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.username.errors|striptags }}</p>{% endif %}
         </div>
         <div>
-          <label class="text-sm text-slate-300 mb-1.5 block" for="id_password">Password</label>
+          <div class="flex justify-between mb-1.5"><label class="text-sm text-slate-300" for="id_password">Password</label><a href="{% url 'accounts:password_reset' %}" class="text-sm text-teal-400 hover:text-teal-300">Forgot password?</a></div>
           <input class="input" type="password" name="password" id="id_password" required>
           {% if form.password.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.password.errors|striptags }}</p>{% endif %}
         </div>
