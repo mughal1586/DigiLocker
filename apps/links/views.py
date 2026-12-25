@@ -1,5 +1,105 @@
-from django.http import HttpResponse
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.hashers import check_password
+from django.db import transaction
+from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+
+from apps.audit.services import log_event
+from apps.documents.services import decrypt_bytes
+from .forms import SecureLinkForm
+from .models import SecureLink
 
 
+@login_required
 def index(request):
-    return HttpResponse('Links placeholder (M8).')
+    links = SecureLink.objects.filter(owner=request.user).select_related('document')
+    return render(request, 'links/index.html', {'links': links})
+
+
+@login_required
+def create(request):
+    if request.method == 'POST':
+        form = SecureLinkForm(request.POST, user=request.user)
+        if form.is_valid():
+            link = form.save(owner=request.user)
+            log_event(request, 'link.create', actor=request.user, metadata={
+                'link_id': link.pk, 'document_id': link.document_id, 'max_uses': link.max_uses,
+            })
+            messages.success(request, 'Secure link created.')
+            return redirect('links:index')
+    else:
+        initial = {}
+        if request.GET.get('document'):
+            initial['document'] = request.GET['document']
+        form = SecureLinkForm(user=request.user, initial=initial)
+    return render(request, 'links/create.html', {'form': form})
+
+
+@login_required
+@require_POST
+def revoke(request, pk):
+    link = get_object_or_404(SecureLink, pk=pk, owner=request.user)
+    if link.revoked_at is None:
+        link.revoked_at = timezone.now()
+        link.save(update_fields=['revoked_at'])
+        log_event(request, 'link.revoke', actor=request.user, metadata={'link_id': link.pk})
+        messages.success(request, 'Secure link revoked.')
+    return redirect('links:index')
+
+
+def _session_key(link) -> str:
+    return f'link_access_{link.pk}'
+
+
+def _get_active_link(token):
+    link = SecureLink.objects.filter(token=token).select_related('document').first()
+    if link is None or not link.is_active:
+        return None
+    return link
+
+
+def public_link_view(request, token):
+    link = SecureLink.objects.filter(token=token).select_related('document').first()
+    if link is None or not link.is_active:
+        return render(request, 'links/public_denied.html', status=404)
+    if link.has_password and not request.session.get(_session_key(link)):
+        error = None
+        if request.method == 'POST':
+            password = request.POST.get('password', '')
+            if check_password(password, link.password_hash):
+                request.session[_session_key(link)] = True
+                return redirect('public_links:public_link', token=link.token)
+            error = 'Incorrect password. Please try again.'
+            log_event(request, 'link.password_failed', metadata={'link_id': link.pk})
+        return render(request, 'links/public_password.html', {'link': link, 'error': error})
+    return render(request, 'links/public_document.html', {'link': link})
+
+
+def public_link_download(request, token):
+    link = _get_active_link(token)
+    if link is None:
+        return render(request, 'links/public_denied.html', status=404)
+    if link.has_password and not request.session.get(_session_key(link)):
+        return redirect('public_links:public_link', token=link.token)
+    with transaction.atomic():
+        locked = SecureLink.objects.select_for_update().filter(pk=link.pk).first()
+        if locked is None or not locked.is_active:
+            return render(request, 'links/public_denied.html', status=404)
+        locked.used_count += 1
+        locked.save(update_fields=['used_count'])
+        doc = locked.document
+    try:
+        with doc.stored_file.open('rb') as fh:
+            data = fh.read()
+        content = decrypt_bytes(data) if doc.is_encrypted else data
+    except Exception:
+        return render(request, 'links/public_denied.html', status=404)
+    log_event(request, 'link.access', target=doc, metadata={
+        'link_id': link.pk, 'document_id': doc.pk, 'used_count': locked.used_count,
+    })
+    resp = HttpResponse(content, content_type=doc.content_type or 'application/octet-stream')
+    resp['Content-Disposition'] = f'attachment; filename="{doc.original_name}"'
+    return resp

@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}{{ link.document.original_name }} · DigiLocker{% endblock %}
+{% block content %}
+<div class="min-h-[calc(100vh-10rem)] grid place-items-center">
+  <div class="w-full max-w-[560px]">
+    <div class="card p-7">
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-500/10 text-teal-400 text-xs font-medium border border-teal-500/15 mb-5">Secure shared document</div>
+      <h1 class="text-xl font-bold text-slate-100">{{ link.document.original_name }}</h1>
+      <p class="muted text-sm mt-1">Shared by {{ link.owner.get_full_name|default:link.owner.username }}</p>
+      <div class="grid grid-cols-3 gap-3 my-6">
+        <div class="p-3 rounded-xl bg-[#0b1220] border border-white/[0.06]"><div class="text-[11px] muted mb-1">Size</div><div class="text-sm font-medium text-slate-200">{{ link.document.size_bytes|filesizeformat }}</div></div>
+        <div class="p-3 rounded-xl bg-[#0b1220] border border-white/[0.06]"><div class="text-[11px] muted mb-1">Expires</div><div class="text-sm font-medium text-amber-400">{{ link.expires_at|date:"M j, Y H:i" }}</div></div>
+        <div class="p-3 rounded-xl bg-[#0b1220] border border-white/[0.06]"><div class="text-[11px] muted mb-1">Uses left</div><div class="text-sm font-medium text-slate-200">{{ link.used_count }} of {{ link.max_uses }} used</div></div>
+      </div>
+      <a class="btn btn-primary w-full justify-center" href="{% url 'public_links:public_download' link.token %}">Download document</a>
+      <p class="text-xs muted mt-4">Access is logged. This link may expire or be revoked by the owner.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

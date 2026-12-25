@@ -16,6 +16,7 @@ urlpatterns = [
     path('links/', include('apps.links.urls')),
     path('notifications/', include('apps.notifications.urls')),
     path('audit/', include('apps.audit.urls')),
+    path('s/', include('apps.links.public_urls')),
     path('', RedirectView.as_view(pattern_name='dashboard:index', permanent=False)),
 ]
 

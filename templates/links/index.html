@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Secure links · DigiLocker{% endblock %}
+{% block page_title %}Secure Links{% endblock %}
+{% block page_subtitle %}Tokenized download links with expiry, limits, and revocation{% endblock %}
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">Secure links</h1>
+    <p class="muted mt-1 text-sm">Create expiring, usage-limited download links for your documents.</p>
+  </div>
+  <a href="{% url 'links:create' %}" class="btn btn-primary">New link</a>
+</div>
+<div class="card overflow-hidden">
+  {% if links %}
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead><tr class="text-left text-slate-400 border-b border-white/[0.06]">
+        <th class="px-5 py-3 font-medium">Document</th><th class="px-5 py-3 font-medium">Created</th><th class="px-5 py-3 font-medium">Expires</th><th class="px-5 py-3 font-medium">Uses</th><th class="px-5 py-3 font-medium">Status</th><th class="px-5 py-3"></th>
+      </tr></thead>
+      <tbody>
+      {% for l in links %}
+      <tr class="border-b border-white/[0.04]">
+        <td class="px-5 py-3 text-slate-200 font-medium">{{ l.document.original_name }}</td>
+        <td class="px-5 py-3 muted">{{ l.created_at|date:"M j, Y H:i" }}</td>
+        <td class="px-5 py-3 muted">{{ l.expires_at|date:"M j, Y H:i" }}</td>
+        <td class="px-5 py-3 muted">{{ l.used_count }} / {{ l.max_uses }}</td>
+        <td class="px-5 py-3"><span class="text-xs font-semibold {% if l.status == 'active' %}text-emerald-400{% elif l.status == 'revoked' %}text-rose-400{% else %}text-amber-400{% endif %}">{{ l.status_label }}</span></td>
+        <td class="px-5 py-3 text-right">
+          {% if l.status == 'active' %}<form method="post" action="{% url 'links:revoke' l.pk %}" class="inline">{% csrf_token %}<button class="text-rose-400 hover:text-rose-300 font-medium" type="submit">Revoke</button></form>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="p-10 text-center"><p class="text-slate-200 font-medium">No secure links yet.</p><p class="muted text-sm mt-1">Create a link to share a document with anyone, safely.</p></div>
+  {% endif %}
+</div>
+{% endblock %}
