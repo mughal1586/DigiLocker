@@ -225,7 +225,7 @@ def delete(request, pk):
         doc_id = doc.pk
         doc.deleted_at = timezone.now()
         doc.save(update_fields=['deleted_at'])
-        log_event(request, 'document.delete', actor=request.user, metadata={'document_id': doc_id, 'name': name, 'locker_id': locker_id, 'soft_delete': True})
+        log_event(request, 'document.delete', actor=request.user, target=doc, metadata={'document_id': doc_id, 'name': name, 'locker_id': locker_id, 'soft_delete': True})
         days = int(getattr(settings, 'RECOVERY_WINDOW_DAYS', 30))
         messages.success(request, f'Document moved to trash. You can restore it within {days} days.')
         return redirect('lockers:detail', pk=locker_id)

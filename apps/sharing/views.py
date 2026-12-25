@@ -45,7 +45,7 @@ def create(request):
         form = ShareForm(request.POST, user=request.user)
         if form.is_valid():
             share = form.save()
-            log_event(request, 'share.create', actor=request.user, metadata={
+            log_event(request, 'share.create', actor=request.user, target=share.target, metadata={
                 'share_id': share.pk, 'recipient_id': share.recipient_id,
                 'target': share.target_type, 'permission': share.permission,
                 'reshare': not share.is_direct,
@@ -87,7 +87,7 @@ def revoke(request, pk):
     if share.revoked_at is None:
         share.revoked_at = timezone.now()
         share.save(update_fields=['revoked_at'])
-        log_event(request, 'share.revoke', actor=request.user, metadata={'share_id': share.pk})
+        log_event(request, 'share.revoke', actor=request.user, target=share.target, metadata={'share_id': share.pk})
         notify(
             share.recipient,
             Notification.KIND_SHARE,
@@ -116,7 +116,7 @@ def update_permission(request, pk):
         if new_permission != old_permission:
             share.permission = new_permission
             share.save(update_fields=['permission'])
-            log_event(request, 'share.permission.update', actor=request.user, metadata={
+            log_event(request, 'share.permission.update', actor=request.user, target=share.target, metadata={
                 'share_id': share.pk, 'old': old_permission, 'new': new_permission,
             })
             notify(

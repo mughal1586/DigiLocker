@@ -92,7 +92,7 @@ def delete(request, pk):
         lid = locker.pk
         locker.deleted_at = timezone.now()
         locker.save(update_fields=['deleted_at'])
-        log_event(request, 'locker.delete', actor=request.user, metadata={'locker_id': lid, 'name': name, 'soft_delete': True})
+        log_event(request, 'locker.delete', actor=request.user, target=locker, metadata={'locker_id': lid, 'name': name, 'soft_delete': True})
         days = int(getattr(settings, 'RECOVERY_WINDOW_DAYS', 30))
         messages.success(request, f'Locker moved to trash. You can restore it within {days} days.')
         return redirect('lockers:index')

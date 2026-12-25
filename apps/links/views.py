@@ -26,7 +26,7 @@ def create(request):
         form = SecureLinkForm(request.POST, user=request.user)
         if form.is_valid():
             link = form.save(owner=request.user)
-            log_event(request, 'link.create', actor=request.user, metadata={
+            log_event(request, 'link.create', actor=request.user, target=link.document, metadata={
                 'link_id': link.pk, 'document_id': link.document_id, 'max_uses': link.max_uses,
             })
             messages.success(request, 'Secure link created.')
@@ -46,7 +46,7 @@ def revoke(request, pk):
     if link.revoked_at is None:
         link.revoked_at = timezone.now()
         link.save(update_fields=['revoked_at'])
-        log_event(request, 'link.revoke', actor=request.user, metadata={'link_id': link.pk})
+        log_event(request, 'link.revoke', actor=request.user, target=link.document, metadata={'link_id': link.pk})
         messages.success(request, 'Secure link revoked.')
     return redirect('links:index')
 

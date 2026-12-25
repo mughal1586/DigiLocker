@@ -1,41 +1,136 @@
 {% extends 'base.html' %}
 {% block title %}Dashboard · DigiLocker{% endblock %}
 {% block page_title %}Dashboard{% endblock %}
-{% block page_subtitle %}Overview of your lockers, shares, and recent activity{% endblock %}
+{% block page_subtitle %}Overview of your lockers, shares, alerts, and recent activity{% endblock %}
 {% block content %}
 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
   <div>
     <p class="text-sm text-teal-400 font-medium mb-1">Welcome back</p>
     <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">{{ user.get_full_name|default:user.username }}</h1>
-    <p class="muted mt-1 text-sm">Your secure workspace is ready. Modules will appear here as they are built.</p>
+    <p class="muted mt-1 text-sm">Your secure workspace overview.</p>
+  </div>
+  <div class="flex gap-2">
+    <a href="{% url 'documents:upload' %}" class="btn btn-primary">Upload document</a>
+    <a href="{% url 'lockers:create' %}" class="btn btn-ghost">New locker</a>
   </div>
 </div>
 
 <div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
-  <div class="card p-5"><div class="text-sm muted mb-2">Lockers</div><div class="text-3xl font-bold text-slate-100">0</div><div class="text-xs muted mt-2">M3 coming next</div></div>
-  <div class="card p-5"><div class="text-sm muted mb-2">Documents</div><div class="text-3xl font-bold text-slate-100">0</div><div class="text-xs muted mt-2">M4 coming next</div></div>
-  <div class="card p-5"><div class="text-sm muted mb-2">Active shares</div><div class="text-3xl font-bold text-slate-100">0</div><div class="text-xs muted mt-2">M5 coming next</div></div>
-  <div class="card p-5"><div class="text-sm muted mb-2">Security</div><div class="text-3xl font-bold text-emerald-400">OK</div><div class="text-xs muted mt-2">Argon2 + session auth</div></div>
+  <a href="{% url 'lockers:index' %}" class="card p-5 hover:border-teal-500/30 transition"><div class="text-sm muted mb-2">Lockers</div><div class="text-3xl font-bold text-slate-100">{{ lockers_count }}</div><div class="text-xs muted mt-2">Active lockers</div></a>
+  <a href="{% url 'documents:index' %}" class="card p-5 hover:border-teal-500/30 transition"><div class="text-sm muted mb-2">Documents</div><div class="text-3xl font-bold text-slate-100">{{ documents_count }}</div><div class="text-xs muted mt-2">Encrypted at rest</div></a>
+  <a href="{% url 'sharing:index' %}" class="card p-5 hover:border-teal-500/30 transition"><div class="text-sm muted mb-2">Shared by me</div><div class="text-3xl font-bold text-slate-100">{{ shared_by_me_count }}</div><div class="text-xs muted mt-2">Active shares</div></a>
+  <a href="{% url 'sharing:index' %}" class="card p-5 hover:border-teal-500/30 transition"><div class="text-sm muted mb-2">Shared with me</div><div class="text-3xl font-bold text-slate-100">{{ shared_with_me_count }}</div><div class="text-xs muted mt-2">Shares and temporary grants</div></a>
 </div>
 
-<div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-  <div class="card p-6">
-    <h2 class="font-semibold text-slate-100 mb-1">Getting started</h2>
-    <p class="text-sm muted mb-4">The foundation is set. Next implementation steps:</p>
-    <ul class="space-y-3 text-sm text-slate-300">
-      <li class="flex gap-3"><span class="text-teal-400">1.</span><span>Complete M1: profile edit, password change/reset, MFA (TOTP).</span></li>
-      <li class="flex gap-3"><span class="text-teal-400">2.</span><span>Build M3 lockers and M4 encrypted document upload.</span></li>
-      <li class="flex gap-3"><span class="text-teal-400">3.</span><span>Add sharing, secure links, and audit logging.</span></li>
-    </ul>
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+  <div class="xl:col-span-2 space-y-6">
+    <div class="card overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/[0.06] flex items-center justify-between gap-3">
+        <div><h2 class="font-semibold text-slate-100">Recent activity</h2><p class="text-xs muted mt-0.5">From your protected audit records</p></div>
+        <a href="{% url 'audit:index' %}" class="text-xs text-teal-400 hover:text-teal-300">View audit log</a>
+      </div>
+      {% if recent_activity %}
+      <div class="divide-y divide-white/[0.04]">
+        {% for e in recent_activity %}
+        <div class="px-5 py-3 flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <div class="text-sm text-slate-200 font-medium truncate">{{ e.action }}</div>
+            <div class="text-xs muted">{{ e.actor.email|default:"system" }}{% if e.target_type %} · {{ e.target_type }} #{{ e.target_id }}{% endif %}</div>
+          </div>
+          <div class="text-xs muted whitespace-nowrap">{{ e.created_at|date:"M j, H:i" }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="p-8 text-center"><p class="text-sm muted">No activity yet. Upload a document or create a locker to get started.</p></div>
+      {% endif %}
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="card overflow-hidden">
+        <div class="px-5 py-4 border-b border-white/[0.06] flex items-center justify-between"><div><h2 class="font-semibold text-slate-100">Shared by me</h2><p class="text-xs muted mt-0.5">Items you granted</p></div><a href="{% url 'sharing:index' %}" class="text-xs text-teal-400 hover:text-teal-300">Manage</a></div>
+        {% if given_active %}
+        <div class="divide-y divide-white/[0.04]">
+          {% for s in given_active %}
+          <div class="px-5 py-3">
+            <div class="text-sm text-slate-200 font-medium truncate">{% if s.document %}{{ s.document.original_name }}{% else %}{{ s.locker.name }} (locker){% endif %}</div>
+            <div class="text-xs muted">To {{ s.recipient.email }} · {{ s.get_permission_display }}{% if s.expires_at %} · expires {{ s.expires_at|date:"M j, H:i" }}{% endif %}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}<div class="p-8 text-center"><p class="text-sm muted">Nothing shared yet.</p></div>{% endif %}
+      </div>
+
+      <div class="card overflow-hidden">
+        <div class="px-5 py-4 border-b border-white/[0.06] flex items-center justify-between"><div><h2 class="font-semibold text-slate-100">Shared with me</h2><p class="text-xs muted mt-0.5">Active items others shared</p></div><a href="{% url 'sharing:index' %}" class="text-xs text-teal-400 hover:text-teal-300">Open</a></div>
+        {% if received_active or received_temp_active %}
+        <div class="divide-y divide-white/[0.04]">
+          {% for s in received_active %}
+          <div class="px-5 py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-sm text-slate-200 font-medium truncate">{% if s.document %}{{ s.document.original_name }}{% else %}{{ s.locker.name }} (locker){% endif %}</div>
+              <div class="text-xs muted">From {{ s.owner.email }} · {{ s.get_permission_display }}{% if s.expires_at %} · expires {{ s.expires_at|date:"M j, H:i" }}{% endif %}</div>
+            </div>
+            <a href="{{ s.open_url }}" class="text-xs text-teal-400 hover:text-teal-300 shrink-0">Open</a>
+          </div>
+          {% endfor %}
+          {% for g in received_temp_active %}
+          <div class="px-5 py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-sm text-slate-200 font-medium truncate">{% if g.document %}{{ g.document.original_name }}{% else %}{{ g.locker.name }} (locker){% endif %}</div>
+              <div class="text-xs muted">From {{ g.owner.email }} · temporary{% if g.one_time %} one-time{% endif %} · expires {{ g.expires_at|date:"M j, H:i" }}</div>
+            </div>
+            {% if g.document_id %}<a href="{% url 'documents:detail' g.document.pk %}" class="text-xs text-teal-400 hover:text-teal-300 shrink-0">Open</a>{% else %}<a href="{% url 'lockers:shared_detail' g.locker.pk %}" class="text-xs text-teal-400 hover:text-teal-300 shrink-0">Open</a>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}<div class="p-8 text-center"><p class="text-sm muted">No shared items.</p></div>{% endif %}
+      </div>
+    </div>
   </div>
-  <div class="card p-6">
-    <h2 class="font-semibold text-slate-100 mb-1">Security baseline</h2>
-    <p class="text-sm muted mb-4">Active protections in this build.</p>
-    <div class="space-y-3 text-sm">
-      <div class="flex items-center justify-between p-3 rounded-xl bg-[#0b1220] border border-white/[0.06]"><span class="text-slate-300">Password hashing</span><span class="text-emerald-400">Argon2</span></div>
-      <div class="flex items-center justify-between p-3 rounded-xl bg-[#0b1220] border border-white/[0.06]"><span class="text-slate-300">CSRF protection</span><span class="text-emerald-400">Enabled</span></div>
-      <div class="flex items-center justify-between p-3 rounded-xl bg-[#0b1220] border border-white/[0.06]"><span class="text-slate-300">Custom user model</span><span class="text-emerald-400">Ready</span></div>
-      <div class="flex items-center justify-between p-3 rounded-xl bg-[#0b1220] border border-white/[0.06]"><span class="text-slate-300">MFA</span><span class="text-amber-400">Next slice</span></div>
+
+  <div class="space-y-6">
+    <div class="card overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/[0.06] flex items-center justify-between"><div><h2 class="font-semibold text-slate-100">Security alerts</h2><p class="text-xs muted mt-0.5">Important account events</p></div><a href="{% url 'notifications:index' %}" class="text-xs text-teal-400 hover:text-teal-300">All notifications</a></div>
+      {% if security_alerts %}
+      <div class="divide-y divide-white/[0.04]">
+        {% for n in security_alerts %}
+        <div class="px-5 py-3">
+          <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span><div class="text-sm text-slate-200 font-medium">{{ n.title }}</div>{% if not n.is_read %}<span class="text-[10px] font-bold uppercase text-rose-400">New</span>{% endif %}</div>
+          <p class="text-xs muted mt-1">{{ n.message }}</p>
+          <p class="text-[11px] muted mt-1">{{ n.created_at|date:"M j, Y H:i" }}</p>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}<div class="p-8 text-center"><p class="text-sm muted">No security alerts.</p></div>{% endif %}
+    </div>
+
+    <div class="card overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/[0.06]"><h2 class="font-semibold text-slate-100">Unread notifications</h2><p class="text-xs muted mt-0.5">You have {{ unread_notifications_count }} unread</p></div>
+      {% if unread_notifications %}
+      <div class="divide-y divide-white/[0.04]">
+        {% for n in unread_notifications %}
+        <div class="px-5 py-3">
+          <div class="text-sm text-slate-200 font-medium">{{ n.title }}</div>
+          <p class="text-xs muted mt-1">{{ n.message }}</p>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}<div class="p-8 text-center"><p class="text-sm muted">You're all caught up.</p></div>{% endif %}
+    </div>
+
+    <div class="card overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/[0.06]"><h2 class="font-semibold text-slate-100">Expiring soon</h2><p class="text-xs muted mt-0.5">Shares, temporary access, and links about to expire</p></div>
+      {% if expiring_items %}
+      <div class="divide-y divide-white/[0.04]">
+        {% for item in expiring_items %}
+        <a href="{{ item.url }}" class="block px-5 py-3 hover:bg-white/[0.02] transition">
+          <div class="text-sm text-slate-200">{{ item.label }}</div>
+          <div class="text-xs text-amber-400 mt-0.5">Expires {{ item.expires_at|date:"M j, Y H:i" }}</div>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}<div class="p-8 text-center"><p class="text-sm muted">Nothing expiring in the next few days.</p></div>{% endif %}
     </div>
   </div>
 </div>

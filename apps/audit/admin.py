@@ -8,3 +8,9 @@ class AuditEventAdmin(admin.ModelAdmin):
     list_filter = ('action', 'target_type')
     search_fields = ('action', 'target_id', 'actor__username', 'ip_address')
     readonly_fields = [f.name for f in AuditEvent._meta.fields]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

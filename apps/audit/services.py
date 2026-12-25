@@ -1,3 +1,5 @@
+import hashlib
+from django.db.models import Q
 from .models import AuditEvent
 
 
@@ -26,8 +28,21 @@ def log_event(request, action: str, *, actor=None, target=None, metadata=None):
         metadata=metadata or {},
         prev_hash=prev.entry_hash if prev else '',
     )
-    # need created_at for hash; save twice minimally or compute after save using auto time
+    # Created timestamp is set on first save; then compute and store the chain hash.
     event.save()
     event.entry_hash = event.compute_hash()
     event.save(update_fields=['entry_hash'])
     return event
+
+
+def verify_chain() -> dict:
+    """Recompute the audit hash chain from the first event onward."""
+    previous_hash = ''
+    checked = 0
+    for event in AuditEvent.objects.order_by('id').iterator():
+        expected = event.compute_hash()
+        if event.prev_hash != previous_hash or event.entry_hash != expected:
+            return {'valid': False, 'checked': checked, 'first_bad_id': event.pk}
+        previous_hash = event.entry_hash
+        checked += 1
+    return {'valid': True, 'checked': checked, 'first_bad_id': None}

@@ -1,23 +1,66 @@
 {% extends 'base.html' %}
 {% block title %}Audit log · DigiLocker{% endblock %}
 {% block page_title %}Audit Log{% endblock %}
-{% block page_subtitle %}Security-relevant activity for your account{% endblock %}
+{% block page_subtitle %}Tamper-evident activity history{% endblock %}
 {% block content %}
-<div class="mb-6">
-  <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">Audit log</h1>
-  <p class="muted mt-1 text-sm">Recent actions recorded for your account.</p>
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">Audit log</h1>
+    <p class="muted mt-1 text-sm">{% if is_staff_view %}All recorded events (staff view).{% else %}Your actions and activity on resources you own.{% endif %}</p>
+  </div>
+  <a href="{% url 'audit:index' %}?verify=1" class="btn btn-ghost">Verify log integrity</a>
 </div>
+
+{% if chain_result %}
+<div class="mb-6 rounded-xl px-4 py-3 text-sm border {% if chain_result.valid %}bg-emerald-500/10 border-emerald-500/20 text-emerald-300{% else %}bg-rose-500/10 border-rose-500/20 text-rose-300{% endif %}">
+  {% if chain_result.valid %}Hash chain verified: {{ chain_result.checked }} event{{ chain_result.checked|pluralize }} intact.{% else %}Hash chain verification failed at event #{{ chain_result.first_bad_id }} ({{ chain_result.checked }} prior event{{ chain_result.checked|pluralize }} checked).{% endif %}
+</div>
+{% endif %}
+
+<form method="get" class="card p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-3 items-end">
+  <div>
+    <label class="text-xs muted mb-1 block" for="action">Event type</label>
+    <input class="input" type="text" name="action" id="action" value="{{ action }}" placeholder="e.g. download, login">
+  </div>
+  <div>
+    <label class="text-xs muted mb-1 block" for="target_type">Resource type</label>
+    <select class="input" name="target_type" id="target_type">
+      <option value="">All types</option>
+      {% for t in target_types %}
+      <option value="{{ t }}" {% if target_type == t %}selected{% endif %}>{{ t }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="text-xs muted mb-1 block" for="date_from">From</label>
+    <input class="input" type="date" name="date_from" id="date_from" value="{{ date_from }}">
+  </div>
+  <div>
+    <label class="text-xs muted mb-1 block" for="date_to">To</label>
+    <input class="input" type="date" name="date_to" id="date_to" value="{{ date_to }}">
+  </div>
+  <div>
+    <label class="text-xs muted mb-1 block" for="q">Resource ID search</label>
+    <input class="input" type="search" name="q" id="q" value="{{ q }}" placeholder="Document/locker ID">
+  </div>
+  <div class="flex gap-2">
+    <button class="btn btn-primary" type="submit">Filter</button>
+    <a class="btn btn-ghost" href="{% url 'audit:index' %}">Clear</a>
+  </div>
+</form>
+
 <div class="card overflow-hidden">
   {% if events %}
   <div class="overflow-x-auto">
     <table class="w-full text-sm">
       <thead><tr class="text-left text-slate-400 border-b border-white/[0.06]">
-        <th class="px-5 py-3 font-medium">Time</th><th class="px-5 py-3 font-medium">Action</th><th class="px-5 py-3 font-medium">Target</th><th class="px-5 py-3 font-medium">IP</th>
+        <th class="px-5 py-3 font-medium">Time</th><th class="px-5 py-3 font-medium">Actor</th><th class="px-5 py-3 font-medium">Action</th><th class="px-5 py-3 font-medium">Target</th><th class="px-5 py-3 font-medium">IP</th>
       </tr></thead>
       <tbody>
       {% for e in events %}
       <tr class="border-b border-white/[0.04]">
         <td class="px-5 py-3 muted whitespace-nowrap">{{ e.created_at|date:"Y-m-d H:i:s" }}</td>
+        <td class="px-5 py-3 muted">{{ e.actor.email|default:"system" }}</td>
         <td class="px-5 py-3 text-slate-200">{{ e.action }}</td>
         <td class="px-5 py-3 muted">{{ e.target_type }} {{ e.target_id }}</td>
         <td class="px-5 py-3 muted">{{ e.ip_address|default:"-" }}</td>
@@ -27,7 +70,7 @@
     </table>
   </div>
   {% else %}
-  <div class="p-10 text-center"><p class="text-slate-200 font-medium">No audit events yet.</p><p class="muted text-sm mt-1">Actions like login, upload, and sharing will appear here.</p></div>
+  <div class="p-10 text-center"><p class="text-slate-200 font-medium">No audit events match.</p><p class="muted text-sm mt-1">Actions like login, upload, download, and sharing will appear here.</p></div>
   {% endif %}
 </div>
 {% endblock %}

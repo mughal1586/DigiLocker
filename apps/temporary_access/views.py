@@ -24,7 +24,7 @@ def create(request):
         form = TemporaryAccessForm(request.POST, user=request.user)
         if form.is_valid():
             grant = form.save()
-            log_event(request, 'temp_access.create', actor=request.user, metadata={
+            log_event(request, 'temp_access.create', actor=request.user, target=grant.target, metadata={
                 'grant_id': grant.pk,
                 'recipient_id': grant.recipient_id,
                 'target': grant.target_type,
@@ -58,7 +58,7 @@ def revoke(request, pk):
     if grant.revoked_at is None:
         grant.revoked_at = timezone.now()
         grant.save(update_fields=['revoked_at'])
-        log_event(request, 'temp_access.revoke', actor=request.user, metadata={'grant_id': grant.pk})
+        log_event(request, 'temp_access.revoke', actor=request.user, target=grant.target, metadata={'grant_id': grant.pk})
         notify(
             grant.recipient,
             Notification.KIND_TEMP_ACCESS,
