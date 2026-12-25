@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Resend verification · DigiLocker{% endblock %}
+{% block content %}
+<div class="min-h-[calc(100vh-10rem)] grid place-items-center">
+  <div class="w-full max-w-[440px] card p-7">
+    <h1 class="text-2xl font-bold text-slate-100">Resend verification email</h1>
+    <p class="muted text-sm mt-1 mb-6">Enter your account email and we'll send a new verification link.</p>
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="text-sm text-slate-300 mb-1.5 block" for="id_email">Email</label>
+        <input class="input" type="email" name="email" id="id_email" required autofocus>
+        {% if form.email.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.email.errors|striptags }}</p>{% endif %}
+      </div>
+      <button class="btn btn-primary w-full justify-center" type="submit">Send verification link</button>
+    </form>
+    <p class="text-sm muted mt-6 text-center"><a href="{% url 'accounts:login' %}" class="text-teal-400 hover:text-teal-300">Back to sign in</a></p>
+  </div>
+</div>
+{% endblock %}

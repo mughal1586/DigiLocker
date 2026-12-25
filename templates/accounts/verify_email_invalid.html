@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Invalid verification link · DigiLocker{% endblock %}
+{% block content %}
+<div class="max-w-[520px] mx-auto card p-7 text-center">
+  <h1 class="text-2xl font-bold text-slate-100">Invalid or expired link</h1>
+  <p class="muted mt-2 mb-6">This email verification link is invalid or has expired.</p>
+  <a class="btn btn-primary" href="{% url 'accounts:resend_verification' %}">Request a new link</a>
+</div>
+{% endblock %}

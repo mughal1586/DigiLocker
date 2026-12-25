@@ -27,6 +27,14 @@ class RegisterForm(UserCreationForm):
 class LoginForm(AuthenticationForm):
     username = forms.CharField(widget=forms.TextInput(attrs={'autofocus': True}))
 
+    def confirm_login_allowed(self, user):
+        super().confirm_login_allowed(user)
+        if not user.email_verified:
+            raise forms.ValidationError(
+                'Please verify your email address before signing in.',
+                code='email_unverified',
+            )
+
 
 class ProfileForm(forms.ModelForm):
     class Meta:
@@ -43,6 +51,10 @@ class ProfileForm(forms.ModelForm):
 
 class StyledPasswordChangeForm(PasswordChangeForm):
     pass
+
+
+class ResendVerificationForm(forms.Form):
+    email = forms.EmailField()
 
 
 class OTPForm(forms.Form):

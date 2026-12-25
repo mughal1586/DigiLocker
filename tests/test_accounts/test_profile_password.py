@@ -8,7 +8,7 @@ User = get_user_model()
 
 @pytest.mark.django_db
 def test_profile_update(client):
-    user = User.objects.create_user(username='alice', email='alice@example.com', password='StrongPass123!')
+    user = User.objects.create_user(username='alice', email='alice@example.com', password='StrongPass123!', email_verified=True)
     client.force_login(user)
     res = client.post(reverse('accounts:profile'), {
         'first_name': 'Alice',
@@ -26,7 +26,7 @@ def test_profile_update(client):
 
 @pytest.mark.django_db
 def test_password_change(client):
-    user = User.objects.create_user(username='alice', email='alice@example.com', password='StrongPass123!')
+    user = User.objects.create_user(username='alice', email='alice@example.com', password='StrongPass123!', email_verified=True)
     client.force_login(user)
     res = client.post(reverse('accounts:password_change'), {
         'old_password': 'StrongPass123!',
@@ -41,7 +41,7 @@ def test_password_change(client):
 @pytest.mark.django_db
 def test_password_reset_sends_email(settings, client):
     settings.EMAIL_BACKEND = 'django.core.mail.backends.locmem.EmailBackend'
-    User.objects.create_user(username='alice', email='alice@example.com', password='StrongPass123!')
+    User.objects.create_user(username='alice', email='alice@example.com', password='StrongPass123!', email_verified=True)
     res = client.post(reverse('accounts:password_reset'), {'email': 'alice@example.com'})
     assert res.status_code == 302
     assert len(mail.outbox) == 1

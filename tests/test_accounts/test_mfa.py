@@ -8,7 +8,7 @@ User = get_user_model()
 
 @pytest.mark.django_db
 def test_mfa_setup_enables_mfa(client):
-    user = User.objects.create_user(username='alice', email='alice@example.com', password='StrongPass123!')
+    user = User.objects.create_user(username='alice', email='alice@example.com', password='StrongPass123!', email_verified=True)
     client.force_login(user)
     res = client.get(reverse('accounts:mfa_setup'))
     assert res.status_code == 200
@@ -24,7 +24,7 @@ def test_mfa_setup_enables_mfa(client):
 @pytest.mark.django_db
 def test_login_with_mfa_requires_code(client):
     secret = pyotp.random_base32()
-    user = User.objects.create_user(username='alice', email='alice@example.com', password='StrongPass123!')
+    user = User.objects.create_user(username='alice', email='alice@example.com', password='StrongPass123!', email_verified=True)
     user.mfa_enabled = True
     user.mfa_secret = secret
     user.save()
@@ -39,7 +39,7 @@ def test_login_with_mfa_requires_code(client):
 @pytest.mark.django_db
 def test_mfa_verify_completes_login(client):
     secret = pyotp.random_base32()
-    user = User.objects.create_user(username='alice', email='alice@example.com', password='StrongPass123!')
+    user = User.objects.create_user(username='alice', email='alice@example.com', password='StrongPass123!', email_verified=True)
     user.mfa_enabled = True
     user.mfa_secret = secret
     user.save()

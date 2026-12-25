@@ -19,7 +19,7 @@ def fernet_key(settings):
 
 @pytest.mark.django_db
 def test_upload_encrypts_file_and_download_decrypts(client, fernet_key):
-    user = User.objects.create_user(username='alice', email='a@example.com', password='StrongPass123!')
+    user = User.objects.create_user(username='alice', email='a@example.com', password='StrongPass123!', email_verified=True)
     locker = Locker.objects.create(owner=user, name='IDs')
     client.force_login(user)
     content = b'hello secret document'
@@ -39,8 +39,8 @@ def test_upload_encrypts_file_and_download_decrypts(client, fernet_key):
 
 @pytest.mark.django_db
 def test_user_cannot_download_other_users_document(client, fernet_key):
-    owner = User.objects.create_user(username='owner', email='o@example.com', password='StrongPass123!')
-    other = User.objects.create_user(username='other', email='x@example.com', password='StrongPass123!')
+    owner = User.objects.create_user(username='owner', email='o@example.com', password='StrongPass123!', email_verified=True)
+    other = User.objects.create_user(username='other', email='x@example.com', password='StrongPass123!', email_verified=True)
     locker = Locker.objects.create(owner=owner, name='IDs')
     doc = Document.objects.create(owner=owner, locker=locker, original_name='x.txt', content_type='text/plain', size_bytes=1, sha256='0'*64, is_encrypted=False)
     doc.stored_file.save('x.bin', SimpleUploadedFile('x.bin', b'x'), save=True)

@@ -9,8 +9,10 @@ from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.views.decorators.http import require_POST
 
-from .forms import RegisterForm, LoginForm, ProfileForm, StyledPasswordChangeForm, OTPForm
+from .forms import RegisterForm, LoginForm, ProfileForm, StyledPasswordChangeForm, OTPForm, ResendVerificationForm
 from .mfa import generate_secret, verify_code, provisioning_uri, qr_data_uri
+from .emails import send_verification_email
+from .tokens import user_from_uidb64, check_email_verification_token
 from apps.audit.services import log_event
 
 User = get_user_model()
@@ -58,13 +60,42 @@ def register_view(request):
         form = RegisterForm(request.POST)
         if form.is_valid():
             user = form.save()
-            login(request, user)
-            log_event(request, 'auth.register', actor=user)
-            messages.success(request, 'Account created successfully.')
-            return redirect('dashboard:index')
+            # Email must be verified before the account can sign in.
+            user.email_verified = False
+            user.save(update_fields=['email_verified'])
+            send_verification_email(request, user)
+            log_event(request, 'auth.register', actor=user, metadata={'verification_email_sent': True})
+            return render(request, 'accounts/verify_email_sent.html', {'email': user.email})
     else:
         form = RegisterForm()
     return render(request, 'accounts/register.html', {'form': form})
+
+
+def verify_email_view(request, uidb64, token):
+    user = user_from_uidb64(uidb64)
+    if user is None or not check_email_verification_token(user, token):
+        return render(request, 'accounts/verify_email_invalid.html', status=400)
+    if not user.email_verified:
+        user.email_verified = True
+        user.save(update_fields=['email_verified'])
+        log_event(request, 'auth.email.verified', actor=user)
+    messages.success(request, 'Email verified. You can now sign in.')
+    return redirect('accounts:login')
+
+
+def resend_verification_view(request):
+    if request.method == 'POST':
+        form = ResendVerificationForm(request.POST)
+        if form.is_valid():
+            email = form.cleaned_data['email'].lower().strip()
+            user = User.objects.filter(email__iexact=email, email_verified=False).first()
+            if user is not None:
+                send_verification_email(request, user)
+        messages.success(request, 'If that email belongs to an unverified account, a new verification link has been sent.')
+        return redirect('accounts:login')
+    else:
+        form = ResendVerificationForm()
+    return render(request, 'accounts/resend_verification.html', {'form': form})
 
 
 @login_required

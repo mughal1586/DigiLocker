@@ -34,6 +34,7 @@
         <button class="btn btn-primary w-full justify-center !py-3 mt-2" type="submit">Sign in</button>
       </form>
       <p class="text-sm muted mt-6 text-center">Don't have an account? <a href="{% url 'accounts:register' %}" class="text-teal-400 hover:text-teal-300 font-medium">Create one</a></p>
+      <p class="text-xs muted mt-2 text-center">Didn't get the verification email? <a href="{% url 'accounts:resend_verification' %}" class="text-teal-400 hover:text-teal-300">Resend it</a></p>
     </div>
   </div>
 </div>
