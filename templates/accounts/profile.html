@@ -62,9 +62,13 @@
       <div class="flex items-center justify-between gap-4 p-4 rounded-xl bg-[#0b1220] border border-white/[0.06]">
         <div>
           <div class="font-medium text-slate-200">Multi-factor authentication (TOTP)</div>
-          <div class="text-sm muted mt-1">{% if user.mfa_enabled %}Enabled.{% else %}Not enabled yet. Setup coming in next M1 slice.{% endif %}</div>
+          <div class="text-sm muted mt-1">{% if user.mfa_enabled %}Enabled. You will be asked for a code when signing in.{% else %}Add an extra verification step using an authenticator app.{% endif %}</div>
         </div>
-        <span class="text-sm {% if user.mfa_enabled %}text-emerald-400{% else %}text-amber-400{% endif %}">{% if user.mfa_enabled %}Enabled{% else %}Pending{% endif %}</span>
+        {% if user.mfa_enabled %}
+        <form method="post" action="{% url 'accounts:mfa_disable' %}">{% csrf_token %}<button class="btn btn-ghost" type="submit">Disable</button></form>
+        {% else %}
+        <a class="btn btn-ghost" href="{% url 'accounts:mfa_setup' %}">Enable</a>
+        {% endif %}
       </div>
       <div class="flex items-center justify-between gap-4 p-4 rounded-xl bg-[#0b1220] border border-white/[0.06]">
         <div>

@@ -43,3 +43,13 @@ class ProfileForm(forms.ModelForm):
 
 class StyledPasswordChangeForm(PasswordChangeForm):
     pass
+
+
+class OTPForm(forms.Form):
+    code = forms.CharField(max_length=6, min_length=6, label='Authentication code')
+
+    def clean_code(self):
+        code = self.cleaned_data['code'].strip()
+        if not code.isdigit():
+            raise forms.ValidationError('Enter the 6-digit code.')
+        return code
