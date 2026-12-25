@@ -4,11 +4,13 @@ from .models import User
 
 
 class RegisterForm(UserCreationForm):
+    first_name = forms.CharField(max_length=150, required=True, label='First name')
+    last_name = forms.CharField(max_length=150, required=False, label='Last name')
     email = forms.EmailField(required=True)
 
     class Meta:
         model = User
-        fields = ('username', 'email', 'password1', 'password2')
+        fields = ('username', 'first_name', 'last_name', 'email', 'password1', 'password2')
 
     def clean_email(self):
         email = self.cleaned_data['email'].lower().strip()
@@ -25,7 +27,10 @@ class RegisterForm(UserCreationForm):
 
 
 class LoginForm(AuthenticationForm):
-    username = forms.CharField(widget=forms.TextInput(attrs={'autofocus': True}))
+    username = forms.CharField(
+        label='Email or username',
+        widget=forms.TextInput(attrs={'autofocus': True, 'autocomplete': 'username'}),
+    )
 
     def confirm_login_allowed(self, user):
         super().confirm_login_allowed(user)
@@ -65,3 +70,22 @@ class OTPForm(forms.Form):
         if not code.isdigit():
             raise forms.ValidationError('Enter the 6-digit code.')
         return code
+
+
+class DeactivateAccountForm(forms.Form):
+    password = forms.CharField(widget=forms.PasswordInput, label='Current password')
+
+
+class DeleteAccountForm(forms.Form):
+    password = forms.CharField(widget=forms.PasswordInput, label='Current password')
+    confirm = forms.CharField(
+        max_length=10,
+        label='Type DELETE to confirm',
+        widget=forms.TextInput(attrs={'placeholder': 'DELETE', 'autocomplete': 'off'}),
+    )
+
+    def clean_confirm(self):
+        value = (self.cleaned_data['confirm'] or '').strip()
+        if value != 'DELETE':
+            raise forms.ValidationError('Type DELETE exactly to confirm account deletion.')
+        return value

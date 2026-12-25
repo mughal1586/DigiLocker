@@ -2,6 +2,7 @@ import pytest
 import pyotp
 from django.contrib.auth import get_user_model
 from django.urls import reverse
+from apps.accounts.mfa import decrypt_secret
 
 User = get_user_model()
 
@@ -18,7 +19,9 @@ def test_mfa_setup_enables_mfa(client):
     assert res.status_code == 302
     user.refresh_from_db()
     assert user.mfa_enabled is True
-    assert user.mfa_secret == secret
+    assert user.mfa_secret.startswith('enc:')
+    assert user.mfa_secret != secret
+    assert decrypt_secret(user.mfa_secret) == secret
 
 
 @pytest.mark.django_db

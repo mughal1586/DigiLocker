@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Deactivate account · DigiLocker{% endblock %}
+{% block content %}
+<div class="max-w-[560px] mx-auto">
+  <div class="mb-6"><a href="{% url 'accounts:profile' %}" class="text-sm text-teal-400 hover:text-teal-300">← Back to profile</a></div>
+  <div class="card p-7">
+    <h1 class="text-2xl font-bold text-slate-100">Deactivate account</h1>
+    <p class="muted mt-2 mb-6">Your account will be blocked from signing in immediately. Your lockers and documents are retained. Contact an administrator to reactivate your account.</p>
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="rounded-xl px-4 py-3 text-sm bg-rose-500/10 border border-rose-500/20 text-rose-300">{{ form.non_field_errors }}</div>{% endif %}
+      <div>
+        <label class="text-sm text-slate-300 mb-1.5 block" for="id_password">Current password</label>
+        <input class="input" type="password" name="password" id="id_password" autocomplete="current-password" required autofocus>
+        {% if form.password.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.password.errors|striptags }}</p>{% endif %}
+      </div>
+      <div class="flex gap-3">
+        <button class="btn btn-danger" type="submit">Deactivate account</button>
+        <a class="btn btn-ghost" href="{% url 'accounts:profile' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

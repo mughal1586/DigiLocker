@@ -13,14 +13,15 @@ def test_profile_update(client):
     res = client.post(reverse('accounts:profile'), {
         'first_name': 'Alice',
         'last_name': 'Khan',
-        'email': 'alice2@example.com',
+        'email': 'alice@example.com',
         'phone_number': '03001234567',
         'theme_preference': 'light',
     })
     assert res.status_code == 302
     user.refresh_from_db()
     assert user.first_name == 'Alice'
-    assert user.email == 'alice2@example.com'
+    assert user.email == 'alice@example.com'
+    assert user.email_verified is True
     assert user.theme_preference == 'light'
 
 

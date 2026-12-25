@@ -33,6 +33,7 @@
         <label class="text-sm text-slate-300 mb-1.5 block" for="id_email">Email</label>
         <input class="input" type="email" name="email" id="id_email" value="{{ form.email.value|default:'' }}" required>
         {% if form.email.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.email.errors|striptags }}</p>{% endif %}
+        <p class="text-xs muted mt-1">Changing your email requires verifying the new address before you can sign in again.</p>
       </div>
       <div>
         <label class="text-sm text-slate-300 mb-1.5 block" for="id_phone_number">Phone number</label>
@@ -70,12 +71,37 @@
         <a class="btn btn-ghost" href="{% url 'accounts:mfa_setup' %}">Enable</a>
         {% endif %}
       </div>
-      <div class="flex items-center justify-between gap-4 p-4 rounded-xl bg-[#0b1220] border border-white/[0.06]">
-        <div>
-          <div class="font-medium text-slate-200">Sessions</div>
-          <div class="text-sm muted mt-1">Use logout to end your current session.</div>
+      <div class="p-4 rounded-xl bg-[#0b1220] border border-white/[0.06]">
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <div class="font-medium text-slate-200">Active sessions</div>
+            <div class="text-sm muted mt-1">Signed-in devices you can revoke individually.</div>
+          </div>
+          <form method="post" action="{% url 'accounts:revoke_other_sessions' %}">{% csrf_token %}<button class="btn btn-ghost" type="submit">Sign out other sessions</button></form>
         </div>
-        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn-ghost" type="submit">Log out</button></form>
+        {% if sessions %}
+        <div class="mt-4 divide-y divide-white/[0.06] border-t border-white/[0.06]">
+          {% for s in sessions %}
+          <div class="flex items-center justify-between gap-3 py-3">
+            <div>
+              <div class="text-sm text-slate-200 font-mono">{{ s.short_key }}… {% if s.is_current %}<span class="ml-2 text-[10px] font-bold uppercase text-teal-400">This device</span>{% endif %}</div>
+              <div class="text-xs muted">Expires {{ s.expire_date|date:"M j, Y H:i" }}</div>
+            </div>
+            <form method="post" action="{% url 'accounts:revoke_session' s.key %}">{% csrf_token %}<button class="text-xs text-rose-400 hover:text-rose-300 font-medium" type="submit">Sign out</button></form>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-sm muted mt-3">No active sessions found.</p>
+        {% endif %}
+      </div>
+      <div class="p-4 rounded-xl bg-[#0b1220] border border-white/[0.06]">
+        <div class="font-medium text-slate-200">Account lifecycle</div>
+        <div class="text-sm muted mt-1 mb-4">Deactivation blocks sign-in immediately. Deletion removes encrypted files and personal data while retaining audit records for compliance.</div>
+        <div class="flex flex-wrap gap-2">
+          <a class="btn btn-ghost !text-amber-300" href="{% url 'accounts:deactivate' %}">Deactivate account</a>
+          <a class="btn btn-ghost !text-rose-300" href="{% url 'accounts:delete_account' %}">Delete account</a>
+        </div>
       </div>
     </div>
   </div>

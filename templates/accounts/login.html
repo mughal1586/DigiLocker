@@ -21,8 +21,8 @@
       <form method="post" class="space-y-4">
         {% csrf_token %}
         <div>
-          <label class="text-sm text-slate-300 mb-1.5 block" for="id_username">Username</label>
-          <input class="input" type="text" name="username" id="id_username" value="{{ form.username.value|default:'' }}" required autofocus>
+          <label class="text-sm text-slate-300 mb-1.5 block" for="id_username">Email or username</label>
+          <input class="input" type="text" name="username" id="id_username" value="{{ form.username.value|default:'' }}" placeholder="you@example.com" autocomplete="username" required autofocus>
           {% if form.username.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.username.errors|striptags }}</p>{% endif %}
         </div>
         <div>

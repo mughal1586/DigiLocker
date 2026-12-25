@@ -11,6 +11,8 @@ def test_register_creates_unverified_user_and_sends_email(settings, client):
     settings.EMAIL_BACKEND = 'django.core.mail.backends.locmem.EmailBackend'
     res = client.post(reverse('accounts:register'), {
         'username': 'sagheer',
+        'first_name': 'Muhammad',
+        'last_name': 'Sagheer',
         'email': 'sagheer@example.com',
         'password1': 'StrongPass123!',
         'password2': 'StrongPass123!',

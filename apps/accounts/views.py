@@ -1,23 +1,31 @@
 from django.contrib import messages
-from django.contrib.auth import login, get_user_model
+from django.contrib.auth import login, logout, get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import (
     LoginView, LogoutView, PasswordChangeView, PasswordChangeDoneView,
     PasswordResetView, PasswordResetDoneView, PasswordResetConfirmView, PasswordResetCompleteView,
 )
+from django.contrib.sessions.models import Session
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .forms import RegisterForm, LoginForm, ProfileForm, StyledPasswordChangeForm, OTPForm, ResendVerificationForm
-from .mfa import generate_secret, verify_code, provisioning_uri, qr_data_uri
+from .forms import (
+    RegisterForm, LoginForm, ProfileForm, StyledPasswordChangeForm, OTPForm, ResendVerificationForm,
+    DeactivateAccountForm, DeleteAccountForm,
+)
+from .mfa import generate_secret, encrypt_secret, verify_code, provisioning_uri, qr_data_uri
 from .emails import send_verification_email
 from .tokens import user_from_uidb64, check_email_verification_token
+from .throttle import clear_failures, is_locked, lockout_remaining, record_failure
 from apps.audit.services import log_event
 from apps.notifications.models import Notification
 from apps.notifications.services import notify, handle_successful_login, handle_failed_login
 
 User = get_user_model()
+
+LOCKOUT_MESSAGE = 'Too many failed sign-in attempts. Please try again later.'
 
 
 class UserLoginView(LoginView):
@@ -25,13 +33,25 @@ class UserLoginView(LoginView):
     authentication_form = LoginForm
     redirect_authenticated_user = True
 
+    def post(self, request, *args, **kwargs):
+        identifier = (request.POST.get('username') or '').strip()[:150]
+        if identifier and is_locked(identifier):
+            form = self.get_form()
+            remaining = lockout_remaining(identifier)
+            minutes = max(1, int((remaining.total_seconds() if remaining else 0) // 60) + 1)
+            form.add_error(None, f'{LOCKOUT_MESSAGE} Try again in about {minutes} minute(s).')
+            log_event(request, 'auth.login.failed', metadata={'username': identifier, 'locked': True})
+            handle_failed_login(request, identifier)
+            return self.render_to_response(self.get_context_data(form=form))
+        return super().post(request, *args, **kwargs)
+
     def form_valid(self, form):
         user = form.get_user()
+        clear_failures(self.request.POST.get('username', ''))
         if user.mfa_enabled and user.mfa_secret:
             # Don't complete login yet; require MFA.
             self.request.session['mfa_pending_user_id'] = user.pk
             self.request.session['mfa_next'] = self.get_success_url()
-            from django.contrib.auth import logout
             logout(self.request)
             self.request.session['mfa_pending_user_id'] = user.pk
             self.request.session['mfa_next'] = self.get_success_url()
@@ -46,6 +66,9 @@ class UserLoginView(LoginView):
         username = form.data.get('username', '')[:150]
         log_event(self.request, 'auth.login.failed', metadata={'username': username})
         handle_failed_login(self.request, username)
+        locked = record_failure(username)
+        if locked:
+            form.add_error(None, LOCKOUT_MESSAGE)
         return super().form_invalid(form)
 
 
@@ -93,7 +116,7 @@ def resend_verification_view(request):
         form = ResendVerificationForm(request.POST)
         if form.is_valid():
             email = form.cleaned_data['email'].lower().strip()
-            user = User.objects.filter(email__iexact=email, email_verified=False).first()
+            user = User.objects.filter(email__iexact=email, email_verified=False, is_active=True).first()
             if user is not None:
                 send_verification_email(request, user)
         messages.success(request, 'If that email belongs to an unverified account, a new verification link has been sent.')
@@ -103,17 +126,188 @@ def resend_verification_view(request):
     return render(request, 'accounts/resend_verification.html', {'form': form})
 
 
+def _user_sessions(user):
+    from django.utils import timezone as tz
+    sessions = []
+    current_key = None
+    for session in Session.objects.filter(expire_date__gt=tz.now()).order_by('-expire_date'):
+        try:
+            data = session.get_decoded()
+        except Exception:
+            continue
+        if str(data.get('_auth_user_id')) != str(user.pk):
+            continue
+        sessions.append({
+            'key': session.session_key,
+            'short_key': session.session_key[:12],
+            'expire_date': session.expire_date,
+        })
+    return sessions
+
+
 @login_required
 def profile_view(request):
     if request.method == 'POST':
+        old_email = request.user.email
         form = ProfileForm(request.POST, instance=request.user)
         if form.is_valid():
-            form.save()
+            user = form.save(commit=False)
+            email_changed = (user.email or '').lower().strip() != (old_email or '').lower().strip()
+            if email_changed:
+                user.email_verified = False
+                user.save()
+                send_verification_email(request, user)
+                log_event(request, 'auth.email.change_requested', actor=user, metadata={'old_email': old_email, 'new_email': user.email})
+                notify(
+                    user,
+                    Notification.KIND_SECURITY,
+                    'Email address changed',
+                    'Your DigiLocker email address was changed. Verify the new address to sign in again.',
+                    link=reverse('accounts:login'),
+                    is_security=True,
+                )
+                logout(request)
+                messages.info(request, 'Email changed. Please verify your new email address before signing in again.')
+                return render(request, 'accounts/verify_email_sent.html', {'email': user.email})
+            user.save()
             messages.success(request, 'Profile updated.')
             return redirect('accounts:profile')
     else:
         form = ProfileForm(instance=request.user)
-    return render(request, 'accounts/profile.html', {'form': form})
+    current_key = request.session.session_key
+    sessions = []
+    for s in _user_sessions(request.user):
+        s['is_current'] = s['key'] == current_key
+        sessions.append(s)
+    return render(request, 'accounts/profile.html', {'form': form, 'sessions': sessions})
+
+
+@login_required
+@require_POST
+def revoke_session_view(request, session_key):
+    session = Session.objects.filter(session_key=session_key).first()
+    if session is not None:
+        try:
+            data = session.get_decoded()
+        except Exception:
+            data = {}
+        if str(data.get('_auth_user_id')) == str(request.user.pk):
+            session.delete()
+            log_event(request, 'auth.session.revoked', actor=request.user, metadata={'session_key_prefix': session_key[:8]})
+            messages.success(request, 'Session signed out.')
+            if session_key == request.session.session_key:
+                logout(request)
+                return redirect('accounts:login')
+    else:
+        messages.info(request, 'Session was already signed out.')
+    return redirect('accounts:profile')
+
+
+@login_required
+@require_POST
+def revoke_other_sessions_view(request):
+    current_key = request.session.session_key
+    removed = 0
+    for s in list(Session.objects.all()):
+        if s.session_key == current_key:
+            continue
+        try:
+            data = s.get_decoded()
+        except Exception:
+            continue
+        if str(data.get('_auth_user_id')) == str(request.user.pk):
+            s.delete()
+            removed += 1
+    log_event(request, 'auth.sessions.revoked_others', actor=request.user, metadata={'count': removed})
+    messages.success(request, f'Signed out {removed} other session(s).')
+    return redirect('accounts:profile')
+
+
+def _purge_account_content(user):
+    """Remove encrypted files and user-owned content while keeping audit events."""
+    from apps.documents.models import Document
+    from apps.lockers.models import Locker
+    from apps.links.models import SecureLink
+    from apps.sharing.models import Share
+    from apps.temporary_access.models import TemporaryAccess
+    from apps.contacts.models import Friend, Group, GroupMembership
+    from apps.notifications.models import KnownDevice, Notification, NotificationPreference
+
+    for doc in Document.all_objects.filter(owner=user):
+        if doc.stored_file:
+            try:
+                doc.stored_file.delete(save=False)
+            except Exception:
+                pass
+    SecureLink.objects.filter(owner=user).delete()
+    Share.objects.filter(owner=user).delete()
+    Share.objects.filter(recipient=user).delete()
+    TemporaryAccess.objects.filter(owner=user).delete()
+    TemporaryAccess.objects.filter(recipient=user).delete()
+    Document.all_objects.filter(owner=user).delete()
+    Locker.all_objects.filter(owner=user).delete()
+    GroupMembership.objects.filter(user=user).delete()
+    Friend.objects.filter(user=user).delete()
+    Friend.objects.filter(friend=user).delete()
+    Group.objects.filter(owner=user).delete()
+    KnownDevice.objects.filter(user=user).delete()
+    Notification.objects.filter(user=user).delete()
+    NotificationPreference.objects.filter(user=user).delete()
+
+
+@login_required
+def deactivate_account_view(request):
+    if request.method == 'POST':
+        form = DeactivateAccountForm(request.POST)
+        if form.is_valid():
+            if not request.user.check_password(form.cleaned_data['password']):
+                form.add_error('password', 'Incorrect password.')
+            else:
+                user = request.user
+                user.is_active = False
+                user.deactivated_at = timezone.now()
+                user.save(update_fields=['is_active', 'deactivated_at'])
+                log_event(request, 'auth.account.deactivated', actor=user)
+                logout(request)
+                messages.success(request, 'Your account has been deactivated and you have been signed out.')
+                return redirect('accounts:login')
+    else:
+        form = DeactivateAccountForm()
+    return render(request, 'accounts/deactivate.html', {'form': form})
+
+
+@login_required
+def delete_account_view(request):
+    if request.method == 'POST':
+        form = DeleteAccountForm(request.POST)
+        if form.is_valid():
+            if not request.user.check_password(form.cleaned_data['password']):
+                form.add_error('password', 'Incorrect password.')
+            else:
+                user = request.user
+                user_pk = user.pk
+                log_event(request, 'auth.account.delete_requested', actor=user, metadata={'user_id': user_pk})
+                _purge_account_content(user)
+                user.is_active = False
+                user.deactivated_at = timezone.now()
+                user.deletion_requested_at = timezone.now()
+                user.email_verified = False
+                user.mfa_enabled = False
+                user.mfa_secret = ''
+                user.first_name = ''
+                user.last_name = ''
+                user.phone_number = ''
+                user.username = f'deleted-{user_pk}'
+                user.email = f'deleted-{user_pk}@deleted.invalid'
+                user.set_unusable_password()
+                user.save()
+                log_event(request, 'auth.account.deleted', actor=user, metadata={'user_id': user_pk, 'audit_retained': True})
+                logout(request)
+                messages.success(request, 'Your account and encrypted files have been deleted. Audit records were retained for security and compliance.')
+                return redirect('accounts:login')
+    else:
+        form = DeleteAccountForm()
+    return render(request, 'accounts/delete_account.html', {'form': form})
 
 
 class UserPasswordChangeView(PasswordChangeView):
@@ -156,6 +350,9 @@ class UserPasswordResetConfirmView(PasswordResetConfirmView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
+        if getattr(form, 'user', None) is not None:
+            clear_failures(form.user.username)
+            clear_failures(form.user.email)
         notify(
             form.user,
             Notification.KIND_SECURITY,
@@ -186,7 +383,7 @@ def mfa_setup_view(request):
         form = OTPForm(request.POST)
         if form.is_valid():
             if verify_code(secret, form.cleaned_data['code']):
-                request.user.mfa_secret = secret
+                request.user.mfa_secret = encrypt_secret(secret)
                 request.user.mfa_enabled = True
                 request.user.save(update_fields=['mfa_secret', 'mfa_enabled'])
                 request.session.pop('mfa_setup_secret', None)
