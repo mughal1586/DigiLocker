@@ -1,154 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430" role="img" aria-label="DigiLocker secure digital locker banner">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="DigiLocker">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#09111b"/>
-      <stop offset="50%" stop-color="#0d1724"/>
-      <stop offset="100%" stop-color="#0a1320"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#111b2e"/>
     </linearGradient>
-    <linearGradient id="mint" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#5eead4"/>
-      <stop offset="100%" stop-color="#2dd4bf"/>
-    </linearGradient>
-    <linearGradient id="mintBlue" x1="0%" y1="0%" x2="100%" y2="0%">
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#2dd4bf"/>
       <stop offset="100%" stop-color="#60a5fa"/>
     </linearGradient>
-    <radialGradient id="g1" cx="35%" cy="35%" r="60%">
-      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="g2" cx="70%" cy="30%" r="55%">
-      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/>
-    </radialGradient>
-    <filter id="cardShadow" x="-5%" y="-10%" width="115%" height="130%">
-      <feDropShadow dx="0" dy="20" stdDeviation="18" flood-color="#000" flood-opacity="0.38"/>
-    </filter>
-    <filter id="iconGlow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="4" result="b"/>
-      <feMerge>
-        <feMergeNode in="b"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
   </defs>
+  <rect width="1200" height="300" fill="url(#bg)"/>
+  <circle cx="980" cy="60" r="220" fill="#2dd4bf" fill-opacity="0.07"/>
+  <circle cx="860" cy="260" r="180" fill="#60a5fa" fill-opacity="0.06"/>
 
-  <!-- base -->
-  <rect width="1200" height="430" fill="url(#bg)"/>
-  <ellipse cx="300" cy="180" rx="360" ry="220" fill="url(#g1)"/>
-  <ellipse cx="900" cy="130" rx="280" ry="180" fill="url(#g2)"/>
-
-  <!-- subtle grid -->
-  <g opacity="0.35">
-    <defs>
-      <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
-        <path d="M36 0H0V36" fill="none" stroke="#ffffff" stroke-opacity="0.035"/>
-      </pattern>
-    </defs>
-    <rect width="1200" height="430" fill="url(#grid)"/>
+  <g transform="translate(90,86)">
+    <rect x="0" y="0" width="64" height="64" rx="20" fill="#132033" stroke="#2dd4bf" stroke-opacity="0.35"/>
+    <g transform="translate(16,14)" fill="none" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 2l12 6v10c0 8.5-5.2 12.7-12 15.5C9.2 30.7 4 26.5 4 18V8l12-6z"/>
+      <path d="m11.5 16 3 3 6-7"/>
+    </g>
+    <text x="84" y="30" font-family="Arial, Helvetica, sans-serif" font-size="42" font-weight="700" fill="#f5f7fa" letter-spacing="-0.8">DigiLocker</text>
+    <text x="84" y="56" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#8ea2b8">Secure Digital Locker</text>
   </g>
 
-  <!-- left content -->
-  <g transform="translate(84,92)">
-    <!-- badge -->
-    <g>
-      <rect x="0" y="0" width="168" height="34" rx="17" fill="#10232a" stroke="#2dd4bf" stroke-opacity="0.28"/>
-      <circle cx="18" cy="17" r="4" fill="#2dd4bf"/>
-      <text x="32" y="22" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#99f6e4" letter-spacing="0.4">SECURE BY DESIGN</text>
-    </g>
-
-    <!-- logo mark + name -->
-    <g transform="translate(0,64)">
-      <rect x="0" y="0" width="58" height="58" rx="18" fill="#121d2b" stroke="#2dd4bf" stroke-opacity="0.3"/>
-      <g transform="translate(14,12)" fill="none" stroke="url(#mint)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#iconGlow)">
-        <path d="M15 2l11 5.5V15c0 7.8-4.8 11.6-11 14.2C8.8 26.6 4 22.8 4 15V7.5L15 2z"/>
-        <path d="m11 15 2.8 2.8L19 12"/>
-      </g>
-      <text x="74" y="39" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" fill="#f4f8fc" letter-spacing="-0.5">DigiLocker</text>
-    </g>
-
-    <!-- headline -->
-    <text x="0" y="182" font-family="Georgia, 'Times New Roman', serif" font-size="58" font-weight="700" fill="#f5f8fb" letter-spacing="-1.2">Your documents,</text>
-    <text x="0" y="242" font-family="Georgia, 'Times New Roman', serif" font-size="58" font-weight="700" fill="#5eead4" letter-spacing="-1.2">safe and in control.</text>
-
-    <!-- subtext -->
-    <text x="0" y="286" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#9aaabc">Encrypted storage, controlled sharing, expiring links, and a clear audit trail.</text>
-
-    <!-- feature row -->
-    <g transform="translate(0,318)" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#cfe7e3">
-      <g>
-        <rect x="0" y="0" width="128" height="34" rx="17" fill="#121d29" stroke="#ffffff" stroke-opacity="0.07"/>
-        <text x="18" y="22">Encrypted files</text>
-      </g>
-      <g transform="translate(140,0)">
-        <rect x="0" y="0" width="132" height="34" rx="17" fill="#121d29" stroke="#ffffff" stroke-opacity="0.07"/>
-        <text x="18" y="22">Smart sharing</text>
-      </g>
-      <g transform="translate(284,0)">
-        <rect x="0" y="0" width="118" height="34" rx="17" fill="#121d29" stroke="#ffffff" stroke-opacity="0.07"/>
-        <text x="18" y="22">Audit logs</text>
-      </g>
-    </g>
-  </g>
-
-  <!-- right mock card -->
-  <g transform="translate(700,62)" filter="url(#cardShadow)">
-    <rect x="0" y="0" width="416" height="306" rx="26" fill="#111a27" stroke="#ffffff" stroke-opacity="0.08"/>
-    <rect x="1" y="1" width="414" height="304" rx="25" fill="none" stroke="#2dd4bf" stroke-opacity="0.10"/>
-
-    <!-- window header -->
-    <rect x="0" y="0" width="416" height="54" rx="26" fill="#152131"/>
-    <rect x="0" y="30" width="416" height="24" fill="#152131"/>
-    <circle cx="24" cy="27" r="5" fill="#f87171" fill-opacity="0.85"/>
-    <circle cx="40" cy="27" r="5" fill="#fbbf24" fill-opacity="0.85"/>
-    <circle cx="56" cy="27" r="5" fill="#34d399" fill-opacity="0.85"/>
-    <text x="208" y="32" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#8ea2b8" letter-spacing="1.2">DIGILOCKER VAULT</text>
-
-    <!-- sidebar hint -->
-    <rect x="24" y="78" width="96" height="204" rx="14" fill="#0d1520" stroke="#ffffff" stroke-opacity="0.05"/>
-    <rect x="36" y="96" width="72" height="28" rx="9" fill="#132a2a"/>
-    <text x="72" y="114" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#7ee9dc">Dashboard</text>
-    <text x="72" y="150" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#7f93a8">Lockers</text>
-    <text x="72" y="176" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#7f93a8">Documents</text>
-    <text x="72" y="202" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#7f93a8">Sharing</text>
-    <text x="72" y="228" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#7f93a8">Audit log</text>
-
-    <!-- main content -->
-    <text x="140" y="100" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#eef4fa">Welcome back</text>
-    <text x="140" y="122" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#8ea2b8">Your secure workspace is ready.</text>
-
-    <!-- stat cards -->
-    <g transform="translate(140,140)">
-      <rect x="0" y="0" width="76" height="58" rx="14" fill="#0f1824" stroke="#ffffff" stroke-opacity="0.05"/>
-      <text x="14" y="24" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#f3f7fb">12</text>
-      <text x="14" y="43" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#8ea2b8">Lockers</text>
-    </g>
-    <g transform="translate(224,140)">
-      <rect x="0" y="0" width="76" height="58" rx="14" fill="#0f1824" stroke="#ffffff" stroke-opacity="0.05"/>
-      <text x="14" y="24" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#f3f7fb">48</text>
-      <text x="14" y="43" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#8ea2b8">Documents</text>
-    </g>
-    <g transform="translate(308,140)">
-      <rect x="0" y="0" width="84" height="58" rx="14" fill="#0f1824" stroke="#ffffff" stroke-opacity="0.05"/>
-      <text x="14" y="24" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#5eead4">Safe</text>
-      <text x="14" y="43" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#8ea2b8">Status</text>
-    </g>
-
-    <!-- list rows -->
-    <g transform="translate(140,214)">
-      <rect x="0" y="0" width="252" height="44" rx="12" fill="#0f1824" stroke="#ffffff" stroke-opacity="0.05"/>
-      <rect x="14" y="12" width="20" height="20" rx="7" fill="#132a2a"/>
-      <path d="M19 22h10M19 26h6" stroke="#7ee9dc" stroke-width="1.4" stroke-linecap="round"/>
-      <text x="44" y="20" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="600" fill="#e8eef6">Passport.pdf</text>
-      <text x="44" y="34" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#7f93a8">Encrypted · Private</text>
-      <text x="214" y="26" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" fill="#7ee9dc">SECURE</text>
-    </g>
-    <g transform="translate(140,266)">
-      <rect x="0" y="0" width="252" height="16" rx="8" fill="#1a2636"/>
-      <rect x="0" y="0" width="168" height="16" rx="8" fill="url(#mintBlue)" fill-opacity="0.55"/>
-    </g>
-  </g>
-
-  <!-- bottom note -->
-  <text x="84" y="398" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#6f8298">Built for Secure Software Design &amp; Development</text>
+  <text x="90" y="205" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#e7eef7">A safer home for your important documents.</text>
+  <rect x="90" y="228" width="120" height="3" rx="1.5" fill="url(#accent)"/>
+  <text x="90" y="258" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#8ea2b8">Encrypted storage  •  Controlled sharing  •  Expiring links  •  Audit trail</text>
 </svg>

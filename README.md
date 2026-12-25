@@ -1,5 +1,14 @@
 <div align="center">
   <img src="docs/assets/banner.svg" alt="DigiLocker — Secure Digital Locker" width="100%" />
+
+  <p><strong>A safer home for your important documents.</strong></p>
+
+  <p>
+    <img alt="Python" src="https://img.shields.io/badge/Python-3.14-3776AB?style=flat-square&logo=python&logoColor=white" />
+    <img alt="Django" src="https://img.shields.io/badge/Django-5.2-092E20?style=flat-square&logo=django&logoColor=white" />
+    <img alt="Tests" src="https://img.shields.io/badge/tests-99%20passing-2ea44f?style=flat-square" />
+    <img alt="Security" src="https://img.shields.io/badge/security-encrypted%20at%20rest-0f766e?style=flat-square" />
+  </p>
 </div>
 
 # Secure Digital Locker (DigiLocker)
