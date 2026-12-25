@@ -37,7 +37,7 @@ class TemporaryAccessForm(forms.Form):
         self.user = user
         self.expires_at = None
         if user is not None:
-            self.fields['document'].queryset = Document.objects.filter(owner=user)
+            self.fields['document'].queryset = Document.objects.filter(owner=user, locker__deleted_at__isnull=True)
             self.fields['locker'].queryset = Locker.objects.filter(owner=user)
 
     def clean(self):

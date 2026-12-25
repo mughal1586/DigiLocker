@@ -19,6 +19,15 @@
         <textarea class="input min-h-[110px]" name="description" id="id_description">{{ form.description.value|default:'' }}</textarea>
         {% if form.description.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.description.errors|striptags }}</p>{% endif %}
       </div>
+      <div>
+        <label class="text-sm text-slate-300 mb-1.5 block" for="id_category">Category</label>
+        <select class="input" name="category" id="id_category">
+          {% for value, label in form.fields.category.choices %}
+          <option value="{{ value }}" {% if form.category.value == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        {% if form.category.errors %}<p class="text-xs text-rose-400 mt-1">{{ form.category.errors|striptags }}</p>{% endif %}
+      </div>
       <div class="flex gap-3">
         <button class="btn btn-primary" type="submit">Save locker</button>
         <a class="btn btn-ghost" href="{% url 'lockers:index' %}">Cancel</a>

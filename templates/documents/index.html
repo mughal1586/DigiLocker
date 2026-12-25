@@ -1,36 +1,83 @@
 {% extends 'base.html' %}
 {% block title %}Documents · DigiLocker{% endblock %}
 {% block page_title %}Documents{% endblock %}
+{% block page_subtitle %}All documents you own across lockers{% endblock %}
 {% block content %}
-<div class="flex items-end justify-between gap-4 mb-6">
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
   <div>
     <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">Documents</h1>
-    <p class="muted mt-1 text-sm">All documents you own across lockers.</p>
+    <p class="muted mt-1 text-sm">All documents you own across lockers. Encrypted at rest and integrity checked.</p>
   </div>
-  <a href="{% url 'documents:upload' %}" class="btn btn-primary">Upload</a>
+  <div class="flex gap-2">
+    <a href="{% url 'documents:trash' %}" class="btn btn-ghost">Trash</a>
+    <a href="{% url 'documents:upload' %}" class="btn btn-primary">Upload</a>
+  </div>
 </div>
+
+<form method="get" class="card p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-3 items-end">
+  <div class="xl:col-span-2">
+    <label class="text-xs muted mb-1 block" for="q">Search</label>
+    <input class="input" type="search" name="q" id="q" value="{{ q }}" placeholder="File or locker name">
+  </div>
+  <div>
+    <label class="text-xs muted mb-1 block" for="file_type">File type</label>
+    <select class="input" name="file_type" id="file_type">
+      <option value="">All types</option>
+      {% for value, label in file_types %}
+      <option value="{{ value }}" {% if file_type == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="text-xs muted mb-1 block" for="locker_category">Locker category</label>
+    <select class="input" name="locker_category" id="locker_category">
+      <option value="">All categories</option>
+      {% for value, label in categories %}
+      <option value="{{ value }}" {% if locker_category == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="text-xs muted mb-1 block" for="date_from">From</label>
+    <input class="input" type="date" name="date_from" id="date_from" value="{{ date_from }}">
+  </div>
+  <div>
+    <label class="text-xs muted mb-1 block" for="date_to">To</label>
+    <input class="input" type="date" name="date_to" id="date_to" value="{{ date_to }}">
+  </div>
+  <div class="xl:col-span-6 flex gap-2">
+    <button class="btn btn-primary" type="submit">Apply filters</button>
+    {% if q or file_type or locker_category or date_from or date_to %}<a class="btn btn-ghost" href="{% url 'documents:index' %}">Clear</a>{% endif %}
+  </div>
+</form>
+
 <div class="card overflow-hidden">
   {% if documents %}
   <div class="overflow-x-auto">
     <table class="w-full text-sm">
       <thead><tr class="text-left text-slate-400 border-b border-white/[0.06]">
-        <th class="px-5 py-3 font-medium">Name</th><th class="px-5 py-3 font-medium">Locker</th><th class="px-5 py-3 font-medium">Size</th><th class="px-5 py-3 font-medium">Uploaded</th><th class="px-5 py-3"></th>
+        <th class="px-5 py-3 font-medium">Name</th><th class="px-5 py-3 font-medium">Locker</th><th class="px-5 py-3 font-medium">Category</th><th class="px-5 py-3 font-medium">Size</th><th class="px-5 py-3 font-medium">Uploaded</th><th class="px-5 py-3"></th>
       </tr></thead>
       <tbody>
       {% for doc in documents %}
         <tr class="border-b border-white/[0.04]">
-          <td class="px-5 py-3 text-slate-200 font-medium">{{ doc.original_name }}</td>
+          <td class="px-5 py-3 text-slate-200 font-medium"><a class="hover:text-teal-300" href="{% url 'documents:detail' doc.pk %}">{{ doc.original_name }}</a></td>
           <td class="px-5 py-3 muted">{{ doc.locker.name }}</td>
+          <td class="px-5 py-3"><span class="text-[10px] uppercase tracking-wide font-bold px-2 py-0.5 rounded-full bg-white/[0.06] text-slate-300">{{ doc.locker.get_category_display }}</span></td>
           <td class="px-5 py-3 muted">{{ doc.size_bytes|filesizeformat }}</td>
           <td class="px-5 py-3 muted">{{ doc.uploaded_at|date:"M j, Y H:i" }}</td>
-          <td class="px-5 py-3 text-right"><a href="{% url 'documents:download' doc.pk %}" class="text-teal-400 hover:text-teal-300">Download</a></td>
+          <td class="px-5 py-3 text-right whitespace-nowrap">
+            <a href="{% url 'documents:detail' doc.pk %}" class="text-slate-300 hover:text-slate-100 mr-3">View</a>
+            <a href="{% url 'documents:download' doc.pk %}" class="text-teal-400 hover:text-teal-300 mr-3">Download</a>
+            <a href="{% url 'documents:delete' doc.pk %}" class="text-rose-400 hover:text-rose-300">Delete</a>
+          </td>
         </tr>
       {% endfor %}
       </tbody>
     </table>
   </div>
   {% else %}
-  <div class="p-10 text-center"><p class="text-slate-200 font-medium">No documents yet.</p><p class="muted text-sm mt-1">Upload a document into a locker.</p></div>
+  <div class="p-10 text-center"><p class="text-slate-200 font-medium">{% if q or file_type or locker_category or date_from or date_to %}No documents match these filters.{% else %}No documents yet.{% endif %}</p><p class="muted text-sm mt-1">Upload a document into a locker.</p></div>
   {% endif %}
 </div>
 {% endblock %}

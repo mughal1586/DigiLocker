@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Locker trash · DigiLocker{% endblock %}
+{% block content %}
+<div class="max-w-[900px] mx-auto">
+  <div class="mb-6"><a href="{% url 'lockers:index' %}" class="text-sm text-teal-400 hover:text-teal-300">← Back to lockers</a></div>
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-slate-100">Locker trash</h1>
+    <p class="muted text-sm mt-1">Deleted lockers can be restored within {{ recovery_days }} days. After that they are eligible for permanent removal.</p>
+  </div>
+  <div class="card overflow-hidden">
+    {% if lockers %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="text-left text-slate-400 border-b border-white/[0.06]"><th class="px-5 py-3 font-medium">Locker</th><th class="px-5 py-3 font-medium">Category</th><th class="px-5 py-3 font-medium">Deleted</th><th class="px-5 py-3"></th></tr></thead>
+        <tbody>
+        {% for locker in lockers %}
+        <tr class="border-b border-white/[0.04]">
+          <td class="px-5 py-3 text-slate-200 font-medium">{{ locker.name }}</td>
+          <td class="px-5 py-3 muted">{{ locker.get_category_display }}</td>
+          <td class="px-5 py-3 muted">{{ locker.deleted_at|date:"M j, Y H:i" }}</td>
+          <td class="px-5 py-3 text-right"><form method="post" action="{% url 'lockers:restore' locker.pk %}">{% csrf_token %}<button class="text-teal-400 hover:text-teal-300 font-medium" type="submit">Restore</button></form></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-10 text-center"><p class="text-slate-200 font-medium">Trash is empty.</p><p class="muted text-sm mt-1">Recently deleted lockers appear here.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

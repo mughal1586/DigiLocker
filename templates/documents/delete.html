@@ -4,7 +4,7 @@
 <div class="max-w-[560px] mx-auto">
   <div class="card p-7">
     <h1 class="text-2xl font-bold text-slate-100">Delete document</h1>
-    <p class="muted mt-2">Are you sure you want to delete <span class="text-slate-200 font-medium">{{ doc.original_name }}</span>? This action cannot be undone.</p>
+    <p class="muted mt-2">Are you sure you want to delete <span class="text-slate-200 font-medium">{{ doc.original_name }}</span>? This moves the document to trash. You can restore it within the recovery window.</p>
     <form method="post" class="mt-6 flex gap-3">
       {% csrf_token %}
       <button class="btn btn-danger" type="submit">Delete document</button>

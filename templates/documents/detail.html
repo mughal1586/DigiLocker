@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}{{ doc.original_name }} · DigiLocker{% endblock %}
+{% block content %}
+<div class="max-w-[960px] mx-auto">
+  <div class="mb-6"><a href="{{ back_url }}" class="text-sm text-teal-400 hover:text-teal-300">← Back</a></div>
+  <div class="card p-6 sm:p-7 mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap mb-1">
+          <h1 class="text-2xl font-bold text-slate-100 break-words">{{ doc.original_name }}</h1>
+          {% if doc.is_encrypted %}<span class="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400">Encrypted</span>{% endif %}
+        </div>
+        <p class="muted text-sm">In locker {{ doc.locker.name }} · {{ doc.locker.get_category_display }} · uploaded {{ doc.uploaded_at|date:"M j, Y H:i" }}</p>
+      </div>
+      <div class="flex flex-wrap gap-2 shrink-0">
+        {% if can_download %}<a href="{% url 'documents:download' doc.pk %}" class="btn btn-primary !py-2">Download</a>{% endif %}
+        {% if is_owner %}<a href="{% url 'documents:delete' doc.pk %}" class="btn btn-ghost !py-2 !text-rose-300">Delete</a>{% endif %}
+      </div>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+      <div class="p-3 rounded-xl bg-[#0b1220] border border-white/[0.06]"><div class="text-[11px] muted mb-1">Size</div><div class="text-sm font-medium text-slate-200">{{ doc.size_bytes|filesizeformat }}</div></div>
+      <div class="p-3 rounded-xl bg-[#0b1220] border border-white/[0.06]"><div class="text-[11px] muted mb-1">Type</div><div class="text-sm font-medium text-slate-200 truncate">{{ doc.content_type }}</div></div>
+      <div class="p-3 rounded-xl bg-[#0b1220] border border-white/[0.06]"><div class="text-[11px] muted mb-1">SHA-256</div><div class="text-xs font-mono text-slate-300 truncate" title="{{ doc.sha256 }}">{{ doc.sha256|slice:":12" }}…</div></div>
+      <div class="p-3 rounded-xl bg-[#0b1220] border border-white/[0.06]"><div class="text-[11px] muted mb-1">Preview</div><div class="text-sm font-medium {% if can_preview %}text-emerald-400{% else %}text-amber-400{% endif %}">{% if can_preview %}Available{% else %}Download only{% endif %}</div></div>
+    </div>
+  </div>
+
+  <div class="card overflow-hidden">
+    <div class="px-5 py-4 border-b border-white/[0.06] flex items-center justify-between gap-3">
+      <div><h2 class="font-semibold text-slate-100">Preview</h2><p class="text-xs muted mt-0.5">Decrypted in memory only for authorized viewers.</p></div>
+      {% if can_preview %}<a href="{% url 'documents:preview' doc.pk %}" target="_blank" rel="noopener" class="text-sm text-teal-400 hover:text-teal-300">Open in new tab</a>{% endif %}
+    </div>
+    {% if can_preview %}
+    <iframe src="{% url 'documents:preview' doc.pk %}" title="Preview of {{ doc.original_name }}" class="w-full h-[520px] bg-[#0b1220] border-0"></iframe>
+    {% else %}
+    <div class="p-8 text-center"><p class="text-slate-200 font-medium">Preview is not supported for this file type.</p><p class="muted text-sm mt-1">{% if can_download %}Download the file to view it on your device.{% else %}Ask the owner for download permission to view it.{% endif %}</p></div>
+    {% endif %}
+  </div>
+  {% if not is_owner %}
+  <p class="text-xs muted mt-4">You are viewing a shared document. Access is checked on every request and may be revoked at any time.</p>
+  {% endif %}
+</div>
+{% endblock %}

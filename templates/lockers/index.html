@@ -8,8 +8,23 @@
     <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">My lockers</h1>
     <p class="muted mt-1 text-sm">Create lockers to organize and control access to your documents.</p>
   </div>
-  <a href="{% url 'lockers:create' %}" class="btn btn-primary">New locker</a>
+  <div class="flex gap-2">
+    <a href="{% url 'lockers:trash' %}" class="btn btn-ghost">Trash</a>
+    <a href="{% url 'lockers:create' %}" class="btn btn-primary">New locker</a>
+  </div>
 </div>
+
+<form method="get" class="card p-4 mb-6 flex flex-col sm:flex-row gap-3">
+  <input class="input flex-1" type="search" name="q" value="{{ q }}" placeholder="Search lockers by name">
+  <select class="input sm:w-48" name="category">
+    <option value="">All categories</option>
+    {% for value, label in categories %}
+    <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-primary" type="submit">Filter</button>
+  {% if q or selected_category %}<a class="btn btn-ghost" href="{% url 'lockers:index' %}">Clear</a>{% endif %}
+</form>
 
 {% if lockers %}
 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -25,7 +40,10 @@
       </div>
     </div>
     <a href="{% url 'lockers:detail' locker.pk %}" class="block">
-      <h2 class="font-semibold text-slate-100 text-lg hover:text-teal-300">{{ locker.name }}</h2>
+      <div class="flex items-center gap-2 mb-1">
+        <h2 class="font-semibold text-slate-100 text-lg hover:text-teal-300">{{ locker.name }}</h2>
+        <span class="text-[10px] uppercase tracking-wide font-bold px-2 py-0.5 rounded-full bg-white/[0.06] text-slate-300">{{ locker.get_category_display }}</span>
+      </div>
       <p class="text-sm muted mt-1">{{ locker.description|default:"No description" }}</p>
       <div class="mt-5 flex items-center justify-between text-xs muted"><span>{{ locker.documents.count }} document{{ locker.documents.count|pluralize }}</span><span>Updated {{ locker.updated_at|date:"M j, Y" }}</span></div>
     </a>
@@ -37,8 +55,8 @@
   <div class="w-14 h-14 rounded-2xl bg-teal-500/10 text-teal-400 flex items-center justify-center mx-auto mb-4">
     <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>
   </div>
-  <h2 class="text-lg font-semibold text-slate-100">No lockers yet</h2>
-  <p class="muted mt-2 mb-5">Create your first locker to start storing documents securely.</p>
+  <h2 class="text-lg font-semibold text-slate-100">{% if q or selected_category %}No matching lockers{% else %}No lockers yet{% endif %}</h2>
+  <p class="muted mt-2 mb-5">{% if q or selected_category %}Try a different search or category filter.{% else %}Create your first locker to start storing documents securely.{% endif %}</p>
   <a href="{% url 'lockers:create' %}" class="btn btn-primary">Create locker</a>
 </div>
 {% endif %}

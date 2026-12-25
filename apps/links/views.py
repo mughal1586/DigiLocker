@@ -54,16 +54,25 @@ def _session_key(link) -> str:
     return f'link_access_{link.pk}'
 
 
+def _link_target_available(link) -> bool:
+    doc = link.document
+    if doc is None or doc.deleted_at is not None:
+        return False
+    if doc.locker.deleted_at is not None:
+        return False
+    return True
+
+
 def _get_active_link(token):
-    link = SecureLink.objects.filter(token=token).select_related('document').first()
-    if link is None or not link.is_active:
+    link = SecureLink.objects.filter(token=token).select_related('document', 'document__locker').first()
+    if link is None or not link.is_active or not _link_target_available(link):
         return None
     return link
 
 
 def public_link_view(request, token):
-    link = SecureLink.objects.filter(token=token).select_related('document').first()
-    if link is None or not link.is_active:
+    link = SecureLink.objects.filter(token=token).select_related('document', 'document__locker').first()
+    if link is None or not link.is_active or not _link_target_available(link):
         return render(request, 'links/public_denied.html', status=404)
     if link.has_password and not request.session.get(_session_key(link)):
         error = None

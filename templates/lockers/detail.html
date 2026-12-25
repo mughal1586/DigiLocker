@@ -30,12 +30,13 @@
       <tbody>
         {% for doc in documents %}
         <tr class="border-b border-white/[0.04]">
-          <td class="px-5 py-3 text-slate-200 font-medium">{{ doc.original_name }}</td>
+          <td class="px-5 py-3 text-slate-200 font-medium"><a class="hover:text-teal-300" href="{% url 'documents:detail' doc.pk %}">{{ doc.original_name }}</a></td>
           <td class="px-5 py-3 muted">{{ doc.content_type }}</td>
           <td class="px-5 py-3 muted">{{ doc.size_bytes|filesizeformat }}</td>
           <td class="px-5 py-3 muted">{{ doc.uploaded_at|date:"M j, Y H:i" }}</td>
           <td class="px-5 py-3">{% if doc.is_encrypted %}<span class="text-emerald-400 text-xs font-semibold">Encrypted</span>{% else %}<span class="text-amber-400 text-xs font-semibold">Plain</span>{% endif %}</td>
           <td class="px-5 py-3 text-right whitespace-nowrap">
+            <a href="{% url 'documents:detail' doc.pk %}" class="text-slate-300 hover:text-slate-100 mr-3">Preview</a>
             <a href="{% url 'documents:download' doc.pk %}" class="text-teal-400 hover:text-teal-300 mr-3">Download</a>
             <a href="{% url 'documents:delete' doc.pk %}" class="text-rose-400 hover:text-rose-300">Delete</a>
           </td>

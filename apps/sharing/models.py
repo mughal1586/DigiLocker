@@ -68,6 +68,10 @@ def user_can_access_document(user, document, need='view') -> bool:
     """Object-level authorization helper for documents."""
     if not user or not user.is_authenticated:
         return False
+    if getattr(document, 'deleted_at', None) is not None:
+        return False
+    if getattr(getattr(document, 'locker', None), 'deleted_at', None) is not None:
+        return False
     if document.owner_id == user.id:
         return True
     from apps.temporary_access.models import active_temporary_accesses, TemporaryAccess
@@ -86,6 +90,8 @@ def user_can_access_document(user, document, need='view') -> bool:
 
 def user_can_access_locker(user, locker) -> bool:
     if not user or not user.is_authenticated:
+        return False
+    if getattr(locker, 'deleted_at', None) is not None:
         return False
     if locker.owner_id == user.id:
         return True

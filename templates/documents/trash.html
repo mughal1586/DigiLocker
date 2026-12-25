@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Document trash · DigiLocker{% endblock %}
+{% block content %}
+<div class="max-w-[900px] mx-auto">
+  <div class="mb-6"><a href="{% url 'documents:index' %}" class="text-sm text-teal-400 hover:text-teal-300">← Back to documents</a></div>
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-slate-100">Document trash</h1>
+    <p class="muted text-sm mt-1">Deleted documents can be restored within {{ recovery_days }} days. After that they are eligible for permanent removal.</p>
+  </div>
+  <div class="card overflow-hidden">
+    {% if documents %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="text-left text-slate-400 border-b border-white/[0.06]"><th class="px-5 py-3 font-medium">Document</th><th class="px-5 py-3 font-medium">Locker</th><th class="px-5 py-3 font-medium">Size</th><th class="px-5 py-3 font-medium">Deleted</th><th class="px-5 py-3"></th></tr></thead>
+        <tbody>
+        {% for doc in documents %}
+        <tr class="border-b border-white/[0.04]">
+          <td class="px-5 py-3 text-slate-200 font-medium">{{ doc.original_name }}</td>
+          <td class="px-5 py-3 muted">{{ doc.locker.name }}</td>
+          <td class="px-5 py-3 muted">{{ doc.size_bytes|filesizeformat }}</td>
+          <td class="px-5 py-3 muted">{{ doc.deleted_at|date:"M j, Y H:i" }}</td>
+          <td class="px-5 py-3 text-right"><form method="post" action="{% url 'documents:restore' doc.pk %}">{% csrf_token %}<button class="text-teal-400 hover:text-teal-300 font-medium" type="submit">Restore</button></form></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-10 text-center"><p class="text-slate-200 font-medium">Trash is empty.</p><p class="muted text-sm mt-1">Recently deleted documents appear here.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -24,7 +24,7 @@ class SecureLinkForm(forms.Form):
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         if user is not None:
-            self.fields['document'].queryset = Document.objects.filter(owner=user)
+            self.fields['document'].queryset = Document.objects.filter(owner=user, locker__deleted_at__isnull=True)
 
     def clean_expires_at(self):
         value = self.cleaned_data['expires_at']

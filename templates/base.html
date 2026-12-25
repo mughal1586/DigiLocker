@@ -48,6 +48,7 @@
       <nav class="p-3 flex-1 space-y-1">
         <a href="{% url 'dashboard:index' %}" class="nav-link {% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}">Dashboard</a>
         <a href="{% url 'lockers:index' %}" class="nav-link {% if request.resolver_match.app_name == 'lockers' %}active{% endif %}">My Lockers</a>
+        <a href="{% url 'documents:index' %}" class="nav-link {% if request.resolver_match.app_name == 'documents' %}active{% endif %}">Documents</a>
         <a href="{% url 'sharing:index' %}" class="nav-link {% if request.resolver_match.app_name == 'sharing' %}active{% endif %}">Sharing</a>
         <a href="{% url 'temporary_access:index' %}" class="nav-link {% if request.resolver_match.app_name == 'temporary_access' %}active{% endif %}">Temporary Access</a>
         <a href="{% url 'contacts:index' %}" class="nav-link {% if request.resolver_match.app_name == 'contacts' %}active{% endif %}">Friends &amp; Groups</a>
