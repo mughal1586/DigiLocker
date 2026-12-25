@@ -13,140 +13,87 @@
   <script>
     tailwind.config = {
       darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-            display: ['Plus Jakarta Sans', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-          }
-        }
-      }
+      theme: { extend: { fontFamily: { sans: ['Inter','ui-sans-serif','system-ui','sans-serif'], display: ['Plus Jakarta Sans','Inter','ui-sans-serif','system-ui','sans-serif'] } } }
     }
   </script>
   <style>
-    :root{--accent:#0d9488;--accent-light:#2dd4bf;--accent-glow:rgba(13,148,136,.18);}
+    :root{--accent:#0d9488;--accent-light:#2dd4bf;}
     html{scroll-behavior:smooth}
     body{font-family:'Inter',ui-sans-serif,system-ui,sans-serif;background:#0b0f17;color:#e5e7eb;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
     h1,h2,h3,.font-display{font-family:'Plus Jakarta Sans','Inter',ui-sans-serif,system-ui,sans-serif;letter-spacing:-0.02em}
-
-    /* Surfaces */
     .card{background:#121722;border:1px solid rgba(255,255,255,.07);border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.12)}
     .card-soft{background:#0f141d;border:1px solid rgba(255,255,255,.05);border-radius:16px}
-    .surface{background:#121722}
-
-    /* Inputs */
-    .input, input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="date"], input[type="datetime-local"], input[type="url"], select, textarea{
-      width:100%;background:#0d121b;border:1px solid rgba(255,255,255,.1);color:#f3f4f6;border-radius:12px;
-      padding:11px 14px;font-size:14px;line-height:1.4;transition:border-color .18s ease, box-shadow .18s ease, background .18s ease;
-      outline:none;
-    }
-    .input::placeholder, input::placeholder, textarea::placeholder{color:#6b7280}
-    .input:hover, input:hover, select:hover, textarea:hover{border-color:rgba(255,255,255,.18)}
-    .input:focus, input:focus, select:focus, textarea:focus{border-color:#2dd4bf;box-shadow:0 0 0 4px rgba(45,212,191,.1);background:#0b1018}
+    .input, input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="date"], input[type="datetime-local"], input[type="url"], select, textarea{width:100%;background:#0d121b;border:1px solid rgba(255,255,255,.1);color:#f3f4f6;border-radius:12px;padding:11px 14px;font-size:14px;line-height:1.4;transition:border-color .18s ease, box-shadow .18s ease, background .18s ease;outline:none;min-width:0}
+    .input::placeholder,input::placeholder,textarea::placeholder{color:#6b7280}
+    .input:hover,input:hover,select:hover,textarea:hover{border-color:rgba(255,255,255,.18)}
+    .input:focus,input:focus,select:focus,textarea:focus{border-color:#2dd4bf;box-shadow:0 0 0 4px rgba(45,212,191,.1);background:#0b1018}
     select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%239ca3af'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:18px;padding-right:40px;appearance:none}
-    label, .form-label{display:block;font-size:13px;font-weight:600;color:#d1d5db;margin-bottom:6px}
+    label,.form-label{display:block;font-size:13px;font-weight:600;color:#d1d5db;margin-bottom:6px}
     .form-hint{font-size:12px;color:#6b7280;margin-top:6px;line-height:1.5}
-    .form-group{margin-bottom:2px}
-
-    /* Buttons */
-    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;font-size:14px;font-weight:600;border:1px solid transparent;cursor:pointer;transition:all .18s ease;white-space:nowrap;text-decoration:none;line-height:1.2}
+    .form-group{min-width:0}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;font-size:14px;font-weight:600;border:1px solid transparent;cursor:pointer;transition:all .18s ease;text-decoration:none;line-height:1.2;text-align:center}
     .btn:active{transform:translateY(1px)}
-    .btn-primary{background:#0f9f93;color:#042f2e;box-shadow:0 1px 2px rgba(0,0,0,.2), 0 0 0 0 rgba(45,212,191,0)}
-    .btn-primary:hover{background:#2dd4bf;color:#042f2e;box-shadow:0 8px 24px -8px rgba(45,212,191,.45)}
-    .btn-ghost{background:transparent;border-color:rgba(255,255,255,.1);color:#e5e7eb}
-    .btn-ghost:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.18);color:#fff}
-    .btn-danger{background:rgba(239,68,68,.1);color:#fca5a5;border-color:rgba(239,68,68,.2)}
-    .btn-danger:hover{background:rgba(239,68,68,.16);color:#fecaca}
+    .btn-primary{background:#0f9f93;color:#042f2e}.btn-primary:hover{background:#2dd4bf;color:#042f2e;box-shadow:0 8px 24px -8px rgba(45,212,191,.45)}
+    .btn-ghost{background:transparent;border-color:rgba(255,255,255,.1);color:#e5e7eb}.btn-ghost:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.18);color:#fff}
+    .btn-danger{background:rgba(239,68,68,.1);color:#fca5a5;border-color:rgba(239,68,68,.2)}.btn-danger:hover{background:rgba(239,68,68,.16);color:#fecaca}
     .btn-sm{padding:8px 14px;font-size:13px;border-radius:10px}
-    .btn-brand{background:#0f9f93;color:#042f2e}
-    .btn-brand:hover{background:#2dd4bf}
-
-    /* Text */
+    .btn-brand{background:#0f9f93;color:#042f2e}.btn-brand:hover{background:#2dd4bf}
     .muted{color:#8b93a1}
-    .text-muted{color:#8b93a1}
-
-    /* Badges */
-    .badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.01em;border:1px solid transparent}
+    .badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid transparent;white-space:nowrap}
     .badge-outline{background:rgba(255,255,255,.04);color:#9ca3af;border-color:rgba(255,255,255,.08)}
     .badge-brand{background:rgba(45,212,191,.1);color:#5eead4;border-color:rgba(45,212,191,.18)}
     .badge-success{background:rgba(34,197,94,.1);color:#86efac;border-color:rgba(34,197,94,.18)}
     .badge-danger{background:rgba(239,68,68,.1);color:#fca5a5;border-color:rgba(239,68,68,.18)}
     .badge-warn{background:rgba(245,158,11,.1);color:#fcd34d;border-color:rgba(245,158,11,.18)}
-
-    /* Nav */
     .nav-link{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;color:#9ca3af;font-size:14px;font-weight:500;transition:all .16s ease;text-decoration:none}
     .nav-link:hover{background:rgba(255,255,255,.04);color:#f3f4f6}
     .nav-link.active{background:rgba(45,212,191,.1);color:#5eead4}
     .nav-dot{width:6px;height:6px;border-radius:999px;background:currentColor;opacity:.35;flex-shrink:0}
     .nav-link.active .nav-dot{opacity:1;background:#2dd4bf;box-shadow:0 0 0 3px rgba(45,212,191,.12)}
-
-    /* Table */
-    .table-wrap{overflow-x:auto}
+    .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .break-anywhere{overflow-wrap:anywhere;word-break:break-word}
     table{width:100%;border-collapse:separate;border-spacing:0}
-    thead th{font-size:12px;font-weight:600;color:#8b93a1;text-transform:uppercase;letter-spacing:.06em;padding:14px 24px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.015);white-space:nowrap}
-    tbody td{padding:16px 24px;font-size:14px;color:#d1d5db;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle}
+    thead th{font-size:12px;font-weight:600;color:#8b93a1;text-transform:uppercase;letter-spacing:.06em;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.015);white-space:nowrap}
+    tbody td{padding:14px 20px;font-size:14px;color:#d1d5db;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle}
     tbody tr:hover{background:rgba(255,255,255,.018)}
     tbody tr:last-child td{border-bottom:none}
-
-    /* Alerts */
     .alert{padding:14px 16px;border-radius:14px;font-size:14px;border:1px solid transparent}
     .alert-info{background:rgba(59,130,246,.08);color:#bfdbfe;border-color:rgba(59,130,246,.18)}
     .alert-success{background:rgba(34,197,94,.08);color:#bbf7d0;border-color:rgba(34,197,94,.18)}
     .alert-warning{background:rgba(245,158,11,.08);color:#fde68a;border-color:rgba(245,158,11,.18)}
-    .alert-error, .alert-danger{background:rgba(239,68,68,.08);color:#fecaca;border-color:rgba(239,68,68,.18)}
-
-    /* Misc */
-    .avatar{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#134e4a,#1e3a5f);color:#99f6e4;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;letter-spacing:.04em}
-    .divider{height:1px;background:rgba(255,255,255,.06)}
-    .glass{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-    .relative > input#id_password{padding-right:2.8rem;}
-
-    /* Auth layout */
-    .auth-shell{min-height:100vh;display:grid;grid-template-columns:1fr;}
-    @media(min-width:1024px){.auth-shell{grid-template-columns:1.05fr .95fr}}
-    .auth-panel{display:none}
-    @media(min-width:1024px){.auth-panel{display:flex}}
+    .alert-error,.alert-danger{background:rgba(239,68,68,.08);color:#fecaca;border-color:rgba(239,68,68,.18)}
+    .avatar{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#134e4a,#1e3a5f);color:#99f6e4;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
     .auth-glow{position:absolute;width:420px;height:420px;border-radius:999px;filter:blur(80px);opacity:.55;pointer-events:none}
-
-    /* Light mode */
+    .relative > input#id_password{padding-right:2.8rem;}
+    /* light mode */
     html:not(.dark) body{background:#f6f7f9;color:#111827}
     html:not(.dark) .card{background:#ffffff;border-color:rgba(17,24,39,.08);box-shadow:0 1px 2px rgba(17,24,39,.04),0 8px 24px rgba(17,24,39,.04)}
     html:not(.dark) .card-soft{background:#f9fafb;border-color:rgba(17,24,39,.06)}
-    html:not(.dark) .input, html:not(.dark) input[type="text"], html:not(.dark) input[type="email"], html:not(.dark) input[type="password"], html:not(.dark) input[type="number"], html:not(.dark) input[type="date"], html:not(.dark) input[type="datetime-local"], html:not(.dark) input[type="url"], html:not(.dark) select, html:not(.dark) textarea{background:#fff;border-color:#d1d5db;color:#111827}
-    html:not(.dark) .input:focus, html:not(.dark) input:focus, html:not(.dark) select:focus, html:not(.dark) textarea:focus{border-color:#0f9f93;box-shadow:0 0 0 4px rgba(15,159,147,.08);background:#fff}
-    html:not(.dark) label, html:not(.dark) .form-label{color:#374151}
-    html:not(.dark) .muted, html:not(.dark) .text-muted{color:#6b7280}
-    html:not(.dark) .nav-link{color:#6b7280}
-    html:not(.dark) .nav-link:hover{background:#f3f4f6;color:#111827}
-    html:not(.dark) .nav-link.active{background:#ecfdfb;color:#0f766e}
+    html:not(.dark) .input,html:not(.dark) input[type="text"],html:not(.dark) input[type="email"],html:not(.dark) input[type="password"],html:not(.dark) input[type="number"],html:not(.dark) input[type="date"],html:not(.dark) input[type="datetime-local"],html:not(.dark) input[type="url"],html:not(.dark) select,html:not(.dark) textarea{background:#fff;border-color:#d1d5db;color:#111827}
+    html:not(.dark) .input:focus,html:not(.dark) input:focus,html:not(.dark) select:focus,html:not(.dark) textarea:focus{border-color:#0f9f93;box-shadow:0 0 0 4px rgba(15,159,147,.08);background:#fff}
+    html:not(.dark) label,html:not(.dark) .form-label{color:#374151}
+    html:not(.dark) .muted{color:#6b7280}
+    html:not(.dark) .nav-link{color:#6b7280} html:not(.dark) .nav-link:hover{background:#f3f4f6;color:#111827} html:not(.dark) .nav-link.active{background:#ecfdfb;color:#0f766e}
     html:not(.dark) thead th{color:#6b7280;border-bottom-color:#e5e7eb;background:#fafafa}
-    html:not(.dark) tbody td{color:#374151;border-bottom-color:#f0f1f3}
-    html:not(.dark) tbody tr:hover{background:#fafbfc}
-    html:not(.dark) .btn-ghost{border-color:#d1d5db;color:#374151}
-    html:not(.dark) .btn-ghost:hover{background:#f9fafb;border-color:#9ca3af;color:#111827}
+    html:not(.dark) tbody td{color:#374151;border-bottom-color:#f0f1f3} html:not(.dark) tbody tr:hover{background:#fafbfc}
+    html:not(.dark) .btn-ghost{border-color:#d1d5db;color:#374151} html:not(.dark) .btn-ghost:hover{background:#f9fafb;border-color:#9ca3af;color:#111827}
     html:not(.dark) .badge-outline{background:#f9fafb;color:#6b7280;border-color:#e5e7eb}
-    html:not(.dark) .divider{background:#e5e7eb}
     html:not(.dark) aside{background:rgba(255,255,255,.92)!important;border-color:#eaecef!important}
     html:not(.dark) header{background:rgba(255,255,255,.88)!important;border-color:#eaecef!important}
-    html:not(.dark) .text-slate-100{color:#111827!important}
-    html:not(.dark) .text-slate-200{color:#1f2937!important}
-    html:not(.dark) .text-slate-300{color:#374151!important}
-    html:not(.dark) .text-slate-400{color:#6b7280!important}
-    html:not(.dark) .text-slate-500{color:#6b7280!important}
+    html:not(.dark) .text-slate-100{color:#111827!important} html:not(.dark) .text-slate-200{color:#1f2937!important}
+    html:not(.dark) .text-slate-300{color:#374151!important} html:not(.dark) .text-slate-400{color:#6b7280!important} html:not(.dark) .text-slate-500{color:#6b7280!important}
     html:not(.dark) .border-white\/\[0\.04\],html:not(.dark) .border-white\/\[0\.05\],html:not(.dark) .border-white\/\[0\.06\],html:not(.dark) .border-white\/\[0\.07\],html:not(.dark) .border-white\/\[0\.08\],html:not(.dark) .border-white\/\[0\.1\]{border-color:#eaecef!important}
     html:not(.dark) .bg-white\/\[0\.015\],html:not(.dark) .bg-white\/\[0\.02\],html:not(.dark) .bg-white\/\[0\.03\],html:not(.dark) .bg-white\/\[0\.04\],html:not(.dark) .bg-white\/\[0\.05\]{background-color:#f8f9fb!important}
-    html:not(.dark) .bg-\[\#0a0f1a\]\/60,html:not(.dark) .bg-\[\#0a0f1a\]\/40,html:not(.dark) .bg-\[\#0a0f1a\]\/30,html:not(.dark) .bg-\[\#0b0f17\]{background-color:#ffffff!important}
+    html:not(.dark) .bg-\[\#0a0f1a\]\/60,html:not(.dark) .bg-\[\#0a0f1a\]\/40,html:not(.dark) .bg-\[\#0a0f1a\]\/30,html:not(.dark) .bg-\[\#0b0f17\]{background-color:#f6f7f9!important}
+    html:not(.dark) .bg-\[\#0c1119\]{background-color:#ffffff!important}
     html:not(.dark) .bg-slate-700\/30{background-color:#f3f4f6!important;color:#6b7280!important}
-    html:not(.dark) .hover\:bg-white\/\[0\.02\]:hover,html:not(.dark) .hover\:bg-white\/\[0\.05\]:hover{background-color:#f3f4f6!important}
+    html:not(.dark) .text-white{color:#0f172a!important}
+    html:not(.dark) .shadow-black\/20{box-shadow:0 1px 2px rgba(17,24,39,.04),0 12px 32px rgba(17,24,39,.08)!important}
+    html:not(.dark) .auth-glow{opacity:.25}
     html:not(.dark) .alert-info{background:#eff6ff;color:#1e40af;border-color:#bfdbfe}
     html:not(.dark) .alert-success{background:#f0fdf4;color:#166534;border-color:#bbf7d0}
     html:not(.dark) .alert-warning{background:#fffbeb;color:#92400e;border-color:#fde68a}
     html:not(.dark) .alert-error,html:not(.dark) .alert-danger{background:#fef2f2;color:#991b1b;border-color:#fecaca}
-    html:not(.dark) .bg-\[\#0b0f17\]{background-color:#f6f7f9!important}
-    html:not(.dark) .bg-\[\#0c1119\]{background-color:#ffffff!important}
-    html:not(.dark) .text-white{color:#0f172a!important}
-    html:not(.dark) .shadow-black\/20{box-shadow:0 1px 2px rgba(17,24,39,.04),0 12px 32px rgba(17,24,39,.08)!important}
-    html:not(.dark) .auth-glow{opacity:.25}
   </style>
   <script>
     (function () {
@@ -154,7 +101,7 @@
       const serverTheme = {% if user.is_authenticated %}"{{ user.theme_preference|escapejs }}"{% else %}"dark"{% endif %};
       const stored = localStorage.getItem('theme');
       const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const theme = stored || serverTheme || (prefersDark ? 'dark' : 'light') || 'dark';
+      const theme = stored || serverTheme || (prefersDark ? 'dark' : 'light');
       root.classList.toggle('dark', theme !== 'light');
     })();
   </script>
@@ -162,7 +109,6 @@
 <body class="min-h-screen antialiased">
   {% if user.is_authenticated %}
   <div class="min-h-screen flex">
-    <!-- Sidebar -->
     <aside class="hidden lg:flex w-[260px] shrink-0 flex-col border-r border-white/[0.06] bg-[#0c1119] sticky top-0 h-screen">
       <div class="h-[72px] px-6 flex items-center gap-3 border-b border-white/[0.06]">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center text-[#042f2e] shadow-lg shadow-teal-500/20">
@@ -211,7 +157,7 @@
           <button id="menuBtn" type="button" class="lg:hidden p-2 -ml-2 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-white/[0.05]" aria-label="Open menu">
             <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
           </button>
-          <div class="lg:hidden flex items-center gap-2 mr-2">
+          <div class="lg:hidden flex items-center gap-2 mr-1 shrink-0">
             <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center text-[#042f2e]">
               <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l7 4v5c0 5-3 7-7 9-4-2-7-4-7-9V6l7-4z"/></svg>
             </div>
@@ -222,38 +168,38 @@
             <div class="text-xs text-slate-500 truncate mt-0.5">{% block page_subtitle %}{% endblock %}</div>
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="toggleTheme()" id="themeBtn" type="button" class="p-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-white/[0.05] transition" aria-label="Toggle theme" title="Toggle theme">
-            <svg id="themeIcon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" data-theme-toggle class="p-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-white/[0.05] transition" aria-label="Toggle theme" title="Toggle theme">
+            <svg data-theme-icon width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
           </button>
-          <div class="hidden sm:flex items-center gap-2 pl-2 ml-1 border-l border-white/[0.08]">
-            <span class="text-sm text-slate-400">{{ user.get_full_name|default:user.username }}</span>
+          <div class="hidden md:flex items-center gap-2 pl-2 ml-1 border-l border-white/[0.08]">
+            <span class="text-sm text-slate-400 max-w-[180px] truncate">{{ user.get_full_name|default:user.username }}</span>
           </div>
         </div>
       </header>
       <main class="flex-1 px-4 sm:px-6 lg:px-8 py-8">
-        <div class="max-w-[1280px] mx-auto">
+        <div class="max-w-[1280px] mx-auto min-w-0">
   {% else %}
-  <div class="min-h-screen flex flex-col bg-[#0b0f17] relative overflow-hidden">
+  <div class="min-h-screen flex flex-col bg-[#0b0f17] relative overflow-x-hidden">
     <div class="auth-glow bg-teal-500/20 -top-24 -left-24"></div>
     <div class="auth-glow bg-blue-500/10 top-1/3 right-0"></div>
     <header class="relative z-10 h-[72px] px-6 sm:px-8 flex items-center justify-between max-w-[1200px] w-full mx-auto">
-      <a href="{% url 'accounts:login' %}" class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center text-[#042f2e] shadow-lg shadow-teal-500/20">
+      <a href="{% url 'accounts:login' %}" class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center text-[#042f2e] shadow-lg shadow-teal-500/20 shrink-0">
           <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l7 4v5c0 5-3 7-7 9-4-2-7-4-7-9V6l7-4z"/><path d="m9 12 2 2 4-5"/></svg>
         </div>
         <span class="font-display font-bold text-[15px] text-slate-100">DigiLocker</span>
       </a>
-      <div class="flex items-center gap-3">
-        <button onclick="toggleTheme()" id="themeBtn" type="button" class="p-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-white/[0.05] transition" aria-label="Toggle theme">
-          <svg id="themeIcon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button type="button" data-theme-toggle class="p-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-white/[0.05] transition" aria-label="Toggle theme" title="Toggle theme">
+          <svg data-theme-icon width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
         </button>
         <a href="{% url 'accounts:login' %}" class="hidden sm:inline-flex btn btn-ghost btn-sm">Sign in</a>
         <a href="{% url 'accounts:register' %}" class="hidden sm:inline-flex btn btn-primary btn-sm">Get started</a>
       </div>
     </header>
     <main class="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12">
-      <div class="w-full max-w-[1040px] mx-auto grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+      <div class="w-full max-w-[1040px] mx-auto grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
         <div class="hidden lg:block pr-4">
           <p class="inline-flex items-center gap-2 text-sm font-medium text-teal-300/90 bg-teal-500/10 border border-teal-500/15 px-3 py-1.5 rounded-full mb-6">
             <span class="w-1.5 h-1.5 rounded-full bg-teal-400"></span>
@@ -276,7 +222,7 @@
             </div>
           </div>
         </div>
-        <div class="w-full max-w-[480px] mx-auto lg:mx-0 lg:justify-self-end">
+        <div class="w-full max-w-[480px] mx-auto lg:mx-0 lg:justify-self-end min-w-0">
   {% endif %}
 
           {% if messages %}
@@ -295,9 +241,8 @@
     </div>
   </div>
 
-  <!-- Mobile menu -->
-  <div id="mobileMenu" class="fixed inset-0 z-[60] hidden">
-    <div class="absolute inset-0 bg-black/50" onclick="closeMenu()"></div>
+  <div id="mobileMenu" class="fixed inset-0 z-[60] hidden" aria-hidden="true">
+    <div class="absolute inset-0 bg-black/50" data-menu-close></div>
     <div class="absolute inset-y-0 left-0 w-[300px] max-w-[85vw] bg-[#0c1119] border-r border-white/[0.06] flex flex-col shadow-2xl">
       <div class="h-[72px] px-5 flex items-center justify-between border-b border-white/[0.06]">
         <div class="flex items-center gap-3">
@@ -306,7 +251,7 @@
           </div>
           <span class="font-display font-bold text-slate-100">DigiLocker</span>
         </div>
-        <button onclick="closeMenu()" class="p-2 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-white/[0.05]" aria-label="Close menu">
+        <button type="button" data-menu-close class="p-2 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-white/[0.05]" aria-label="Close menu">
           <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
@@ -316,14 +261,14 @@
         <a href="{% url 'documents:index' %}" class="nav-link {% if request.resolver_match.app_name == 'documents' %}active{% endif %}"><span class="nav-dot"></span>Documents</a>
         <a href="{% url 'sharing:index' %}" class="nav-link {% if request.resolver_match.app_name == 'sharing' %}active{% endif %}"><span class="nav-dot"></span>Sharing</a>
         <a href="{% url 'temporary_access:index' %}" class="nav-link {% if request.resolver_match.app_name == 'temporary_access' %}active{% endif %}"><span class="nav-dot"></span>Temporary Access</a>
-        <a href="{% url 'contacts:index' %}" class="nav-link {% if request.resolver_match.app_name == 'contacts' %}active{% endif %}"><span class="nav-dot"></span>Friends &amp; Groups</a>
         <a href="{% url 'links:index' %}" class="nav-link {% if request.resolver_match.app_name == 'links' %}active{% endif %}"><span class="nav-dot"></span>Secure Links</a>
+        <a href="{% url 'contacts:index' %}" class="nav-link {% if request.resolver_match.app_name == 'contacts' %}active{% endif %}"><span class="nav-dot"></span>Friends &amp; Groups</a>
         <a href="{% url 'notifications:index' %}" class="nav-link {% if request.resolver_match.app_name == 'notifications' %}active{% endif %}"><span class="nav-dot"></span>Notifications</a>
         <a href="{% url 'audit:index' %}" class="nav-link {% if request.resolver_match.app_name == 'audit' %}active{% endif %}"><span class="nav-dot"></span>Audit Log</a>
         <a href="{% url 'accounts:profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}"><span class="nav-dot"></span>Profile &amp; Security</a>
       </nav>
       <div class="p-4 border-t border-white/[0.06] space-y-2">
-        <button onclick="toggleTheme(); closeMenu()" class="w-full btn btn-ghost btn-sm justify-start">Toggle theme</button>
+        <button type="button" data-theme-toggle class="w-full btn btn-ghost btn-sm justify-start">Toggle theme</button>
         <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="w-full btn btn-ghost btn-sm justify-start">Sign out</button></form>
       </div>
     </div>
@@ -332,8 +277,49 @@
         </div>
       </div>
     </main>
-    <footer class="relative z-10 py-6 text-center text-xs text-slate-500">
+    <footer class="relative z-10 py-6 text-center text-xs text-slate-500 px-4">
       <p>© DigiLocker · Secure document storage &amp; controlled sharing</p>
     </footer>
   </div>
   {% endif %}
+
+  <script>
+    (function () {
+      function getCookie(name) {
+        const row = document.cookie.split('; ').find(r => r.startsWith(name + '='));
+        return row ? decodeURIComponent(row.split('=').slice(1).join('=')) : '';
+      }
+      function setTheme(theme) {
+        const dark = theme !== 'light';
+        document.documentElement.classList.toggle('dark', dark);
+        localStorage.setItem('theme', dark ? 'dark' : 'light');
+        document.querySelectorAll('[data-theme-icon]').forEach(icon => {
+          icon.innerHTML = dark
+            ? '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>'
+            : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.22 4.22l1.77 1.77M17.01 17.01l1.77 1.77M2 12h2.5M19.5 12H22M4.22 19.78l1.77-1.77M17.01 6.99l1.77-1.77"/>';
+        });
+        {% if user.is_authenticated %}
+        const token = getCookie('csrftoken') || (document.querySelector('[name=csrfmiddlewaretoken]') || {}).value || '';
+        fetch("{% url 'accounts:theme' %}", {
+          method: 'POST',
+          headers: {'X-CSRFToken': token, 'Content-Type': 'application/x-www-form-urlencoded'},
+          body: 'theme=' + encodeURIComponent(dark ? 'dark' : 'light'),
+          keepalive: true
+        }).catch(() => {});
+        {% endif %}
+      }
+      function currentTheme() { return document.documentElement.classList.contains('dark') ? 'dark' : 'light'; }
+      setTheme(currentTheme());
+      document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => setTheme(currentTheme() === 'dark' ? 'light' : 'dark'));
+      });
+      const menu = document.getElementById('mobileMenu');
+      const menuBtn = document.getElementById('menuBtn');
+      function openMenu() { if (menu) { menu.classList.remove('hidden'); menu.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; } }
+      function closeMenu() { if (menu) { menu.classList.add('hidden'); menu.setAttribute('aria-hidden','true'); document.body.style.overflow=''; } }
+      if (menuBtn) menuBtn.addEventListener('click', openMenu);
+      document.querySelectorAll('[data-menu-close]').forEach(el => el.addEventListener('click', closeMenu));
+      window.addEventListener('resize', () => { if (window.innerWidth >= 1024) closeMenu(); });
+    })();
+  </script>
+</body>
