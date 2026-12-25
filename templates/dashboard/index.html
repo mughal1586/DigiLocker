@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard · DigiLocker{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Overview of your lockers, shares, and recent activity{% endblock %}
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+  <div>
+    <p class="text-sm text-teal-400 font-medium mb-1">Welcome back</p>
+    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">{{ user.get_full_name|default:user.username }}</h1>
+    <p class="muted mt-1 text-sm">Your secure workspace is ready. Modules will appear here as they are built.</p>
+  </div>
+</div>
+
+<div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+  <div class="card p-5"><div class="text-sm muted mb-2">Lockers</div><div class="text-3xl font-bold text-slate-100">0</div><div class="text-xs muted mt-2">M3 coming next</div></div>
+  <div class="card p-5"><div class="text-sm muted mb-2">Documents</div><div class="text-3xl font-bold text-slate-100">0</div><div class="text-xs muted mt-2">M4 coming next</div></div>
+  <div class="card p-5"><div class="text-sm muted mb-2">Active shares</div><div class="text-3xl font-bold text-slate-100">0</div><div class="text-xs muted mt-2">M5 coming next</div></div>
+  <div class="card p-5"><div class="text-sm muted mb-2">Security</div><div class="text-3xl font-bold text-emerald-400">OK</div><div class="text-xs muted mt-2">Argon2 + session auth</div></div>
+</div>
+
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+  <div class="card p-6">
+    <h2 class="font-semibold text-slate-100 mb-1">Getting started</h2>
+    <p class="text-sm muted mb-4">The foundation is set. Next implementation steps:</p>
+    <ul class="space-y-3 text-sm text-slate-300">
+      <li class="flex gap-3"><span class="text-teal-400">1.</span><span>Complete M1: profile edit, password change/reset, MFA (TOTP).</span></li>
+      <li class="flex gap-3"><span class="text-teal-400">2.</span><span>Build M3 lockers and M4 encrypted document upload.</span></li>
+      <li class="flex gap-3"><span class="text-teal-400">3.</span><span>Add sharing, secure links, and audit logging.</span></li>
+    </ul>
+  </div>
+  <div class="card p-6">
+    <h2 class="font-semibold text-slate-100 mb-1">Security baseline</h2>
+    <p class="text-sm muted mb-4">Active protections in this build.</p>
+    <div class="space-y-3 text-sm">
+      <div class="flex items-center justify-between p-3 rounded-xl bg-[#0b1220] border border-white/[0.06]"><span class="text-slate-300">Password hashing</span><span class="text-emerald-400">Argon2</span></div>
+      <div class="flex items-center justify-between p-3 rounded-xl bg-[#0b1220] border border-white/[0.06]"><span class="text-slate-300">CSRF protection</span><span class="text-emerald-400">Enabled</span></div>
+      <div class="flex items-center justify-between p-3 rounded-xl bg-[#0b1220] border border-white/[0.06]"><span class="text-slate-300">Custom user model</span><span class="text-emerald-400">Ready</span></div>
+      <div class="flex items-center justify-between p-3 rounded-xl bg-[#0b1220] border border-white/[0.06]"><span class="text-slate-300">MFA</span><span class="text-amber-400">Next slice</span></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

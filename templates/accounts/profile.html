@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Profile · DigiLocker{% endblock %}
+{% block page_title %}Profile & Security{% endblock %}
+{% block page_subtitle %}Manage your account and protection settings{% endblock %}
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-2xl font-bold text-slate-100">Profile & security</h1>
+  <p class="muted mt-1 text-sm">Basic account information. More controls will be added in M1.</p>
+</div>
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+  <div class="card p-6">
+    <div class="flex items-center gap-4 mb-6">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-teal-400 to-cyan-500 text-slate-950 flex items-center justify-center text-lg font-extrabold">{{ user.username|slice:":2"|upper }}</div>
+      <div>
+        <div class="text-lg font-semibold text-slate-100">{{ user.get_full_name|default:user.username }}</div>
+        <div class="text-sm muted">{{ user.email }}</div>
+      </div>
+    </div>
+    <dl class="space-y-3 text-sm">
+      <div class="flex justify-between gap-4"><dt class="muted">Username</dt><dd class="text-slate-200">{{ user.username }}</dd></div>
+      <div class="flex justify-between gap-4"><dt class="muted">Email</dt><dd class="text-slate-200">{{ user.email }}</dd></div>
+      <div class="flex justify-between gap-4"><dt class="muted">Theme</dt><dd class="text-slate-200">Dark (default)</dd></div>
+      <div class="flex justify-between gap-4"><dt class="muted">MFA</dt><dd class="text-amber-400">Setup coming next</dd></div>
+    </dl>
+  </div>
+  <div class="card p-6 xl:col-span-2">
+    <h2 class="font-semibold text-slate-100 mb-1">Security status</h2>
+    <p class="text-sm muted mb-5">Core account protections.</p>
+    <div class="space-y-3">
+      <div class="p-4 rounded-xl bg-[#0b1220] border border-white/[0.06]">
+        <div class="font-medium text-slate-200">Password</div>
+        <div class="text-sm muted mt-1">Password is hashed with Argon2. Change/reset flows will be added next.</div>
+      </div>
+      <div class="p-4 rounded-xl bg-[#0b1220] border border-white/[0.06]">
+        <div class="font-medium text-slate-200">Multi-factor authentication</div>
+        <div class="text-sm muted mt-1">TOTP setup will be added in the next M1 slice.</div>
+      </div>
+      <div class="p-4 rounded-xl bg-[#0b1220] border border-white/[0.06]">
+        <div class="font-medium text-slate-200">Sessions</div>
+        <div class="text-sm muted mt-1">You can log out from the top bar. Session management will be expanded.</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
