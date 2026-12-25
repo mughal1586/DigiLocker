@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}{{ locker.name }} · DigiLocker{% endblock %}
+{% block page_title %}Locker{% endblock %}
+{% block page_subtitle %}{{ locker.name }}{% endblock %}
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
+  <div>
+    <a href="{% url 'lockers:index' %}" class="text-sm text-teal-400 hover:text-teal-300">← Back to lockers</a>
+    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100 mt-3">{{ locker.name }}</h1>
+    <p class="muted mt-1 text-sm">{{ locker.description|default:"No description" }}</p>
+  </div>
+  <div class="flex gap-3">
+    <a href="{% url 'documents:upload' %}?locker={{ locker.pk }}" class="btn btn-primary">Upload document</a>
+    <a href="{% url 'lockers:edit' locker.pk %}" class="btn btn-ghost">Edit</a>
+  </div>
+</div>
+
+<div class="card overflow-hidden">
+  <div class="px-5 py-4 border-b border-white/[0.06]">
+    <h2 class="font-semibold text-slate-100">Documents</h2>
+    <p class="text-xs muted mt-0.5">Files stored in this locker. Encrypted at rest.</p>
+  </div>
+  {% if documents %}
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead><tr class="text-left text-slate-400 border-b border-white/[0.06]">
+        <th class="px-5 py-3 font-medium">Name</th><th class="px-5 py-3 font-medium">Type</th><th class="px-5 py-3 font-medium">Size</th><th class="px-5 py-3 font-medium">Uploaded</th><th class="px-5 py-3 font-medium">Status</th><th class="px-5 py-3"></th>
+      </tr></thead>
+      <tbody>
+        {% for doc in documents %}
+        <tr class="border-b border-white/[0.04]">
+          <td class="px-5 py-3 text-slate-200 font-medium">{{ doc.original_name }}</td>
+          <td class="px-5 py-3 muted">{{ doc.content_type }}</td>
+          <td class="px-5 py-3 muted">{{ doc.size_bytes|filesizeformat }}</td>
+          <td class="px-5 py-3 muted">{{ doc.uploaded_at|date:"M j, Y H:i" }}</td>
+          <td class="px-5 py-3">{% if doc.is_encrypted %}<span class="text-emerald-400 text-xs font-semibold">Encrypted</span>{% else %}<span class="text-amber-400 text-xs font-semibold">Plain</span>{% endif %}</td>
+          <td class="px-5 py-3 text-right whitespace-nowrap">
+            <a href="{% url 'documents:download' doc.pk %}" class="text-teal-400 hover:text-teal-300 mr-3">Download</a>
+            <a href="{% url 'documents:delete' doc.pk %}" class="text-rose-400 hover:text-rose-300">Delete</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="p-10 text-center">
+    <p class="text-slate-200 font-medium">No documents in this locker yet.</p>
+    <p class="muted text-sm mt-1 mb-4">Upload a file to store it securely.</p>
+    <a href="{% url 'documents:upload' %}?locker={{ locker.pk }}" class="btn btn-primary">Upload document</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

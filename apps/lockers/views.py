@@ -13,6 +13,13 @@ def index(request):
 
 
 @login_required
+def detail(request, pk):
+    locker = get_object_or_404(Locker, pk=pk, owner=request.user)
+    documents = locker.documents.all()
+    return render(request, 'lockers/detail.html', {'locker': locker, 'documents': documents})
+
+
+@login_required
 def create(request):
     if request.method == 'POST':
         form = LockerForm(request.POST)
@@ -25,7 +32,7 @@ def create(request):
                 form.add_error('name', 'You already have a locker with this name.')
             else:
                 messages.success(request, 'Locker created.')
-                return redirect('lockers:index')
+                return redirect('lockers:detail', pk=locker.pk)
     else:
         form = LockerForm()
     return render(request, 'lockers/form.html', {'form': form, 'title': 'Create locker'})
@@ -43,7 +50,7 @@ def edit(request, pk):
                 form.add_error('name', 'You already have a locker with this name.')
             else:
                 messages.success(request, 'Locker updated.')
-                return redirect('lockers:index')
+                return redirect('lockers:detail', pk=locker.pk)
     else:
         form = LockerForm(instance=locker)
     return render(request, 'lockers/form.html', {'form': form, 'title': 'Edit locker', 'locker': locker})

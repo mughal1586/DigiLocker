@@ -24,9 +24,11 @@
         <a href="{% url 'lockers:delete' locker.pk %}" class="text-sm text-rose-400 hover:text-rose-300">Delete</a>
       </div>
     </div>
-    <h2 class="font-semibold text-slate-100 text-lg">{{ locker.name }}</h2>
-    <p class="text-sm muted mt-1">{{ locker.description|default:"No description" }}</p>
-    <div class="mt-5 text-xs muted">Updated {{ locker.updated_at|date:"M j, Y" }}</div>
+    <a href="{% url 'lockers:detail' locker.pk %}" class="block">
+      <h2 class="font-semibold text-slate-100 text-lg hover:text-teal-300">{{ locker.name }}</h2>
+      <p class="text-sm muted mt-1">{{ locker.description|default:"No description" }}</p>
+      <div class="mt-5 flex items-center justify-between text-xs muted"><span>{{ locker.documents.count }} document{{ locker.documents.count|pluralize }}</span><span>Updated {{ locker.updated_at|date:"M j, Y" }}</span></div>
+    </a>
   </div>
   {% endfor %}
 </div>
