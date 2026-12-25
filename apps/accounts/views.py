@@ -6,6 +6,8 @@ from django.contrib.auth.views import (
     PasswordResetView, PasswordResetDoneView, PasswordResetConfirmView, PasswordResetCompleteView,
 )
 from django.contrib.sessions.models import Session
+from django.core.cache import cache
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
@@ -26,6 +28,8 @@ from apps.notifications.services import notify, handle_successful_login, handle_
 User = get_user_model()
 
 LOCKOUT_MESSAGE = 'Too many failed sign-in attempts. Please try again later.'
+MFA_MAX_FAILED_ATTEMPTS = 5
+MFA_FAILURE_WINDOW_SECONDS = 15 * 60
 
 
 class UserLoginView(LoginView):
@@ -117,7 +121,8 @@ def resend_verification_view(request):
         if form.is_valid():
             email = form.cleaned_data['email'].lower().strip()
             user = User.objects.filter(email__iexact=email, email_verified=False, is_active=True).first()
-            if user is not None:
+            # Throttle resends per address to prevent verification-email bombing.
+            if user is not None and cache.add(f'verify-resend:{email}', 1, 60):
                 send_verification_email(request, user)
         messages.success(request, 'If that email belongs to an unverified account, a new verification link has been sent.')
         return redirect('accounts:login')
@@ -145,6 +150,22 @@ def _user_sessions(user):
     return sessions
 
 
+def _revoke_user_sessions(user, keep_key=None):
+    """Delete all persisted sessions belonging to ``user`` except ``keep_key``."""
+    removed = 0
+    for s in list(Session.objects.all()):
+        if keep_key and s.session_key == keep_key:
+            continue
+        try:
+            data = s.get_decoded()
+        except Exception:
+            continue
+        if str(data.get('_auth_user_id')) == str(user.pk):
+            s.delete()
+            removed += 1
+    return removed
+
+
 @login_required
 def profile_view(request):
     if request.method == 'POST':
@@ -166,6 +187,8 @@ def profile_view(request):
                     link=reverse('accounts:login'),
                     is_security=True,
                 )
+                # The account is unverified again; terminate every active session.
+                _revoke_user_sessions(user)
                 logout(request)
                 messages.info(request, 'Email changed. Please verify your new email address before signing in again.')
                 return render(request, 'accounts/verify_email_sent.html', {'email': user.email})
@@ -206,18 +229,7 @@ def revoke_session_view(request, session_key):
 @login_required
 @require_POST
 def revoke_other_sessions_view(request):
-    current_key = request.session.session_key
-    removed = 0
-    for s in list(Session.objects.all()):
-        if s.session_key == current_key:
-            continue
-        try:
-            data = s.get_decoded()
-        except Exception:
-            continue
-        if str(data.get('_auth_user_id')) == str(request.user.pk):
-            s.delete()
-            removed += 1
+    removed = _revoke_user_sessions(request.user, keep_key=request.session.session_key)
     log_event(request, 'auth.sessions.revoked_others', actor=request.user, metadata={'count': removed})
     messages.success(request, f'Signed out {removed} other session(s).')
     return redirect('accounts:profile')
@@ -409,13 +421,22 @@ def mfa_verify_view(request):
     if not user_id:
         return redirect('accounts:login')
     user = User.objects.filter(pk=user_id).first()
-    if not user or not user.mfa_enabled:
+    if not user or not user.mfa_enabled or not user.is_active or not user.email_verified:
         request.session.pop('mfa_pending_user_id', None)
+        request.session.pop('mfa_next', None)
+        return redirect('accounts:login')
+    fail_key = f'mfa_fail:{user.pk}'
+    if cache.get(fail_key, 0) >= MFA_MAX_FAILED_ATTEMPTS:
+        # Brute-force window active: do not even show the code form.
+        request.session.pop('mfa_pending_user_id', None)
+        request.session.pop('mfa_next', None)
+        messages.error(request, 'Too many invalid authentication codes. Please sign in again later.')
         return redirect('accounts:login')
     if request.method == 'POST':
         form = OTPForm(request.POST)
         if form.is_valid():
             if verify_code(user.mfa_secret, form.cleaned_data['code']):
+                cache.delete(fail_key)
                 login(request, user)
                 request.session.pop('mfa_pending_user_id', None)
                 next_url = request.session.pop('mfa_next', None) or reverse_lazy('dashboard:index')
@@ -423,6 +444,15 @@ def mfa_verify_view(request):
                 handle_successful_login(request, user)
                 messages.success(request, 'Signed in securely with MFA.')
                 return redirect(next_url)
+            attempts = cache.get(fail_key, 0) + 1
+            cache.set(fail_key, attempts, MFA_FAILURE_WINDOW_SECONDS)
+            log_event(request, 'auth.mfa.failed', actor=user, metadata={'attempts': attempts})
+            if attempts >= MFA_MAX_FAILED_ATTEMPTS:
+                request.session.pop('mfa_pending_user_id', None)
+                request.session.pop('mfa_next', None)
+                log_event(request, 'auth.mfa.throttled', actor=user, metadata={'attempts': attempts})
+                messages.error(request, 'Too many invalid authentication codes. Please sign in again later.')
+                return redirect('accounts:login')
             form.add_error('code', 'Invalid authentication code.')
     else:
         form = OTPForm()
@@ -431,7 +461,26 @@ def mfa_verify_view(request):
 
 @login_required
 @require_POST
+def theme_preference_view(request):
+    """Persist the header theme toggle for signed-in users."""
+    theme = (request.POST.get('theme') or '').strip().lower()
+    valid = {choice[0] for choice in User._meta.get_field('theme_preference').choices}
+    if theme not in valid:
+        return JsonResponse({'ok': False, 'error': 'Invalid theme preference.'}, status=400)
+    if request.user.theme_preference != theme:
+        request.user.theme_preference = theme
+        request.user.save(update_fields=['theme_preference'])
+    return JsonResponse({'ok': True, 'theme': theme})
+
+
+@login_required
+@require_POST
 def mfa_disable_view(request):
+    # Disabling a second factor is a sensitive change and requires re-auth.
+    if not request.user.check_password(request.POST.get('password') or ''):
+        log_event(request, 'auth.mfa.disable_failed', actor=request.user)
+        messages.error(request, 'Enter your current password to disable multi-factor authentication.')
+        return redirect('accounts:profile')
     request.user.mfa_enabled = False
     request.user.mfa_secret = ''
     request.user.save(update_fields=['mfa_enabled', 'mfa_secret'])

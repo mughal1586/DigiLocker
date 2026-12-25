@@ -26,6 +26,29 @@ def test_profile_update(client):
 
 
 @pytest.mark.django_db
+def test_theme_preference_endpoint_persists_toggle(client):
+    user = User.objects.create_user(username='alice', email='alice@example.com', password='StrongPass123!', email_verified=True)
+    # Anonymous callers are redirected to login.
+    res = client.post(reverse('accounts:theme'), {'theme': 'light'})
+    assert res.status_code == 302
+    assert reverse('accounts:login') in res.url
+    client.force_login(user)
+    res = client.post(reverse('accounts:theme'), {'theme': 'light'})
+    assert res.status_code == 200
+    assert res.json() == {'ok': True, 'theme': 'light'}
+    user.refresh_from_db()
+    assert user.theme_preference == 'light'
+    # Invalid values are rejected and do not change the stored preference.
+    res = client.post(reverse('accounts:theme'), {'theme': 'neon'})
+    assert res.status_code == 400
+    user.refresh_from_db()
+    assert user.theme_preference == 'light'
+    # The selected theme is rendered into the page for the signed-in user.
+    html = client.get(reverse('dashboard:index')).content
+    assert b'const serverTheme = "light";' in html
+
+
+@pytest.mark.django_db
 def test_password_change(client):
     user = User.objects.create_user(username='alice', email='alice@example.com', password='StrongPass123!', email_verified=True)
     client.force_login(user)

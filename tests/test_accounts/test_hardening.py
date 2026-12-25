@@ -224,3 +224,24 @@ def test_email_change_requires_reverification_before_login(client, locmem):
     assert user.email_verified is True
     res = client.post(reverse('accounts:login'), {'username': 'new@example.com', 'password': 'StrongPass123!'})
     assert res.status_code == 302
+
+
+@pytest.mark.django_db
+def test_email_change_revokes_all_existing_sessions(client, locmem):
+    from django.test import Client
+    user = make_user('alice')
+    other = Client()
+    client.force_login(user)
+    other.force_login(user)
+    assert other.get(reverse('dashboard:index')).status_code == 200
+    res = client.post(reverse('accounts:profile'), {
+        'first_name': 'Alice', 'last_name': 'Khan', 'email': 'changed@example.com',
+        'phone_number': '03001234567', 'theme_preference': 'dark',
+    })
+    assert res.status_code == 200
+    assert b'Check your email' in res.content
+    user.refresh_from_db()
+    assert user.email == 'changed@example.com'
+    assert user.email_verified is False
+    # Other browsers that were signed in before the email change are signed out.
+    assert other.get(reverse('dashboard:index')).status_code == 302

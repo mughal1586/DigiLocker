@@ -16,7 +16,7 @@
         <div class="text-sm muted">{{ user.email }}</div>
       </div>
     </div>
-    <form method="post" class="space-y-4">
+    <form method="post" class="space-y-4" id="profile-form">
       {% csrf_token %}
       {% if form.non_field_errors %}<div class="rounded-xl px-4 py-3 text-sm bg-rose-500/10 border border-rose-500/20 text-rose-300">{{ form.non_field_errors }}</div>{% endif %}
       <div class="grid grid-cols-2 gap-3">
@@ -66,7 +66,11 @@
           <div class="text-sm muted mt-1">{% if user.mfa_enabled %}Enabled. You will be asked for a code when signing in.{% else %}Add an extra verification step using an authenticator app.{% endif %}</div>
         </div>
         {% if user.mfa_enabled %}
-        <form method="post" action="{% url 'accounts:mfa_disable' %}">{% csrf_token %}<button class="btn btn-ghost" type="submit">Disable</button></form>
+        <form method="post" action="{% url 'accounts:mfa_disable' %}" class="flex items-center gap-2">
+          {% csrf_token %}
+          <input type="password" name="password" required placeholder="Current password" autocomplete="current-password" class="input" style="width:11rem;padding:8px 10px" aria-label="Current password">
+          <button class="btn btn-ghost" type="submit">Disable</button>
+        </form>
         {% else %}
         <a class="btn btn-ghost" href="{% url 'accounts:mfa_setup' %}">Enable</a>
         {% endif %}
@@ -106,4 +110,16 @@
     </div>
   </div>
 </div>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('profile-form');
+    const select = document.getElementById('id_theme_preference');
+    if (form && select) {
+      form.addEventListener('submit', () => {
+        localStorage.setItem('theme', select.value);
+        document.documentElement.classList.toggle('dark', select.value !== 'light');
+      });
+    }
+  });
+</script>
 {% endblock %}

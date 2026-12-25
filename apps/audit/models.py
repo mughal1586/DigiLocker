@@ -28,6 +28,8 @@ class AuditEvent(models.Model):
             self.action,
             self.target_type,
             self.target_id,
+            str(self.ip_address or ''),
+            self.user_agent or '',
             self.created_at.isoformat() if self.created_at else '',
             str(self.metadata),
         ])

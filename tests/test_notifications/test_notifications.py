@@ -142,7 +142,7 @@ def test_password_change_and_mfa_disable_are_security_alerts(client, locmem):
     user.mfa_enabled = True
     user.mfa_secret = 'SECRET'
     user.save(update_fields=['mfa_enabled', 'mfa_secret'])
-    res = client.post(reverse('accounts:mfa_disable'))
+    res = client.post(reverse('accounts:mfa_disable'), {'password': 'NewStrongPass456!'})
     assert res.status_code == 302
     assert Notification.objects.filter(user=user, title='Two-factor authentication disabled').exists()
 

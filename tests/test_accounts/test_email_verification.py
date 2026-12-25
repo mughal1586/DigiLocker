@@ -52,3 +52,16 @@ def test_resend_does_not_email_verified_or_unknown(settings, client):
     client.post(reverse('accounts:resend_verification'), {'email': 'alice@example.com'})
     client.post(reverse('accounts:resend_verification'), {'email': 'nobody@example.com'})
     assert len(mail.outbox) == 0
+
+
+@pytest.mark.django_db
+def test_resend_verification_is_rate_limited_per_email(settings, client):
+    from django.core.cache import cache
+    settings.EMAIL_BACKEND = 'django.core.mail.backends.locmem.EmailBackend'
+    cache.delete('verify-resend:rate@example.com')
+    User.objects.create_user(username='rate', email='rate@example.com', password='StrongPass123!')
+    first = client.post(reverse('accounts:resend_verification'), {'email': 'rate@example.com'})
+    second = client.post(reverse('accounts:resend_verification'), {'email': 'rate@example.com'})
+    assert first.status_code == 302 and second.status_code == 302
+    assert len(mail.outbox) == 1
+    cache.delete('verify-resend:rate@example.com')

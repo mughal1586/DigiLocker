@@ -79,6 +79,19 @@ def test_upload_rejects_content_not_matching_extension(client, fernet_key):
 
 
 @pytest.mark.django_db
+def test_upload_fails_closed_when_encryption_not_configured(client, settings):
+    settings.FILE_ENCRYPTION_KEY = ''
+    user = User.objects.create_user(username='alice', email='alice@example.com', password='StrongPass123!', email_verified=True)
+    locker = Locker.objects.create(owner=user, name='Docs')
+    client.force_login(user)
+    res = _upload(client, locker, 'secret.txt', b'should not be stored')
+    assert res.status_code == 200
+    assert not Document.objects.exists()
+    from apps.audit.models import AuditEvent
+    assert AuditEvent.objects.filter(action='document.encryption_failed').exists()
+
+
+@pytest.mark.django_db
 def test_preview_and_integrity_check(client, fernet_key):
     user = User.objects.create_user(username='alice', email='alice@example.com', password='StrongPass123!', email_verified=True)
     locker = Locker.objects.create(owner=user, name='Docs')
@@ -103,6 +116,7 @@ def test_preview_and_integrity_check(client, fernet_key):
     assert res.status_code == 302
     from apps.audit.models import AuditEvent
     assert AuditEvent.objects.filter(action='document.integrity_failed').count() == 2
+    assert AuditEvent.objects.filter(action='document.preview').count() == 1
 
 
 @pytest.mark.django_db

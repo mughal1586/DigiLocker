@@ -8,7 +8,7 @@
     <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-100">Audit log</h1>
     <p class="muted mt-1 text-sm">{% if is_staff_view %}All recorded events (staff view).{% else %}Your actions and activity on resources you own.{% endif %}</p>
   </div>
-  <a href="{% url 'audit:index' %}?verify=1" class="btn btn-ghost">Verify log integrity</a>
+  {% if is_staff_view %}<a href="{% url 'audit:index' %}?verify=1" class="btn btn-ghost">Verify log integrity</a>{% endif %}
 </div>
 
 {% if chain_result %}

@@ -19,6 +19,7 @@ urlpatterns = [
     path('mfa/setup/', views.mfa_setup_view, name='mfa_setup'),
     path('mfa/verify/', views.mfa_verify_view, name='mfa_verify'),
     path('mfa/disable/', views.mfa_disable_view, name='mfa_disable'),
+    path('theme/', views.theme_preference_view, name='theme'),
     path('sessions/<str:session_key>/revoke/', views.revoke_session_view, name='revoke_session'),
     path('sessions/revoke-others/', views.revoke_other_sessions_view, name='revoke_other_sessions'),
     path('deactivate/', views.deactivate_account_view, name='deactivate'),

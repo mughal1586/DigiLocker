@@ -5,7 +5,7 @@ This plan supports D6 (Testing) and maps manual test cases to D1 requirements, D
 ## 1. Test environment
 
 - App: local Django development server (`python manage.py runserver`) at `http://127.0.0.1:8000`.
-- Automated: `.venv/bin/pytest -q` (91 tests) and `python manage.py check`.
+- Automated: `.venv/bin/pytest -q` (99 tests) and `python manage.py check`.
 - Accounts: two verified local accounts (Owner, Recipient) and one unverified account, created per test run. Demo accounts live only in local `db.sqlite3`, which is gitignored; never commit credentials, `.env`, `db.sqlite3`, or `media/`.
 - Browsers: one normal window (Owner/Recipient) and one incognito/private window (public visitor).
 - Email: console backend in development; verification/reset links are read from the terminal output.
@@ -15,10 +15,10 @@ This plan supports D6 (Testing) and maps manual test cases to D1 requirements, D
 
 | Area | Test files | Focus |
 |---|---|---|
-| M1 Accounts | `tests/test_accounts/test_auth.py`, `test_email_verification.py`, `test_mfa.py`, `test_profile_password.py`, `test_hardening.py` | registration, verification, login by email/username, lockout, MFA encryption, profile, password change/reset, sessions, deactivation/deletion |
+| M1 Accounts | `tests/test_accounts/test_auth.py`, `test_email_verification.py`, `test_mfa.py`, `test_profile_password.py`, `test_hardening.py` | registration, verification, resend throttling, login by email/username, lockout, MFA encryption and code throttling, profile/theme preference, password change/reset, sessions, deactivation/deletion |
 | M2 Dashboard | `tests/test_dashboard/test_dashboard.py` | owner-scoped counts, shared lists, alerts, expiring items, login requirement |
 | M3 Lockers | `tests/test_lockers/test_lockers.py` | CRUD, owner scoping, categories, search/filter, soft-delete/restore window |
-| M4 Documents | `tests/test_documents/test_documents.py` | encryption, download authz, upload validation, preview/integrity, filters, trash/restore, trashed locker blocking |
+| M4 Documents | `tests/test_documents/test_documents.py` | encryption + fail-closed upload, download authz, upload validation, preview/integrity, filters, trash/restore, trashed locker blocking |
 | M5 Sharing | `tests/test_sharing/test_sharing.py`, `test_permissions.py` | permissions, update/revoke, re-share chain, shared locker, temp grant consumption |
 | M6 Temporary access | `tests/test_temporary_access/test_temporary_access.py` | durations, expiry, revocation, one-time use, validation |
 | M7 Contacts/Groups | `tests/test_contacts/test_contacts.py` | friends, group roles, member-only visibility, owner-only actions, no implicit doc access |
@@ -33,8 +33,8 @@ This plan supports D6 (Testing) and maps manual test cases to D1 requirements, D
 |---|---|---|---|---|
 | UC-01 | Register Account | Submit registration with first name, email, username, password; try duplicate email; try missing first name | Account created unverified; confirmation page; no auto-login; validation errors shown | `test_auth.py::test_register_creates_unverified_user_and_sends_email`, `test_hardening.py::test_registration_stores_name_fields` |
 | UC-02 | Login | Login with email and with username; try wrong password; try unverified account | Success -> dashboard; unverified blocked with message; generic error for wrong credentials | `test_auth.py`, `test_hardening.py::test_login_accepts_email_address`, `test_hardening.py::test_lockout_after_three_failures_blocks_even_correct_password` |
-| UC-03 | Enable MFA | Profile -> Enable MFA -> scan QR -> submit TOTP code; logout and login again | MFA enabled; stored secret encrypted (`enc:`); login asks for code; wrong code rejected | `test_mfa.py::test_mfa_setup_enables_mfa`, `test_login_with_mfa_requires_code`, `test_mfa_verify_completes_login` |
-| UC-04 | Manage Profile | Update name, phone, theme; change email | Fields saved; email change requires re-verification and signs user out | `test_profile_password.py::test_profile_update`, `test_hardening.py::test_email_change_requires_reverification_before_login` |
+| UC-03 | Enable MFA | Profile -> Enable MFA -> scan QR -> submit TOTP code; logout and login again; enter 5 wrong codes; try disabling with a wrong password then the current password | MFA enabled; stored secret encrypted (`enc:`); login asks for code; wrong code rejected; repeated wrong codes trigger a temporary throttle; disabling MFA requires the current password | `test_mfa.py::test_mfa_setup_enables_mfa`, `test_login_with_mfa_requires_code`, `test_mfa_verify_completes_login`, `test_mfa_verify_throttles_repeated_invalid_codes`, `test_mfa_disable_requires_current_password` |
+| UC-04 | Manage Profile | Update name, phone, theme; change email with a second browser signed in | Fields saved; theme persists for the user; email change requires re-verification, signs user out, and revokes other sessions | `test_profile_password.py::test_profile_update`, `test_theme_preference_endpoint_persists_toggle`, `test_hardening.py::test_email_change_requires_reverification_before_login`, `test_email_change_revokes_all_existing_sessions` |
 | UC-05 | Change Password | Profile -> Change password with correct old password; try wrong old password | Password changed, security alert created, old password rejected | `test_profile_password.py::test_password_change`, `test_notifications.py::test_password_change_and_mfa_disable_are_security_alerts` |
 | UC-06 | Recover Password | Forgot password -> submit email -> open reset link -> set new password; reuse old link | Password reset works; token single-use/expiring | `test_profile_password.py::test_password_reset_sends_email` + manual token reuse check |
 | UC-07 | Manage Active Sessions | Sign in from two browsers; profile lists sessions; revoke other session; revoke current session | Other session immediately redirected to login; current session remains until revoked | `test_hardening.py::test_profile_session_listing_and_revoking_other_sessions` |
@@ -84,17 +84,17 @@ This plan supports D6 (Testing) and maps manual test cases to D1 requirements, D
 | UC-51 | View Document Activity | Upload/download/view/share/delete doc; view audit as owner/stranger/staff | Owner sees activity on own resources; stranger none; staff all | `test_audit_visibility.py::test_audit_visibility_owner_and_staff` |
 | UC-52 | Filter Audit Records | Filter by action, target type, date range, resource ID | Matching rows only; malformed dates ignored | `test_audit_visibility.py::test_audit_filters` |
 | UC-53 | View Permission Changes | Modify/revoke share/temp/link; view audit with target filter | Permission grant/modify/revoke events include actor and target in chain | `test_permissions.py::test_owner_can_update_permission_and_immediate_effect`, `test_audit_visibility.py::test_audit_chained_events_have_links` |
-| UC-54 | Monitor Security Events (Admin) | Staff opens audit; verify chain; tamper event in shell then verify | Staff sees all events; verification reports intact then fails at tampered event | `test_audit_visibility.py::test_audit_visibility_owner_and_staff`, `test_audit_hash_chain_detects_tampering` |
+| UC-54 | Monitor Security Events (Admin) | Regular user tries `?verify=1`; staff opens audit; verify chain; tamper event in shell then verify | Regular user gets no global verification; staff sees all events; verification reports intact then fails at tampered event | `test_audit_visibility.py::test_audit_visibility_owner_and_staff`, `test_audit_hash_chain_detects_tampering` |
 
 ## 4. Security / misuse-case verification matrix
 
 | MC | Threat (D2) | Mitigation verified | Automated test / manual check |
 |---|---|---|---|
 | MC-01 | Brute-force password attack | 3-failure lockout persisted in `LoginThrottle`, 15-minute window; failures audited | `test_hardening.py::test_lockout_after_three_failures_blocks_even_correct_password`; manual: 3 wrong passwords then correct is refused |
-| MC-02 | Credential stuffing | MFA challenge after valid password; rate-limit alerts | `test_mfa.py::test_login_with_mfa_requires_code`, `test_notifications.py::test_repeated_failed_logins_trigger_suspicious_alert_and_admin` |
+| MC-02 | Credential stuffing | MFA challenge after valid password; failed-code throttling; rate-limit alerts | `test_mfa.py::test_login_with_mfa_requires_code`, `test_mfa_verify_throttles_repeated_invalid_codes`, `test_notifications.py::test_repeated_failed_logins_trigger_suspicious_alert_and_admin` |
 | MC-03 | Password reset token abuse | Django token bound to user/password/timestamp; single-use; 30-minute timeout | Manual: reset link reused after password change is rejected |
 | MC-04 | Session hijacking | HttpOnly/secure cookies (non-debug), session revocation, session rotation on login | `test_hardening.py::test_profile_session_listing_and_revoking_other_sessions`; inspect cookie flags |
-| MC-05 | MFA bypass | Login only completes after TOTP verify; pending user id alone cannot authenticate | `test_mfa.py::test_login_with_mfa_requires_code`, `test_mfa_verify_completes_login` |
+| MC-05 | MFA bypass | Login only completes after TOTP verify; pending user id alone cannot authenticate; 5 invalid codes per 15 minutes trigger a temporary throttle; inactive/unverified pending users are rejected | `test_mfa.py::test_login_with_mfa_requires_code`, `test_mfa_verify_completes_login`, `test_mfa_verify_throttles_repeated_invalid_codes` |
 | MC-06 | Account enumeration | Registration duplicate email error is expected but login/reset use generic responses; verification resend generic | Manual: unknown vs known reset/resend response identical |
 | MC-07 | Unauthorized dashboard access | `@login_required` + owner-scoped querysets | `test_dashboard.py::test_dashboard_requires_login`, `test_dashboard_shows_real_scoped_counts_and_shared_lists` |
 | MC-08 | Sensitive data in notifications | Generic message text; no document contents | `test_notifications.py::test_download_notifies_owner_but_not_for_own_download` |
@@ -103,7 +103,7 @@ This plan supports D6 (Testing) and maps manual test cases to D1 requirements, D
 | MC-11 | Unauthorized locker sharing | Share form restricts target to owned or re-shareable lockers | `test_sharing.py::test_stranger_cannot_share_or_revoke`, `test_permissions.py::test_reshare_permission_and_revocation_chain` |
 | MC-12 | Malware upload | Extension/MIME allowlist + magic-byte/content checks | `test_documents.py::test_upload_rejects_content_not_matching_extension` |
 | MC-13 | Direct file access via URL | No public media route; downloads/previews require authorization | `test_documents.py::test_user_cannot_download_other_users_document`; manual: direct `/media/...` request fails/denied |
-| MC-14 | Data interception (MITM) | HTTPS/secure cookie/CSRF settings for non-debug deployment; no plaintext secrets in URLs | Manual deployment check (`check --deploy` in production env) |
+| MC-14 | Data interception (MITM) | HTTPS/secure cookie/CSRF settings for non-debug deployment (`DJANGO_DEBUG=False` + `DJANGO_SECURE_SSL_REDIRECT`/`DJANGO_SECURE_HSTS_*` env values, secure cookies); no plaintext secrets in URLs | Manual deployment check: `DJANGO_DEBUG=False DJANGO_SECURE_SSL_REDIRECT=True DJANGO_SECURE_HSTS_SECONDS=31536000 DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS=True DJANGO_SECURE_HSTS_PRELOAD=True python manage.py check --deploy` (expects 0 issues) |
 | MC-15 | Document tampering | SHA-256 verified after decrypt; mismatch blocks response and audit | `test_documents.py::test_preview_and_integrity_check`, `test_links.py::test_link_download_detects_tampered_stored_document` |
 | MC-16 | Oversized file DoS | `MAX_UPLOAD_SIZE_MB` rejection and file input help | `test_documents.py::test_upload_rejects_content_not_matching_extension` + manual oversize upload |
 | MC-17 | Unauthorized sharing | Share form validates ownership/reshare permission; recipient must be verified | `test_sharing.py::test_unverified_recipient_rejected`, `test_permissions.py::test_reshare_permission_and_revocation_chain` |
@@ -127,9 +127,9 @@ This plan supports D6 (Testing) and maps manual test cases to D1 requirements, D
 | MC-35 | Suspicious activity without alert | Threshold 5 failures / 15 min creates user + staff security alerts with cache dedupe | `test_notifications.py::test_repeated_failed_logins_trigger_suspicious_alert_and_admin` |
 | MC-36 | Cross-user notification access | All notification views filter by `user=request.user`; mark-read scoped | `test_notifications.py::test_notification_isolation_and_mark_read` |
 | MC-37 | Audit log tampering | Hash chain with `prev_hash`/`entry_hash`; verify page exposes mismatch | `test_audit_visibility.py::test_audit_hash_chain_detects_tampering` |
-| MC-38 | Unauthorized log access | Regular users see own/owned-resource events; staff see all; login required | `test_audit_visibility.py::test_audit_visibility_owner_and_staff` |
-| MC-39 | Log timestamp manipulation | Server-generated timestamps; hash covers timestamp/action/actor/metadata | `test_audit_visibility.py::test_audit_chained_events_have_links`, `test_audit_hash_chain_detects_tampering` |
-| MC-40 | Log integrity compromise | Chain verification recomputes every event; tamper detected at first bad event | `test_audit_visibility.py::test_audit_hash_chain_detects_tampering` |
+| MC-38 | Unauthorized log access | Regular users see own/owned-resource events; staff see all; login required; global chain verification is staff-only | `test_audit_visibility.py::test_audit_visibility_owner_and_staff`, `test_audit_hash_chain_detects_tampering` |
+| MC-39 | Log timestamp manipulation | Server-generated timestamps; hash covers timestamp/action/actor/target/metadata/IP/user-agent; forwarded IP headers ignored unless `TRUST_X_FORWARDED_FOR=True` | `test_audit_visibility.py::test_audit_chained_events_have_links`, `test_audit_hash_chain_detects_tampering`, `test_audit_hash_detects_ip_and_user_agent_tampering`, `test_audit_client_ip_ignores_forwarded_header_unless_trusted` |
+| MC-40 | Log integrity compromise | Chain verification recomputes every event; tamper to action, IP, or user agent detected at first bad event | `test_audit_visibility.py::test_audit_hash_chain_detects_tampering`, `test_audit_hash_detects_ip_and_user_agent_tampering` |
 
 ## 5. Non-functional checks
 
@@ -144,7 +144,7 @@ This plan supports D6 (Testing) and maps manual test cases to D1 requirements, D
 
 ## 6. Sign-off checklist (D6)
 
-- [ ] Automated suite passes: `.venv/bin/pytest -q` (91 passed)
+- [ ] Automated suite passes: `.venv/bin/pytest -q` (99 passed)
 - [ ] `python manage.py check` reports no issues
 - [ ] All UC manual cases executed (pass/fail recorded by tester)
 - [ ] All MC checks verified (automated or manual)

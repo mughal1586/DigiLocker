@@ -91,10 +91,40 @@ def test_audit_hash_chain_detects_tampering(client):
     result = verify_chain()
     assert result['valid'] is False
     assert result['first_bad_id'] == first.pk
-    # audit page surfaces the failure via the verify link
+    # Regular users cannot run the global chain verification (staff-only check).
     client.force_login(user)
     html = client.get(reverse('audit:index'), {'verify': '1'}).content
+    assert b'verification failed' not in html.lower()
+    assert b'verify log integrity' not in html.lower()
+    # Staff see the global failure via the verify link.
+    admin = make_user('admin', is_staff=True)
+    client.force_login(admin)
+    html = client.get(reverse('audit:index'), {'verify': '1'}).content
     assert b'verification failed' in html.lower()
+
+
+@pytest.mark.django_db
+def test_audit_hash_detects_ip_and_user_agent_tampering():
+    user = make_user('alice')
+    first = log_event(None, 'auth.login.success', actor=user)
+    log_event(None, 'auth.logout', actor=user)
+    assert verify_chain()['valid'] is True
+    AuditEvent.objects.filter(pk=first.pk).update(ip_address='203.0.113.9')
+    assert verify_chain()['valid'] is False
+    AuditEvent.objects.filter(pk=first.pk).update(ip_address=None, user_agent='')
+    assert verify_chain()['valid'] is True
+    AuditEvent.objects.filter(pk=first.pk).update(user_agent='Mozilla/5.0 tampered')
+    assert verify_chain()['valid'] is False
+
+
+def test_audit_client_ip_ignores_forwarded_header_unless_trusted(settings):
+    from django.test import RequestFactory
+    from apps.audit.services import get_client_ip
+    request = RequestFactory().get('/', REMOTE_ADDR='203.0.113.5', HTTP_X_FORWARDED_FOR='1.2.3.4, 10.0.0.1')
+    settings.TRUST_X_FORWARDED_FOR = False
+    assert get_client_ip(request) == '203.0.113.5'
+    settings.TRUST_X_FORWARDED_FOR = True
+    assert get_client_ip(request) == '1.2.3.4'
 
 
 @pytest.mark.django_db

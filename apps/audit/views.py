@@ -59,6 +59,8 @@ def index(request):
         'target_types': ['Document', 'Locker', 'User', 'Share', 'TemporaryAccess', 'SecureLink'],
         'is_staff_view': request.user.is_staff,
     }
-    if request.GET.get('verify') == '1':
+    # Chain verification covers every event in the system, so it is a staff-only
+    # integrity check (regular users only see their own scoped subset).
+    if request.GET.get('verify') == '1' and request.user.is_staff:
         context['chain_result'] = verify_chain()
     return render(request, 'audit/index.html', context)

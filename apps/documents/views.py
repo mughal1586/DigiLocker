@@ -104,7 +104,17 @@ def upload(request):
             if locker.owner_id != request.user.id:
                 raise Http404()
             raw = f.read()
-            encrypted = encrypt_bytes(raw)
+            try:
+                encrypted = encrypt_bytes(raw)
+            except EncryptionError:
+                log_event(request, 'document.encryption_failed', actor=request.user, metadata={
+                    'locker_id': locker.pk, 'name': f.name[:255],
+                })
+                form.add_error('file', 'File could not be encrypted because server encryption is not configured.')
+                return render(request, 'documents/upload.html', {
+                    'form': form,
+                    'max_upload_size_mb': settings.MAX_UPLOAD_SIZE_MB,
+                })
             doc = Document(
                 owner=request.user,
                 locker=locker,
@@ -173,6 +183,9 @@ def preview(request, pk):
         log_event(request, 'document.integrity_failed', actor=request.user, target=doc, metadata={'document_id': doc.pk})
         messages.error(request, 'Document integrity check failed. The file may have been altered.')
         return redirect('documents:index')
+    log_event(request, 'document.preview', actor=request.user, target=doc, metadata={
+        'document_id': doc.pk, 'name': doc.original_name,
+    })
     consumed = consume_temporary_access(request.user, doc)
     if consumed:
         log_event(request, 'temp_access.use', actor=request.user, target=doc, metadata={'grant_id': consumed.pk, 'document_id': doc.pk})
