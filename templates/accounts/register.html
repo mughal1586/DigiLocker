@@ -16,17 +16,19 @@
 
     <form method="post" class="space-y-5" novalidate>
       {% csrf_token %}
-      {% if form.non_field_errors %}
-      <div class="rounded-lg px-4 py-3.5 text-sm border bg-rose-500/10 border-rose-500/20 text-rose-200 flex items-start gap-3">
-        <svg class="shrink-0 mt-0.5 text-rose-400" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <div>{% for err in form.non_field_errors %}<p>{{ err }}</p>{% endfor %}</div>
-      </div>
-      {% endif %}
+      {% include 'partials/form_nonfield_errors.html' %}
 
-      <div class="form-group">
-        <label class="form-label" for="id_name">Full name</label>
-        {{ form.name }}
-        {% if form.name.errors %}<p class="form-hint text-rose-400">{{ form.name.errors.0 }}</p>{% endif %}
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="form-group">
+          <label class="form-label" for="id_first_name">First name</label>
+          {{ form.first_name }}
+          {% if form.first_name.errors %}<p class="form-hint text-rose-400">{{ form.first_name.errors.0 }}</p>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="id_last_name">Last name</label>
+          {{ form.last_name }}
+          {% if form.last_name.errors %}<p class="form-hint text-rose-400">{{ form.last_name.errors.0 }}</p>{% endif %}
+        </div>
       </div>
 
       <div class="form-group">

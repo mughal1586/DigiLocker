@@ -12,6 +12,7 @@
     <p class="text-sm text-slate-400 mb-6">Deactivated accounts are blocked from signing in. You can reactivate at any time by contacting support.</p>
     <form method="post" class="space-y-3">
       {% csrf_token %}
+      {% include 'partials/form_nonfield_errors.html' %}
       <div class="form-group">
         <label class="form-label" for="id_password">Confirm current password</label>
         {{ form.password }}

@@ -27,6 +27,7 @@
     <div class="lg:col-span-9 space-y-7">
       <form method="post" id="profile-form" class="card p-6 space-y-6">
         {% csrf_token %}
+        {% include 'partials/form_nonfield_errors.html' %}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="form-group">
             <label class="form-label" for="id_first_name">First name</label>
@@ -102,7 +103,7 @@
             {% for s in sessions %}
             <div class="px-4 py-3 flex items-center justify-between gap-3 group">
               <div class="flex items-center gap-3 min-w-0">
-                <div class="w-7 h-7 rounded-full bg-white/[0.05] text-slate-400 flex items-center justify-center shrink-0">{{ s.short_key|slice:"-2"|upper }}</div>
+                <div class="w-7 h-7 rounded-full bg-white/[0.05] text-slate-400 flex items-center justify-center shrink-0 overflow-hidden text-[10px] font-bold tracking-tight">{{ s.short_key|slice:":2"|upper }}</div>
                 <div class="min-w-0">
                   <div class="text-sm text-slate-200 font-medium truncate">Session {{ s.short_key|slice:":6" }}</div>
                   <div class="text-[11px] text-slate-500 mt-0.5">Expires {{ s.expire_date|date:"M j, Y H:i" }}{% if s.is_current %} · This device{% endif %}</div>

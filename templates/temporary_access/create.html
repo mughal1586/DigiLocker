@@ -7,16 +7,28 @@
   <div class="card p-7 sm:p-9 shadow-2xl shadow-black/30">
     <form method="post" class="space-y-5">
       {% csrf_token %}
+      {% include 'partials/form_nonfield_errors.html' %}
       <div class="form-group">
         <label class="form-label" for="id_document">Document</label>
         {{ form.document }}
         {% if form.document.errors %}<p class="form-hint text-rose-400">{{ form.document.errors.0 }}</p>{% endif %}
       </div>
       <div class="form-group">
-        <label class="form-label" for="id_recipient">Recipient (email)</label>
-        {{ form.recipient }}
+        <label class="form-label" for="id_locker">Locker (whole)</label>
+        {{ form.locker }}
+        <p class="form-hint">Choose either a single document or a whole locker.</p>
+        {% if form.locker.errors %}<p class="form-hint text-rose-400">{{ form.locker.errors.0 }}</p>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="id_recipient_email">Recipient (email)</label>
+        {{ form.recipient_email }}
         <p class="form-hint">The recipient must have a DigiLocker account.</p>
-        {% if form.recipient.errors %}<p class="form-hint text-rose-400">{{ form.recipient.errors.0 }}</p>{% endif %}
+        {% if form.recipient_email.errors %}<p class="form-hint text-rose-400">{{ form.recipient_email.errors.0 }}</p>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="id_permission">Permission</label>
+        {{ form.permission }}
+        {% if form.permission.errors %}<p class="form-hint text-rose-400">{{ form.permission.errors.0 }}</p>{% endif %}
       </div>
       <div class="form-group">
         <label class="form-label" for="id_duration">Duration</label>
@@ -25,13 +37,13 @@
         {% if form.duration.errors %}<p class="form-hint text-rose-400">{{ form.duration.errors.0 }}</p>{% endif %}
       </div>
       <div class="form-group">
-        <label class="form-label" for="id_custom_duration">Custom hours (if "custom" selected)</label>
-        {{ form.custom_duration }}
-        <p class="form-hint">Number of hours until expiry.</p>
-        {% if form.custom_duration.errors %}<p class="form-hint text-rose-400">{{ form.custom_duration.errors.0 }}</p>{% endif %}
+        <label class="form-label" for="id_custom_expires_at">Custom expiry (if “Custom” selected)</label>
+        {{ form.custom_expires_at }}
+        <p class="form-hint">Choose the exact date and time access should end.</p>
+        {% if form.custom_expires_at.errors %}<p class="form-hint text-rose-400">{{ form.custom_expires_at.errors.0 }}</p>{% endif %}
       </div>
       <div class="form-group">
-        <label class="form-check block">
+        <label class="form-check block" for="id_one_time">
           {{ form.one_time }} <span class="ml-2 text-sm text-slate-600">One-time access (consumed after first use)</span>
         </label>
       </div>

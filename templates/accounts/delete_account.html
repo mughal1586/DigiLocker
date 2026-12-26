@@ -10,12 +10,18 @@
     </div>
     <h2 class="text-xl font-bold text-slate-100 mb-1">Delete account</h2>
     <p class="text-sm text-slate-400 mb-6">This permanently deletes your files and personal data. Audit records are retained for compliance. This cannot be undone.</p>
-    <form method="post" class="space-y-3">
+    <form method="post" class="space-y-3 text-left">
       {% csrf_token %}
+      {% include 'partials/form_nonfield_errors.html' %}
       <div class="form-group">
         <label class="form-label" for="id_password">Confirm current password</label>
         {{ form.password }}
         {% if form.password.errors %}<p class="form-hint text-rose-400">{{ form.password.errors.0 }}</p>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="id_confirm">Type DELETE to confirm</label>
+        {{ form.confirm }}
+        {% if form.confirm.errors %}<p class="form-hint text-rose-400">{{ form.confirm.errors.0 }}</p>{% endif %}
       </div>
       <button type="submit" class="btn btn-danger w-full">Delete my account</button>
     </form>
