@@ -5,17 +5,17 @@
 {% block content %}
 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
   <div>
-    <a href="{% if is_owner %}{% url 'lockers:detail' doc.locker.pk %}{% else %}{% url 'sharing:index' %}{% endif %}" class="text-[11px] font-bold text-brand-400 hover:text-brand-300 flex items-center gap-1 mb-1.5">
+    <a href="{% if is_owner %}{% url 'lockers:detail' doc.locker.pk %}{% else %}{% url 'sharing:index' %}{% endif %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 flex items-center gap-1 mb-1.5 shrink-0">
       <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Back
     </a>
-    <h1 class="text-3xl font-bold tracking-tight text-slate-100 leading-tight">{{ doc.original_name }}</h1>
-    <div class="flex items-center gap-3 mt-1.5">
+    <h1 class="font-display text-3xl font-bold tracking-tight text-slate-100 leading-tight">{{ doc.original_name }}</h1>
+    <div class="flex items-center gap-3 mt-1.5 flex-wrap">
       <span class="badge badge-outline">{{ doc.locker.get_category_display }}</span>
-      <span class="text-xs font-bold text-teal-400 bg-teal-500/10 px-2 py-0.5 rounded-full">Encrypted</span>
-      <span class="text-xs font-bold text-slate-500 bg-white/[0.04] px-2 py-0.5 rounded-full border border-white/10">{{ doc.size_bytes|filesizeformat }}</span>
+      <span class="text-[11px] font-bold text-teal-400 bg-teal-500/10 px-2 py-0.5 rounded-full">Encrypted</span>
+      <span class="text-[11px] font-bold text-slate-500 bg-white/[0.04] px-2 py-0.5 rounded-full border border-white/10">{{ doc.size_bytes|filesizeformat }}</span>
     </div>
   </div>
-  <div class="flex gap-3 flex-wrap">
+  <div class="flex gap-3 flex-wrap shrink-0">
     {% if can_preview %}<a href="{% url 'documents:preview' doc.pk %}" class="btn btn-ghost btn-sm px-3.5">Preview</a>{% endif %}
     {% if can_download %}<a href="{% url 'documents:download' doc.pk %}" class="btn btn-primary btn-sm px-4">Download</a>{% endif %}
     {% if can_edit %}<a href="{% url 'documents:edit' doc.pk %}" class="btn btn-ghost btn-sm px-3.5">Edit name</a>{% endif %}
@@ -23,8 +23,8 @@
   </div>
 </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-  <div class="lg:col-span-2 card overflow-hidden animate-fade-in">
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-7">
+  <div class="lg:col-span-2 card overflow-hidden animate-fade-in min-w-0">
     <div class="px-6 py-4 border-b border-white/[0.04] flex items-center justify-between gap-3">
       <div>
         <h2 class="font-semibold text-slate-100">Document details</h2>
@@ -34,44 +34,44 @@
     <div class="divide-y divide-white/[0.03]">
       <div class="px-6 py-4 flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-lg bg-slate-700/30 flex items-center justify-center text-slate-400">
+          <div class="w-9 h-9 rounded-lg bg-slate-700/30 flex items-center justify-center text-slate-400 shrink-0">
             <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="text-sm text-slate-200 font-medium">{{ doc.original_name }}</div>
             <div class="text-[11px] text-slate-500 mt-0.5">{{ doc.content_type|default:"application/octet-stream" }}</div>
           </div>
         </div>
-        <div class="text-right">
-          <div class="text-sm font-bold text-slate-100">{{ doc.size_bytes|filesizeformat }}</div>
+        <div class="text-right min-w-0">
+          <div class="text-sm font-bold text-slate-100 truncate">{{ doc.size_bytes|filesizeformat }}</div>
           <div class="text-[11px] text-slate-500">Size</div>
         </div>
       </div>
       <div class="px-6 py-4 flex items-center justify-between">
-        <div>
+        <div class="min-w-0">
           <div class="text-sm text-slate-200 font-medium">Locker</div>
-          <div class="text-[11px] text-slate-500 mt-0.5">{{ doc.locker.name }}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5 truncate">{{ doc.locker.name }}</div>
         </div>
-        <div class="text-right">
-          <div class="text-sm font-bold text-slate-100">{{ doc.uploaded_at|date:"M j, Y H:i" }}</div>
+        <div class="text-right min-w-0">
+          <div class="text-sm font-bold text-slate-100 truncate">{{ doc.uploaded_at|date:"M j, Y H:i" }}</div>
           <div class="text-[11px] text-slate-500">Uploaded</div>
         </div>
       </div>
       <div class="px-6 py-4 flex items-center justify-between">
-        <div>
+        <div class="min-w-0">
           <div class="text-sm text-slate-200 font-medium">Encryption</div>
           <div class="text-[11px] text-slate-500 mt-0.5">Fernet at rest</div>
         </div>
-        <div class="text-right">
-          <div class="text-xs font-bold text-teal-400 bg-teal-500/10 px-2 py-0.5 rounded-full">Verified</div>
+        <div class="text-right min-w-0">
+          <div class="text-[11px] font-bold text-teal-400 bg-teal-500/10 px-2 py-0.5 rounded-full">Verified</div>
           <div class="text-[11px] text-slate-500">SHA-256 integrity</div>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="space-y-6">
-    <div class="card overflow-hidden animate-fade-in" style="animation-delay: 100ms">
+  <div class="space-y-7">
+    <div class="card overflow-hidden animate-fade-in min-w-0">
       <div class="px-6 py-4 border-b border-white/[0.04]">
         <h2 class="font-semibold text-slate-100">Sharing &amp; access</h2>
         <p class="text-[11px] text-slate-500 mt-0.5">Grant controlled access to other users</p>
@@ -85,7 +85,7 @@
       </div>
     </div>
 
-    <div class="card overflow-hidden animate-fade-in" style="animation-delay: 150ms">
+    <div class="card overflow-hidden animate-fade-in min-w-0">
       <div class="px-6 py-4 border-b border-white/[0.04]">
         <h2 class="font-semibold text-slate-100">Temporary access</h2>
         <p class="text-[11px] text-slate-500 mt-0.5">Time-limited, one-time access grants</p>
@@ -95,7 +95,7 @@
       </div>
     </div>
 
-    <div class="card overflow-hidden animate-fade-in" style="animation-delay: 200ms">
+    <div class="card overflow-hidden animate-fade-in min-w-0">
       <div class="px-6 py-4 border-b border-white/[0.04]">
         <h2 class="font-semibold text-slate-100">Actions</h2>
         <p class="text-[11px] text-slate-500 mt-0.5">Manage this document</p>

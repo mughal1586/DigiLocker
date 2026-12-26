@@ -3,8 +3,8 @@
 {% block page_title %}Two-factor authentication{% endblock %}
 {% block page_subtitle %}Enter the code from your authenticator app{% endblock %}
 {% block content %}
-<div class="max-w-md mx-auto animate-slide-up">
-  <div class="card p-7">
+<div class="w-full max-w-md mx-auto">
+  <div class="card p-7 sm:p-9 shadow-2xl shadow-black/30">
     <form method="post" class="space-y-5">
       {% csrf_token %}
       <div class="form-group">
@@ -13,7 +13,7 @@
         <p class="form-hint">6-digit code from Google Authenticator, Authy, or similar.</p>
         {% if form.code.errors %}<p class="form-hint text-rose-400">{{ form.code.errors.0 }}</p>{% endif %}
       </div>
-      <button type="submit" class="btn btn-primary w-full">Verify &amp; sign in</button>
+      <button type="submit" class="btn btn-primary w-full !py-3">Verify &amp; sign in</button>
     </form>
   </div>
 </div>

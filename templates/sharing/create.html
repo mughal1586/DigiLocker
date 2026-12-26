@@ -3,8 +3,8 @@
 {% block page_title %}Share document{% endblock %}
 {% block page_subtitle %}Grant controlled access to another user{% endblock %}
 {% block content %}
-<div class="max-w-lg mx-auto animate-slide-up">
-  <div class="card p-7">
+<div class="w-full max-w-lg mx-auto">
+  <div class="card p-7 sm:p-9 shadow-2xl shadow-black/30">
     <form method="post" class="space-y-5">
       {% csrf_token %}
       <div class="form-group">
@@ -21,7 +21,7 @@
       <div class="form-group">
         <label class="form-label" for="id_permission">Permission</label>
         {{ form.permission }}
-        <p class="form-hint">View <span class="text-xs text-slate-400">→</span> Download <span class="text-xs text-slate-400">→</span> Edit <span class="text-xs text-slate-400">→</span> Re-share</p>
+        <p class="form-hint">View <span class="text-[10px] text-slate-400">→</span> Download <span class="text-[10px] text-slate-400">→</span> Edit <span class="text-[10px] text-slate-400">→</span> Re-share</p>
         {% if form.permission.errors %}<p class="form-hint text-rose-400">{{ form.permission.errors.0 }}</p>{% endif %}
       </div>
       <div class="form-group">

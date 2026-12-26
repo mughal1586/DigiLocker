@@ -3,8 +3,8 @@
 {% block page_title %}Trash{% endblock %}
 {% block page_subtitle %}Soft-deleted documents. Restore within {{ recovery_days }} days{% endblock %}
 {% block content %}
-<div class="max-w-3xl mx-auto animate-slide-up">
-  <h1 class="text-3xl font-bold tracking-tight text-slate-100 mb-1">Trash</h1>
+<div class="w-full max-w-3xl mx-auto animate-slide-up">
+  <h1 class="font-display text-3xl font-bold tracking-tight text-slate-100 mb-1">Trash</h1>
   <p class="muted text-sm mb-7">Soft-deleted documents can be restored within {{ recovery_days }} days of deletion.</p>
 
   {% if documents %}
@@ -22,14 +22,14 @@
         <tbody class="divide-y divide-white/[0.03]">
         {% for doc in documents %}
           <tr class="group">
-            <td class="px-6 py-4">
+            <td class="px-6 py-4 min-w-0">
               <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-lg bg-slate-700/30 flex items-center justify-center text-slate-400">
+                <div class="w-8 h-8 rounded-lg bg-slate-700/30 flex items-center justify-center text-slate-400 shrink-0">
                   <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                 </div>
                 <div class="min-w-0">
                   <div class="text-sm text-slate-200 font-medium truncate">{{ doc.original_name }}</div>
-                  <div class="text-[11px] text-slate-500 mt-0.5">{{ doc.locker.name }}</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5 truncate">{{ doc.locker.name }}</div>
                 </div>
               </div>
             </td>

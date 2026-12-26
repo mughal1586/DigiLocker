@@ -3,8 +3,8 @@
 {% block page_title %}New locker{% endblock %}
 {% block page_subtitle %}Create a secure locker to organize your documents{% endblock %}
 {% block content %}
-<div class="max-w-xl mx-auto animate-slide-up">
-  <div class="card p-7">
+<div class="w-full max-w-xl mx-auto">
+  <div class="card p-7 sm:p-9 shadow-2xl shadow-black/30">
     <form method="post" class="space-y-5">
       {% csrf_token %}
       <div class="form-group">

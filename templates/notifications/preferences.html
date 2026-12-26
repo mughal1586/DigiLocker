@@ -3,13 +3,13 @@
 {% block page_title %}Notification preferences{% endblock %}
 {% block page_subtitle %}Choose which non-essential notifications you receive{% endblock %}
 {% block content %}
-<div class="max-w-lg mx-auto animate-slide-up">
-  <div class="card p-7">
+<div class="w-full max-w-lg mx-auto">
+  <div class="card p-7 sm:p-9 shadow-2xl shadow-black/30">
     <form method="post" class="space-y-6">
       {% csrf_token %}
       <div class="space-y-5">
         {% for field in form %}
-        <div class="flex items-start gap-3 p-4 rounded-xl bg-white/[0.02] border border-white/[0.04] group">
+        <div class="flex items-start gap-3 p-4 rounded-lg bg-white/[0.02] border border-white/[0.04] group">
           <div class="pt-0.5">{{ field }}</div>
           <div class="flex-1 min-w-0">
             <label class="text-sm font-semibold text-slate-100 block" for="{{ field.id_for_label }}">{{ field.label }}</label>

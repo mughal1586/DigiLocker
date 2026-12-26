@@ -5,8 +5,8 @@
 {% block content %}
 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
   <div>
-    <p class="text-xs font-semibold text-teal-400 uppercase tracking-wider mb-1.5">Welcome back</p>
-    <h1 class="text-3xl font-bold tracking-tight text-slate-100 leading-tight">{{ user.get_full_name|default:user.username }}</h1>
+    <p class="text-[10px] font-semibold text-teal-400 uppercase tracking-wider mb-1.5">Welcome back</p>
+    <h1 class="font-display text-3xl font-bold tracking-tight text-slate-100 leading-tight">{{ user.get_full_name|default:user.username }}</h1>
     <p class="muted text-sm mt-1.5 max-w-sm">Your secure workspace overview. Manage lockers, documents, and shared access from one place.</p>
   </div>
   <div class="flex gap-3 flex-wrap">
@@ -15,61 +15,61 @@
   </div>
 </div>
 
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-7">
-  <a href="{% url 'lockers:index' %}" class="card p-5 group hover:border-brand-400/50 transition-all">
-    <div class="flex items-center justify-between mb-2">
-      <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Lockers</div>
-      <div class="w-8 h-8 rounded-xl bg-brand-500/10 text-brand-400 flex items-center justify-center group-hover:bg-brand-500/20 transition-colors">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-7">
+  <a href="{% url 'lockers:index' %}" class="card p-5 group hover:border-brand-400/50 transition-colors">
+    <div class="flex items-center justify-between mb-3">
+      <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Lockers</div>
+      <div class="w-9 h-9 rounded-xl bg-brand-500/10 text-brand-400 flex items-center justify-center group-hover:bg-brand-500/20 transition-colors">
         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>
       </div>
     </div>
     <div class="text-3xl font-bold text-slate-100 mt-1">{{ lockers_count }}</div>
-    <div class="text-[11px] muted mt-2 font-medium">Active lockers</div>
+    <div class="text-[10px] muted mt-2 font-medium">Active lockers</div>
   </a>
-  <a href="{% url 'documents:index' %}" class="card p-5 group hover:border-brand-400/50 transition-all">
-    <div class="flex items-center justify-between mb-2">
-      <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Documents</div>
-      <div class="w-8 h-8 rounded-xl bg-brand-500/10 text-brand-400 flex items-center justify-center group-hover:bg-brand-500/20 transition-colors">
+  <a href="{% url 'documents:index' %}" class="card p-5 group hover:border-brand-400/50 transition-colors">
+    <div class="flex items-center justify-between mb-3">
+      <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Documents</div>
+      <div class="w-9 h-9 rounded-xl bg-brand-500/10 text-brand-400 flex items-center justify-center group-hover:bg-brand-500/20 transition-colors">
         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
       </div>
     </div>
     <div class="text-3xl font-bold text-slate-100 mt-1">{{ documents_count }}</div>
-    <div class="text-[11px] muted mt-2 font-medium">Encrypted at rest</div>
+    <div class="text-[10px] muted mt-2 font-medium">Encrypted at rest</div>
   </a>
-  <a href="{% url 'sharing:index' %}" class="card p-5 group hover:border-brand-400/50 transition-all">
-    <div class="flex items-center justify-between mb-2">
-      <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Shared by me</div>
-      <div class="w-8 h-8 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center group-hover:bg-indigo-500/20 transition-colors">
+  <a href="{% url 'sharing:index' %}" class="card p-5 group hover:border-brand-400/50 transition-colors">
+    <div class="flex items-center justify-between mb-3">
+      <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Shared by me</div>
+      <div class="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center group-hover:bg-indigo-500/20 transition-colors">
         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
       </div>
     </div>
     <div class="text-3xl font-bold text-slate-100 mt-1">{{ shared_by_me_count }}</div>
-    <div class="text-[11px] muted mt-2 font-medium">Active shares</div>
+    <div class="text-[10px] muted mt-2 font-medium">Active shares</div>
   </a>
-  <a href="{% url 'sharing:index' %}" class="card p-5 group hover:border-brand-400/50 transition-all">
-    <div class="flex items-center justify-between mb-2">
-      <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Shared with me</div>
-      <div class="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center group-hover:bg-purple-500/20 transition-colors">
+  <a href="{% url 'sharing:index' %}" class="card p-5 group hover:border-brand-400/50 transition-colors">
+    <div class="flex items-center justify-between mb-3">
+      <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Shared with me</div>
+      <div class="w-9 h-9 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center group-hover:bg-purple-500/20 transition-colors">
         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
       </div>
     </div>
     <div class="text-3xl font-bold text-slate-100 mt-1">{{ shared_with_me_count }}</div>
-    <div class="text-[11px] muted mt-2 font-medium">Shares &amp; grants</div>
+    <div class="text-[10px] muted mt-2 font-medium">Shares &amp; grants</div>
   </a>
 </div>
 
-<div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
-  <div class="xl:col-span-2 space-y-6">
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-7">
+  <div class="lg:col-span-2 space-y-7">
     <div class="card overflow-hidden animate-fade-in">
       <div class="px-6 py-4 border-b border-white/[0.04] flex items-center justify-between gap-3">
         <div>
           <h2 class="font-semibold text-slate-100">Recent activity</h2>
           <p class="text-[11px] text-slate-500 mt-0.5">From your protected audit records</p>
         </div>
-        <a href="{% url 'audit:index' %}" class="text-[11px] font-bold text-brand-400 hover:text-brand-300 flex items-center gap-1">View audit log <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="9" y1="12" x2="17" y2="12"/><line x1="17" y1="12" x2="14" y2="15"/><line x1="17" y1="12" x2="14" y2="9"/></svg></a>
+        <a href="{% url 'audit:index' %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 flex items-center gap-1">View audit log <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="9" y1="12" x2="17" y2="12"/><line x1="17" y1="12" x2="14" y2="15"/><line x1="17" y1="12" x2="14" y2="9"/></svg></a>
       </div>
-      {% if recent_activity %}
       <div class="divide-y divide-white/[0.04]">
+        {% if recent_activity %}
         {% for e in recent_activity %}
         <div class="px-6 py-3.5 flex items-center justify-between gap-4 group">
           <div class="min-w-0 flex items-center gap-3">
@@ -78,32 +78,32 @@
             </div>
             <div class="min-w-0">
               <div class="text-sm text-slate-200 font-medium truncate">{{ e.action }}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">{{ e.actor.email|default:"system" }}{% if e.target_type %} · {{ e.target_type }} #{{ e.target_id }}{% endif %}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 truncate">{{ e.actor.email|default:"system" }}{% if e.target_type %} · {{ e.target_type }} #{{ e.target_id }}{% endif %}</div>
             </div>
           </div>
-          <div class="text-[11px] text-slate-500 whitespace-nowrap font-medium">{{ e.created_at|date:"M j, H:i" }}</div>
+          <div class="text-[11px] text-slate-500 font-medium whitespace-nowrap">{{ e.created_at|date:"M j, H:i" }}</div>
         </div>
         {% endfor %}
-      </div>
-      {% else %}
-      <div class="p-10 text-center">
-        <div class="w-12 h-12 rounded-full bg-white/[0.03] text-slate-500 flex items-center justify-center mx-auto mb-4">
-          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/></svg>
+        {% else %}
+        <div class="p-10 text-center">
+          <div class="w-12 h-12 rounded-full bg-white/[0.03] text-slate-500 flex items-center justify-center mx-auto mb-4">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/></svg>
+          </div>
+          <p class="text-sm text-slate-200 font-medium">No activity yet</p>
+          <p class="muted text-sm mt-1.5">Upload a document or create a locker to get started.</p>
         </div>
-        <p class="text-sm text-slate-200 font-medium">No activity yet</p>
-        <p class="muted text-sm mt-1.5">Upload a document or create a locker to get started.</p>
+        {% endif %}
       </div>
-      {% endif %}
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div class="card overflow-hidden animate-fade-in" style="animation-delay: 100ms">
-        <div class="px-6 py-4 border-b border-white/[0.04] flex items-center justify-between">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-7">
+      <div class="card overflow-hidden animate-fade-in">
+        <div class="px-6 py-4 border-b border-white/[0.04] flex items-center justify-between gap-3">
           <div>
             <h2 class="font-semibold text-slate-100">Shared by me</h2>
             <p class="text-[11px] text-slate-500 mt-0.5">Items you granted access to</p>
           </div>
-          <a href="{% url 'sharing:index' %}" class="text-[11px] font-bold text-brand-400 hover:text-brand-300">Manage</a>
+          <a href="{% url 'sharing:index' %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300">Manage</a>
         </div>
         {% if given_active %}
         <div class="divide-y divide-white/[0.04]">
@@ -111,24 +111,24 @@
           <div class="px-6 py-3.5 flex items-center justify-between gap-3">
             <div class="min-w-0">
               <div class="text-sm text-slate-200 font-medium truncate">{% if s.document %}{{ s.document.original_name }}{% else %}{{ s.locker.name }} (locker){% endif %}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">To {{ s.recipient.email }} · {{ s.get_permission_display }}{% if s.expires_at %} · expires {{ s.expires_at|date:"M j, H:i" }}{% endif %}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 truncate">To {{ s.recipient.email }} · {{ s.get_permission_display }}{% if s.expires_at %} · expires {{ s.expires_at|date:"M j, H:i" }}{% endif %}</div>
             </div>
             <span class="badge badge-outline">{{ s.get_permission_display }}</span>
           </div>
           {% endfor %}
         </div>
         {% else %}
-        <div class="p-8 text-center"><p class="text-sm text-slate-500 font-medium">Nothing shared yet.</p></div>
+        <div class="p-7 text-center"><p class="text-sm text-slate-500 font-medium">Nothing shared yet.</p></div>
         {% endif %}
       </div>
 
-      <div class="card overflow-hidden animate-fade-in" style="animation-delay: 150ms">
-        <div class="px-6 py-4 border-b border-white/[0.04] flex items-center justify-between">
+      <div class="card overflow-hidden animate-fade-in">
+        <div class="px-6 py-4 border-b border-white/[0.04] flex items-center justify-between gap-3">
           <div>
             <h2 class="font-semibold text-slate-100">Shared with me</h2>
             <p class="text-[11px] text-slate-500 mt-0.5">Active items others shared</p>
           </div>
-          <a href="{% url 'sharing:index' %}" class="text-[11px] font-bold text-brand-400 hover:text-brand-300">Open</a>
+          <a href="{% url 'sharing:index' %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300">Open</a>
         </div>
         {% if received_active or received_temp_active %}
         <div class="divide-y divide-white/[0.04]">
@@ -136,31 +136,31 @@
           <div class="px-6 py-3.5 flex items-center justify-between gap-3">
             <div class="min-w-0">
               <div class="text-sm text-slate-200 font-medium truncate">{% if s.document %}{{ s.document.original_name }}{% else %}{{ s.locker.name }} (locker){% endif %}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">From {{ s.owner.email }} · {{ s.get_permission_display }}{% if s.expires_at %} · expires {{ s.expires_at|date:"M j, H:i" }}{% endif %}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 truncate">From {{ s.owner.email }} · {{ s.get_permission_display }}{% if s.expires_at %} · expires {{ s.expires_at|date:"M j, H:i" }}{% endif %}</div>
             </div>
-            <a href="{{ s.open_url }}" class="text-xs font-bold text-brand-400 hover:text-brand-300 shrink-0">Open</a>
+            <a href="{{ s.open_url }}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 shrink-0">Open</a>
           </div>
           {% endfor %}
           {% for g in received_temp_active %}
           <div class="px-6 py-3.5 flex items-center justify-between gap-3">
             <div class="min-w-0">
               <div class="text-sm text-slate-200 font-medium truncate">{% if g.document %}{{ g.document.original_name }}{% else %}{{ g.locker.name }} (locker){% endif %}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">From {{ g.owner.email }} · temporary{% if g.one_time %} · one-time{% endif %} · expires {{ g.expires_at|date:"M j, H:i" }}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 truncate">From {{ g.owner.email }} · temporary{% if g.one_time %} · one-time{% endif %} · expires {{ g.expires_at|date:"M j, H:i" }}</div>
             </div>
-            {% if g.document_id %}<a href="{% url 'documents:detail' g.document.pk %}" class="text-xs font-bold text-brand-400 hover:text-brand-300 shrink-0">Open</a>{% else %}<a href="{% url 'lockers:shared_detail' g.locker.pk %}" class="text-xs font-bold text-brand-400 hover:text-brand-300 shrink-0">Open</a>{% endif %}
+            {% if g.document_id %}<a href="{% url 'documents:detail' g.document.pk %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 shrink-0">Open</a>{% else %}<a href="{% url 'lockers:shared_detail' g.locker.pk %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 shrink-0">Open</a>{% endif %}
           </div>
           {% endfor %}
         </div>
         {% else %}
-        <div class="p-8 text-center"><p class="text-sm text-slate-500 font-medium">No shared items.</p></div>
+        <div class="p-7 text-center"><p class="text-sm text-slate-500 font-medium">No shared items.</p></div>
         {% endif %}
       </div>
     </div>
   </div>
 
-  <div class="space-y-6">
-    <div class="card overflow-hidden animate-fade-in" style="animation-delay: 200ms">
-      <div class="px-6 py-4 border-b border-white/[0.04] flex items-center justify-between">
+  <div class="space-y-7">
+    <div class="card overflow-hidden animate-fade-in">
+      <div class="px-6 py-4 border-b border-white/[0.04] flex items-center justify-between gap-3">
         <div class="flex items-center gap-2">
           <div class="w-7 h-7 rounded-full bg-rose-500/10 text-rose-400 flex items-center justify-center">
             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12.01" y2="8"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
@@ -170,7 +170,7 @@
             <p class="text-[11px] text-slate-500 mt-0.5">Important account events</p>
           </div>
         </div>
-        <a href="{% url 'notifications:index' %}" class="text-[11px] font-bold text-brand-400 hover:text-brand-300">All notifications</a>
+        <a href="{% url 'notifications:index' %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300">All notifications</a>
       </div>
       {% if security_alerts %}
       <div class="divide-y divide-white/[0.04]">
@@ -189,13 +189,13 @@
         {% endfor %}
       </div>
       {% else %}
-      <div class="p-8 text-center"><p class="text-sm text-slate-500 font-medium">No security alerts.</p></div>
+      <div class="p-7 text-center"><p class="text-sm text-slate-500 font-medium">No security alerts.</p></div>
       {% endif %}
     </div>
 
-    <div class="space-y-6">
-      <div class="card overflow-hidden animate-fade-in" style="animation-delay: 250ms">
-        <div class="px-6 py-4 border-b border-white/[0.04] flex items-center justify-between">
+    <div class="space-y-7">
+      <div class="card overflow-hidden animate-fade-in">
+        <div class="px-6 py-4 border-b border-white/[0.04] flex items-center justify-between gap-3">
           <div>
             <h2 class="font-semibold text-slate-100">Unread notifications</h2>
             <p class="text-[11px] text-slate-500 mt-0.5">You have {{ unread_notifications_count }} unread</p>
@@ -211,12 +211,12 @@
           {% endfor %}
         </div>
         {% else %}
-        <div class="p-8 text-center"><p class="text-sm text-slate-500 font-medium">You're all caught up.</p></div>
+        <div class="p-7 text-center"><p class="text-sm text-slate-500 font-medium">You're all caught up.</p></div>
         {% endif %}
       </div>
 
-      <div class="card overflow-hidden animate-fade-in" style="animation-delay: 300ms">
-        <div class="px-6 py-4 border-b border-white/[0.04] flex items-center justify-between">
+      <div class="card overflow-hidden animate-fade-in">
+        <div class="px-6 py-4 border-b border-white/[0.04] flex items-center justify-between gap-3">
           <div>
             <h2 class="font-semibold text-slate-100">Expiring soon</h2>
             <p class="text-[11px] text-slate-500 mt-0.5">Shares, temporary access, and links about to expire</p>
@@ -229,7 +229,7 @@
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <div class="text-sm text-slate-200 font-medium">{{ item.label }}</div>
-                <div class="text-xs text-amber-400 font-bold mt-0.5">Expires {{ item.expires_at|date:"M j, Y H:i" }}</div>
+                <div class="text-[11px] text-amber-400 font-bold mt-0.5">Expires {{ item.expires_at|date:"M j, Y H:i" }}</div>
               </div>
               <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="9" y1="12" x2="17" y2="12"/><line x1="17" y1="12" x2="14" y2="15"/><line x1="17" y1="12" x2="14" y2="9"/></svg>
             </div>
@@ -237,7 +237,7 @@
           {% endfor %}
         </div>
         {% else %}
-        <div class="p-8 text-center"><p class="text-sm text-slate-500 font-medium">Nothing expiring soon.</p></div>
+        <div class="p-7 text-center"><p class="text-sm text-slate-500 font-medium">Nothing expiring soon.</p></div>
         {% endif %}
       </div>
     </div>

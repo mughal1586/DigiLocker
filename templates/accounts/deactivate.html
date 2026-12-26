@@ -3,8 +3,8 @@
 {% block page_title %}Deactivate your account{% endblock %}
 {% block page_subtitle %}Deactivation blocks sign-in until you reactivate{% endblock %}
 {% block content %}
-<div class="max-w-md mx-auto animate-slide-up">
-  <div class="card p-7 text-center">
+<div class="w-full max-w-md mx-auto">
+  <div class="card p-7 sm:p-9 text-center shadow-2xl shadow-black/30">
     <div class="w-12 h-12 rounded-full bg-amber-500/10 text-amber-400 flex items-center justify-center mx-auto mb-4">
       <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12.01" y2="8"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
     </div>
@@ -19,7 +19,7 @@
       </div>
       <button type="submit" class="btn btn-danger w-full">Deactivate account</button>
     </form>
-    <p class="mt-5 text-[11px] text-slate-500">Permanently remove your data instead? <a href="{% url 'accounts:delete_account' %}" class="font-bold text-rose-400 hover:text-rose-300 transition-colors">Delete account</a></p>
+    <p class="mt-5 text-[11px] text-slate-500">Permanently remove your data instead? <a href="{% url 'accounts:delete_account' %}" class="font-semibold text-rose-400 hover:text-rose-300 transition-colors">Delete account</a></p>
   </div>
 </div>
 {% endblock %}

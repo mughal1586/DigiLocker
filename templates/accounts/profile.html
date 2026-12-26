@@ -3,15 +3,15 @@
 {% block page_title %}Profile &amp; security{% endblock %}
 {% block page_subtitle %}Manage your account settings and active sessions{% endblock %}
 {% block content %}
-<div class="max-w-3xl mx-auto animate-slide-up">
-  <div class="grid grid-cols-1 lg:grid-cols-4 gap-7">
-    <aside class="lg:col-span-1 space-y-3">
+<div class="max-w-4xl mx-auto animate-slide-up">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-7">
+    <aside class="lg:col-span-3 space-y-3">
       <div class="card p-5">
         <div class="flex items-center gap-3 px-1 mb-5 pb-4 border-b border-white/[0.04]">
           <div class="avatar">{{ user.username|slice:":2"|upper }}</div>
           <div class="min-w-0">
             <div class="text-sm font-semibold text-slate-100 truncate">{{ user.get_full_name|default:user.username }}</div>
-            <div class="text-[11px] text-slate-500 truncate">{{ user.email }}</div>
+            <div class="text-[10px] text-slate-500 truncate">{{ user.email }}</div>
           </div>
         </div>
         <nav class="space-y-1">
@@ -24,7 +24,7 @@
       </div>
     </aside>
 
-    <div class="lg:col-span-3 space-y-7">
+    <div class="lg:col-span-9 space-y-7">
       <form method="post" id="profile-form" class="card p-6 space-y-6">
         {% csrf_token %}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -68,14 +68,14 @@
           </div>
         </div>
         <div class="space-y-4">
-          <div class="flex items-center justify-between gap-4 p-4 rounded-xl bg-white/[0.02] border border-white/[0.04]">
+          <div class="flex items-center justify-between gap-4 p-4 rounded-lg bg-white/[0.02] border border-white/[0.04]">
             <div>
               <div class="font-semibold text-slate-100">Password</div>
               <div class="text-[11px] text-slate-500 mt-0.5">Hashed with Argon2. Change it regularly.</div>
             </div>
-            <a href="{% url 'accounts:password_change' %}" class="text-xs font-bold text-brand-400 hover:text-brand-300">Change password</a>
+            <a href="{% url 'accounts:password_change' %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300">Change password</a>
           </div>
-          <div class="flex items-center justify-between gap-4 p-4 rounded-xl bg-white/[0.02] border border-white/[0.04]">
+          <div class="flex items-center justify-between gap-4 p-4 rounded-lg bg-white/[0.02] border border-white/[0.04]">
             <div>
               <div class="font-semibold text-slate-100">Multi-factor authentication (TOTP)</div>
               <div class="text-[11px] text-slate-500 mt-0.5">{% if user.mfa_enabled %}Enabled. You will be asked for a code when signing in.{% else %}Add an extra verification step using an authenticator app.{% endif %}</div>
@@ -83,14 +83,14 @@
             {% if user.mfa_enabled %}
             <form method="post" action="{% url 'accounts:mfa_disable' %}" class="flex items-center gap-2">
               {% csrf_token %}
-              <input type="password" name="password" required placeholder="Current password" autocomplete="current-password" class="input text-sm w-48" style="padding:6px 10px">
+              <input type="password" name="password" required placeholder="Current password" autocomplete="current-password" class="input text-sm" style="min-width:140px">
               <button class="btn btn-ghost btn-sm px-3">Disable</button>
             </form>
             {% else %}
             <a href="{% url 'accounts:mfa_setup' %}" class="btn btn-ghost btn-sm px-4">Set up MFA</a>
             {% endif %}
           </div>
-          <div class="flex items-center justify-between gap-4 p-4 rounded-xl bg-white/[0.02] border border-white/[0.04]">
+          <div class="flex items-center justify-between gap-4 p-4 rounded-lg bg-white/[0.02] border border-white/[0.04]">
             <div>
               <div class="font-semibold text-slate-100">Active sessions</div>
               <div class="text-[11px] text-slate-500 mt-0.5">Signed-in devices you can revoke individually.</div>
@@ -108,7 +108,7 @@
                   <div class="text-[11px] text-slate-500 mt-0.5">Expires {{ s.expire_date|date:"M j, Y H:i" }}{% if s.is_current %} · This device{% endif %}</div>
                 </div>
               </div>
-              <form method="post" action="{% url 'accounts:revoke_session' s.key %}">{% csrf_token %}<button class="text-xs text-rose-400 hover:text-rose-300 font-medium">Sign out</button></form>
+              <form method="post" action="{% url 'accounts:revoke_session' s.key %}">{% csrf_token %}<button class="text-[11px] text-rose-400 hover:text-rose-300 font-medium">Sign out</button></form>
             </div>
             {% endfor %}
           </div>

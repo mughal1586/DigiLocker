@@ -3,10 +3,10 @@
 {% block page_title %}Shared document{% endblock %}
 {% block page_subtitle %}{{ document.original_name }}{% endblock %}
 {% block content %}
-<div class="max-w-md mx-auto animate-slide-up">
-  <div class="card p-7 text-center">
-    <div class="w-14 h-14 rounded-2xl bg-brand-500/10 text-brand-400 flex items-center justify-center mx-auto mb-5">
-      <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/><line x1="8" y1="3" x2="8" y2="21"/></svg>
+<div class="w-full max-w-md mx-auto">
+  <div class="card p-7 sm:p-9 text-center shadow-2xl shadow-black/30">
+    <div class="w-14 h-14 rounded-2xl bg-brand-500/10 border border-brand-500/20 text-brand-400 flex items-center justify-center mx-auto mb-5">
+      <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/><line x1="8" y1="3" x2="8" y2="21"/></svg>
     </div>
     <h2 class="text-xl font-bold text-slate-100 mb-1">{{ document.original_name }}</h2>
     <p class="text-sm text-slate-400 mb-6">Shared publicly via secure link. This document is encrypted at rest.</p>

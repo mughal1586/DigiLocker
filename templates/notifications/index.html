@@ -5,7 +5,7 @@
 {% block content %}
 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
   <div>
-    <h1 class="text-3xl font-bold tracking-tight text-slate-100 leading-tight">Notifications</h1>
+    <h1 class="font-display text-3xl font-bold tracking-tight text-slate-100 leading-tight">Notifications</h1>
     <p class="muted text-sm mt-1.5 max-w-sm">Security alerts, new-device logins, and document activity.</p>
   </div>
   <div class="flex gap-3 flex-wrap">
@@ -13,8 +13,8 @@
   </div>
 </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-  <div class="lg:col-span-2 space-y-6">
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-7">
+  <div class="lg:col-span-2 space-y-7">
     <div class="card overflow-hidden animate-fade-in">
       <div class="px-6 py-4 border-b border-white/[0.04] flex items-center justify-between gap-3">
         <div>
@@ -22,7 +22,7 @@
           <p class="text-[11px] text-slate-500 mt-0.5">Recent activity across your account</p>
         </div>
         {% if notifications %}
-        <form method="post" action="{% url 'notifications:mark_all_read' %}" class="ml-auto">{% csrf_token %}<button class="text-[11px] font-bold text-brand-400 hover:text-brand-300">Mark all read</button></form>
+        <form method="post" action="{% url 'notifications:mark_all_read' %}" class="ml-auto">{% csrf_token %}<button class="text-[11px] font-bold text-teal-400 hover:text-teal-300">Mark all read</button></form>
         {% endif %}
       </div>
       {% if notifications %}
@@ -43,18 +43,18 @@
               </div>
             </div>
           </div>
-          {% if not n.is_read and n.link %}<a href="{{ n.link }}" class="text-[11px] font-bold text-brand-400 hover:text-brand-300 shrink-0">View</a>{% endif %}
+          {% if not n.is_read and n.link %}<a href="{{ n.link }}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 shrink-0">View</a>{% endif %}
         </div>
         {% endfor %}
       </div>
       {% else %}
-      <div class="p-10 text-center"><p class="text-sm text-slate-500 font-medium">No notifications.</p></div>
+      <div class="p-7 text-center"><p class="text-sm text-slate-500 font-medium">No notifications.</p></div>
       {% endif %}
     </div>
   </div>
 
-  <div class="space-y-6">
-    <div class="card p-6 animate-fade-in" style="animation-delay: 100ms">
+  <div class="space-y-7">
+    <div class="card p-6 animate-fade-in">
       <h2 class="font-semibold text-slate-100 mb-3">About notifications</h2>
       <ul class="space-y-3 text-sm text-slate-400">
         <li class="flex items-start gap-2"><span class="text-brand-400 mt-0.5">•</span> Security emails are only sent to verified addresses.</li>

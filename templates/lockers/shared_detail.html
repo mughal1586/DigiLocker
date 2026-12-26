@@ -5,11 +5,11 @@
 {% block content %}
 <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-7 animate-slide-up">
   <div>
-    <a href="{% url 'sharing:index' %}" class="text-[11px] font-bold text-brand-400 hover:text-brand-300 flex items-center gap-1 mb-1.5">
+    <a href="{% url 'sharing:index' %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 flex items-center gap-1 mb-1.5 shrink-0">
       <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Back to sharing
     </a>
     <div class="flex items-center gap-2 flex-wrap mt-2">
-      <h1 class="text-3xl font-bold tracking-tight text-slate-100">{{ locker.name }}</h1>
+      <h1 class="font-display text-3xl font-bold tracking-tight text-slate-100">{{ locker.name }}</h1>
       <span class="badge badge-outline">{{ locker.get_category_display }}</span>
       <span class="badge badge-brand">Shared with you · {{ permission }}</span>
     </div>
@@ -22,7 +22,7 @@
   </div>
 </div>
 
-<div class="card overflow-hidden animate-fade-in">
+<div class="card overflow-hidden animate-fade-in min-w-0">
   <div class="px-6 py-4 border-b border-white/[0.04]">
     <h2 class="font-semibold text-slate-100">Documents</h2>
     <p class="text-[11px] text-slate-500 mt-0.5">Access to each document is checked on every request against the permissions granted to you.</p>
@@ -42,7 +42,7 @@
       <tbody class="divide-y divide-white/[0.03]">
       {% for doc, can_download in documents %}
         <tr class="group">
-          <td class="px-6 py-4">
+          <td class="px-6 py-4 min-w-0">
             <div class="text-sm text-slate-200 font-medium truncate"><a class="hover:text-brand-400 transition-colors" href="{% url 'documents:detail' doc.pk %}">{{ doc.original_name }}</a></div>
           </td>
           <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right">{{ doc.content_type|default:"-" }}</td>

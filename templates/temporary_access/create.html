@@ -3,8 +3,8 @@
 {% block page_title %}Create temporary access{% endblock %}
 {% block page_subtitle %}Time-limited access to a document{% endblock %}
 {% block content %}
-<div class="max-w-lg mx-auto animate-slide-up">
-  <div class="card p-7">
+<div class="w-full max-w-lg mx-auto">
+  <div class="card p-7 sm:p-9 shadow-2xl shadow-black/30">
     <form method="post" class="space-y-5">
       {% csrf_token %}
       <div class="form-group">
@@ -31,7 +31,7 @@
         {% if form.custom_duration.errors %}<p class="form-hint text-rose-400">{{ form.custom_duration.errors.0 }}</p>{% endif %}
       </div>
       <div class="form-group">
-        <label class="form-check" class="block">
+        <label class="form-check block">
           {{ form.one_time }} <span class="ml-2 text-sm text-slate-600">One-time access (consumed after first use)</span>
         </label>
       </div>

@@ -5,7 +5,7 @@
 {% block content %}
 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
   <div>
-    <h1 class="text-3xl font-bold tracking-tight text-slate-100 leading-tight">Documents</h1>
+    <h1 class="font-display text-3xl font-bold tracking-tight text-slate-100 leading-tight">Documents</h1>
     <p class="muted text-sm mt-1.5 max-w-sm">Encrypted at rest with SHA-256 integrity checks on every preview and download.</p>
   </div>
   <div class="flex gap-3 flex-wrap">
@@ -14,10 +14,10 @@
   </div>
 </div>
 
-<form method="get" class="card p-5 mb-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end sm:items-center animate-fade-in">
+<form method="get" class="card p-5 mb-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end sm:items-center animate-fade-in">
   <div class="lg:col-span-2 relative flex-1 min-w-0">
     <label class="form-label" for="q">Search</label>
-    <div class="absolute left-3 top-9 flex items-center text-slate-400">
+    <div class="absolute left-3 top-9 flex items-center text-slate-400 shrink-0">
       <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     </div>
     <input class="input pl-9" type="search" name="q" id="q" value="{{ q }}" placeholder="File or locker name…">
@@ -48,13 +48,13 @@
     <label class="form-label" for="date_to">To</label>
     <input class="input" type="date" name="date_to" id="date_to" value="{{ date_to }}">
   </div>
-  <div class="lg:col-span-5 flex gap-3">
-    <button class="btn btn-primary btn-sm px-4 whitespace-nowrap" type="submit">Apply filters</button>
-    {% if q or file_type or locker_category or date_from or date_to %}<a class="btn btn-ghost btn-sm px-3.5 whitespace-nowrap" href="{% url 'documents:index' %}">Clear</a>{% endif %}
+  <div class="lg:col-span-4 flex gap-3">
+    <button class="btn btn-primary btn-sm px-4" type="submit">Apply filters</button>
+    {% if q or file_type or locker_category or date_from or date_to %}<a class="btn btn-ghost btn-sm px-3.5" href="{% url 'documents:index' %}">Clear</a>{% endif %}
   </div>
 </form>
 
-<div class="card overflow-hidden animate-fade-in">
+<div class="card overflow-hidden animate-fade-in min-w-0">
   {% if documents %}
   <div class="table-wrap">
     <table>
@@ -71,21 +71,19 @@
       <tbody class="divide-y divide-white/[0.03]">
       {% for doc in documents %}
         <tr class="group">
-          <td class="px-6 py-4">
+          <td class="px-6 py-4 min-w-0">
             <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-lg bg-slate-700/30 flex items-center justify-center text-slate-400 group-hover:bg-brand-500/20 group-hover:text-brand-400 transition-colors">
+              <div class="w-8 h-8 rounded-lg bg-slate-700/30 flex items-center justify-center text-slate-400 group-hover:bg-brand-500/20 group-hover:text-brand-400 transition-colors shrink-0">
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
               </div>
               <div class="min-w-0">
                 <div class="text-sm text-slate-200 font-medium truncate"><a class="hover:text-brand-400 transition-colors" href="{% url 'documents:detail' doc.pk %}">{{ doc.original_name }}</a></div>
-                <div class="text-[11px] text-slate-500 mt-0.5">{{ doc.locker.name }}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5 truncate">{{ doc.locker.name }}</div>
               </div>
             </div>
           </td>
           <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right">{{ doc.locker.get_category_display }}</td>
-          <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right">
-            <span class="badge badge-outline">{{ doc.locker.get_category_display }}</span>
-          </td>
+          <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right"><span class="badge badge-outline">{{ doc.locker.get_category_display }}</span></td>
           <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right">{{ doc.size_bytes|filesizeformat }}</td>
           <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right whitespace-nowrap">{{ doc.uploaded_at|date:"M j, Y H:i" }}</td>
           <td class="px-6 py-4 text-right whitespace-nowrap group-hover:opacity-100 opacity-70">
@@ -102,7 +100,7 @@
   </div>
 </div>
   {% else %}
-  <div class="p-12 text-center">
+  <div class="card p-12 text-center animate-fade-in">
     <div class="w-16 h-16 rounded-2xl bg-white/[0.03] text-slate-400 flex items-center justify-center mx-auto mb-5">
       <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
     </div>

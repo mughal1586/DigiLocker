@@ -5,13 +5,13 @@
 {% block content %}
 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
   <div>
-    <a href="{% url 'contacts:index' %}" class="text-[11px] font-bold text-brand-400 hover:text-brand-300 flex items-center gap-1 mb-1.5">
+    <a href="{% url 'contacts:index' %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 flex items-center gap-1 mb-1.5 shrink-0">
       <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Back to groups
     </a>
-    <h1 class="text-3xl font-bold tracking-tight text-slate-100 leading-tight">{{ group.name }}</h1>
+    <h1 class="font-display text-3xl font-bold tracking-tight text-slate-100 leading-tight">{{ group.name }}</h1>
     <p class="muted text-sm mt-1.5">Your role: <span class="font-bold text-slate-200">{{ group.my_role }}</span></p>
   </div>
-  <div class="flex gap-3 flex-wrap">
+  <div class="flex gap-3 flex-wrap shrink-0">
     {% if is_owner %}
     <a href="{% url 'contacts:member_add' group.pk %}" class="btn btn-primary btn-sm px-4">Add member</a>
     <a href="{% url 'contacts:group_edit' group.pk %}" class="btn btn-ghost btn-sm px-3.5">Edit group</a>
@@ -20,7 +20,7 @@
   </div>
 </div>
 
-<div class="card overflow-hidden animate-fade-in">
+<div class="card overflow-hidden animate-fade-in min-w-0">
   <div class="px-6 py-4 border-b border-white/[0.04]">
     <h2 class="font-semibold text-slate-100">Members</h2>
     <p class="text-[11px] text-slate-500 mt-0.5">Group membership does not grant document access.</p>
@@ -39,7 +39,7 @@
       <div class="flex items-center gap-2">
         <span class="badge badge-outline {% if m.role == 'owner' %}badge-brand{% elif m.role == 'manager' %}badge-success{% endif %} px-2.5 py-1">{{ m.get_role_display }}</span>
         {% if is_owner and m.role != 'owner' %}
-        <div class="flex gap-1">
+        <div class="flex gap-1 shrink-0">
           <a href="{% url 'contacts:member_role' group.pk m.pk %}?role=manager" class="p-1.5 rounded-lg hover:bg-white/[0.05] text-slate-400 hover:text-brand-400" title="Make manager"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg></a>
           <a href="{% url 'contacts:member_remove' group.pk m.pk %}" class="p-1.5 rounded-lg hover:bg-white/[0.05] text-slate-400 hover:text-rose-400" title="Remove member"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></a>
         </div>
