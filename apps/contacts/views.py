@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import OuterRef, Subquery
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -28,7 +29,14 @@ def _manageable_group_or_404(request, pk):
 @login_required
 def index(request):
     friends = request.user.friends_entries.select_related('friend')
-    groups = Group.objects.filter(memberships__user=request.user).distinct()
+    role_subquery = GroupMembership.objects.filter(
+        group=OuterRef('pk'), user=request.user,
+    ).values('role')[:1]
+    groups = (
+        Group.objects.filter(memberships__user=request.user)
+        .annotate(my_role=Subquery(role_subquery))
+        .distinct()
+    )
     return render(request, 'contacts/index.html', {'friends': friends, 'groups': groups})
 
 

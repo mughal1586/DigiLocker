@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
-{% block title %}Group details · DigiLocker{% endblock %}
+{% block title %}{{ group.name }} · DigiLocker{% endblock %}
 {% block page_title %}{{ group.name }}{% endblock %}
-{% block page_subtitle %}{{ group.memberships.count }} members{% endblock %}
+{% block page_subtitle %}{{ group.memberships.count }} member{{ group.memberships.count|pluralize }}{% endblock %}
 {% block content %}
 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
   <div>
@@ -9,25 +9,37 @@
       <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Back to groups
     </a>
     <h1 class="font-display text-3xl font-bold tracking-tight text-slate-100 leading-tight">{{ group.name }}</h1>
-    <p class="muted text-sm mt-1.5">Your role: <span class="font-bold text-slate-200">{{ group.my_role }}</span></p>
+    {% if group.description %}<p class="muted text-sm mt-1.5 max-w-xl">{{ group.description }}</p>{% endif %}
+    <p class="muted text-sm mt-1.5">Your role: <span class="font-bold text-slate-200">{{ membership.get_role_display }}</span></p>
   </div>
   <div class="flex gap-3 flex-wrap shrink-0">
     {% if is_owner %}
-    <a href="{% url 'contacts:member_add' group.pk %}" class="btn btn-primary btn-sm px-4">Add member</a>
     <a href="{% url 'contacts:group_edit' group.pk %}" class="btn btn-ghost btn-sm px-3.5">Edit group</a>
     <a href="{% url 'contacts:group_delete' group.pk %}" class="btn btn-danger btn-sm px-3.5">Delete group</a>
     {% endif %}
   </div>
 </div>
 
+{% if can_manage %}
+<div class="card p-6 mb-6 animate-fade-in">
+  <h2 class="font-semibold text-slate-100">Add member</h2>
+  <p class="text-[11px] text-slate-500 mt-0.5 mb-4">Members can view this group but do not automatically get access to shared documents or lockers.</p>
+  <form method="post" action="{% url 'contacts:member_add' group.pk %}" class="flex flex-col sm:flex-row gap-3">
+    {% csrf_token %}
+    <input class="input flex-1" type="email" name="email" placeholder="member@example.com" required>
+    <button class="btn btn-primary shrink-0" type="submit">Add member</button>
+  </form>
+</div>
+{% endif %}
+
 <div class="card overflow-hidden animate-fade-in min-w-0">
   <div class="px-6 py-4 border-b border-white/[0.04]">
     <h2 class="font-semibold text-slate-100">Members</h2>
     <p class="text-[11px] text-slate-500 mt-0.5">Group membership does not grant document access.</p>
   </div>
-  {% if memberships %}
+  {% if members %}
   <div class="divide-y divide-white/[0.03]">
-    {% for m in memberships %}
+    {% for m in members %}
     <div class="px-6 py-4 flex items-center justify-between gap-3 group">
       <div class="flex items-center gap-3 min-w-0">
         <div class="avatar shrink-0">{{ m.user.username|slice:":2"|upper }}</div>
@@ -36,20 +48,34 @@
           <div class="text-[11px] text-slate-500 mt-0.5 truncate">{{ m.user.email }}</div>
         </div>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 shrink-0">
         <span class="badge badge-outline {% if m.role == 'owner' %}badge-brand{% elif m.role == 'manager' %}badge-success{% endif %} px-2.5 py-1">{{ m.get_role_display }}</span>
-        {% if is_owner and m.role != 'owner' %}
-        <div class="flex gap-1 shrink-0">
-          <a href="{% url 'contacts:member_role' group.pk m.pk %}?role=manager" class="p-1.5 rounded-lg hover:bg-white/[0.05] text-slate-400 hover:text-brand-400" title="Make manager"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg></a>
-          <a href="{% url 'contacts:member_remove' group.pk m.pk %}" class="p-1.5 rounded-lg hover:bg-white/[0.05] text-slate-400 hover:text-rose-400" title="Remove member"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></a>
+        {% if m.role != 'owner' %}
+        <div class="flex items-center gap-1 shrink-0">
+          {% if is_owner and m.role == 'member' %}
+          <form method="post" action="{% url 'contacts:member_role' group.pk m.pk %}" class="inline">{% csrf_token %}
+            <input type="hidden" name="action" value="promote">
+            <button type="submit" class="p-1.5 rounded-lg hover:bg-white/[0.05] text-slate-400 hover:text-brand-400" title="Make manager" aria-label="Make manager"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg></button>
+          </form>
+          {% elif is_owner and m.role == 'manager' %}
+          <form method="post" action="{% url 'contacts:member_role' group.pk m.pk %}" class="inline">{% csrf_token %}
+            <input type="hidden" name="action" value="demote">
+            <button type="submit" class="p-1.5 rounded-lg hover:bg-white/[0.05] text-slate-400 hover:text-amber-400" title="Make member" aria-label="Make member"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
+          </form>
+          {% endif %}
+          {% if m.role == 'member' and can_manage or m.role == 'manager' and is_owner %}
+          <form method="post" action="{% url 'contacts:member_remove' group.pk m.pk %}" class="inline">{% csrf_token %}
+            <button type="submit" class="p-1.5 rounded-lg hover:bg-white/[0.05] text-slate-400 hover:text-rose-400" title="Remove member" aria-label="Remove member"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></button>
+          </form>
+          {% endif %}
         </div>
         {% endif %}
       </div>
     </div>
     {% endfor %}
   </div>
-{% else %}
-<div class="p-10 text-center"><p class="text-sm text-slate-500 font-medium">No members.</p></div>
-{% endif %}
+  {% else %}
+  <div class="p-10 text-center"><p class="text-sm text-slate-500 font-medium">No members.</p></div>
+  {% endif %}
 </div>
 {% endblock %}

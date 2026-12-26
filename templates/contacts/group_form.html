@@ -1,20 +1,26 @@
 {% extends 'base.html' %}
-{% block title %}Create group · DigiLocker{% endblock %}
-{% block page_title %}New group{% endblock %}
-{% block page_subtitle %}Organize contacts into role-based groups{% endblock %}
+{% block title %}{{ title|default:"Create group" }} · DigiLocker{% endblock %}
+{% block page_title %}{% if group %}Edit group{% else %}New group{% endif %}{% endblock %}
+{% block page_subtitle %}{% if group %}Update this group’s details{% else %}Organize contacts into role-based groups{% endif %}{% endblock %}
 {% block content %}
 <div class="w-full max-w-lg mx-auto">
   <div class="card p-7 sm:p-9 shadow-2xl shadow-black/30">
     <form method="post" class="space-y-5">
       {% csrf_token %}
+      {% include 'partials/form_nonfield_errors.html' %}
       <div class="form-group">
         <label class="form-label" for="id_name">Group name</label>
         {{ form.name }}
         {% if form.name.errors %}<p class="form-hint text-rose-400">{{ form.name.errors.0 }}</p>{% endif %}
       </div>
+      <div class="form-group">
+        <label class="form-label" for="id_description">Description (optional)</label>
+        {{ form.description }}
+        {% if form.description.errors %}<p class="form-hint text-rose-400">{{ form.description.errors.0 }}</p>{% endif %}
+      </div>
       <div class="pt-4 flex gap-3">
-        <button type="submit" class="btn btn-primary flex-1">Create group</button>
-        <a href="{% url 'contacts:index' %}" class="btn btn-ghost flex-1 text-center">Cancel</a>
+        <button type="submit" class="btn btn-primary flex-1">{% if group %}Save changes{% else %}Create group{% endif %}</button>
+        <a href="{% if group %}{% url 'contacts:group_detail' group.pk %}{% else %}{% url 'contacts:index' %}{% endif %}" class="btn btn-ghost flex-1 text-center">Cancel</a>
       </div>
     </form>
   </div>
