@@ -46,7 +46,7 @@
           <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right whitespace-nowrap">{{ l.max_uses|default:"Unlimited" }}</td>
           <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right whitespace-nowrap">{{ l.expires_at|date:"M j, Y H:i"|default:"Never" }}</td>
           <td class="px-6 py-4 text-right whitespace-nowrap group-hover:opacity-100 opacity-70">
-            <a href="{% url 'links:revoke' l.pk %}" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold px-2">Revoke</a>
+            <form method="post" action="{% url 'links:revoke' l.pk %}" class="inline">{% csrf_token %}<button type="submit" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold px-2">Revoke</button></form>
           </td>
         </tr>
       {% endfor %}

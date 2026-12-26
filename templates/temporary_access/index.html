@@ -51,7 +51,7 @@
             {% else %}<span class="badge badge-success px-2 py-1">Active</span>{% endif %}
           </td>
           <td class="px-6 py-4 text-right whitespace-nowrap group-hover:opacity-100 opacity-70">
-            {% if not g.revoked_at and not g.is_expired and not g.consumed %}<a href="{% url 'temporary_access:revoke' g.pk %}" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold px-2">Revoke</a>{% else %}<span class="text-[11px] text-slate-600">—</span>{% endif %}
+            {% if not g.revoked_at and not g.is_expired and not g.consumed %}<form method="post" action="{% url 'temporary_access:revoke' g.pk %}" class="inline">{% csrf_token %}<button type="submit" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold px-2">Revoke</button></form>{% else %}<span class="text-[11px] text-slate-600">—</span>{% endif %}
           </td>
         </tr>
       {% endfor %}

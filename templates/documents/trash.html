@@ -36,7 +36,7 @@
             <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right">{{ doc.locker.get_category_display }}</td>
             <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right whitespace-nowrap">{{ doc.deleted_at|date:"M j, Y H:i" }}</td>
             <td class="px-6 py-4 text-right whitespace-nowrap">
-              <a href="{% url 'documents:restore' doc.pk %}" class="btn btn-brand btn-sm px-3.5">Restore</a>
+              <form method="post" action="{% url 'documents:restore' doc.pk %}" class="inline">{% csrf_token %}<button type="submit" class="btn btn-brand btn-sm px-3.5">Restore</button></form>
             </td>
           </tr>
         {% endfor %}
