@@ -9,7 +9,7 @@
     <p class="muted text-sm mt-1.5 max-w-sm">Security alerts, new-device logins, and document activity.</p>
   </div>
   <div class="flex gap-3 flex-wrap">
-    <a href="{% url 'notifications:preferences' %}" class="btn btn-ghost btn-sm px-3.5">Preferences</a>
+    <a href="{% url 'notifications:preferences' %}" class="btn btn-ghost btn-sm px-3.5 touch-target">Preferences</a>
   </div>
 </div>
 
@@ -22,7 +22,7 @@
           <p class="text-[11px] text-slate-500 mt-0.5">Recent activity across your account</p>
         </div>
         {% if notifications %}
-        <form method="post" action="{% url 'notifications:mark_all_read' %}" class="ml-auto">{% csrf_token %}<button class="text-[11px] font-bold text-teal-400 hover:text-teal-300">Mark all read</button></form>
+        <form method="post" action="{% url 'notifications:mark_all_read' %}" class="ml-auto" data-confirm="Mark all notifications as read?">{% csrf_token %}<button class="text-[11px] font-bold text-teal-400 hover:text-teal-300 touch-target">Mark all read</button></form>
         {% endif %}
       </div>
       {% if notifications %}

@@ -4,7 +4,7 @@
 {% block page_subtitle %}Restore lockers deleted within {{ recovery_days }} days{% endblock %}
 {% block content %}
 <div class="w-full max-w-3xl mx-auto animate-slide-up">
-  <a href="{% url 'lockers:index' %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 flex items-center gap-1 mb-4 shrink-0">
+  <a href="{% url 'lockers:index' %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 flex items-center gap-1 touch-target mb-4 shrink-0">
     <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Back to lockers
   </a>
   <h1 class="font-display text-3xl font-bold tracking-tight text-slate-100 mb-1">Locker trash</h1>
@@ -16,10 +16,9 @@
       <table>
         <thead>
           <tr class="text-left border-b border-white/[0.04]">
-            <th class="px-6 py-4">Locker</th>
-            <th class="px-6 py-4 text-right">Category</th>
-            <th class="px-6 py-4 text-right">Deleted</th>
-            <th class="px-6 py-4 text-right"></th>
+            <th scope="col" class="px-6 py-4">Locker</th>
+            <th scope="col" class="px-6 py-4 text-right">Deleted</th>
+            <th scope="col" class="px-6 py-4 text-right"></th>
           </tr>
         </thead>
         <tbody class="divide-y divide-white/[0.03]">
@@ -36,10 +35,9 @@
                 </div>
               </div>
             </td>
-            <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right">{{ locker.get_category_display }}</td>
             <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right whitespace-nowrap">{{ locker.deleted_at|date:"M j, Y H:i" }}</td>
             <td class="px-6 py-4 text-right whitespace-nowrap">
-              <form method="post" action="{% url 'lockers:restore' locker.pk %}">{% csrf_token %}<button class="btn btn-brand btn-sm px-3.5">Restore</button></form>
+              <form method="post" action="{% url 'lockers:restore' locker.pk %}">{% csrf_token %}<button class="btn btn-brand btn-sm px-3.5 touch-target">Restore</button></form>
             </td>
           </tr>
         {% endfor %}

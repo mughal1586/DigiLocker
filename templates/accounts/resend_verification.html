@@ -17,7 +17,7 @@
         {{ form.email }}
         {% if form.email.errors %}<p class="form-hint text-rose-400">{{ form.email.errors.0 }}</p>{% endif %}
       </div>
-      <button type="submit" class="btn btn-primary w-full !py-3">Resend verification email</button>
+      <button type="submit" class="btn btn-primary w-full !py-3 touch-target">Resend verification email</button>
       <p class="text-center text-[11px] text-slate-500 mt-3">Already verified? <a href="{% url 'accounts:login' %}" class="font-semibold text-slate-100 hover:text-teal-400 transition-colors">Sign in</a></p>
     </form>
   </div>

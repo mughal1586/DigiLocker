@@ -10,7 +10,7 @@
   </div>
   <div class="flex gap-3 flex-wrap shrink-0">
     {% if is_staff_view %}
-    <a href="{% url 'audit:index' %}?verify=1{{ request.GET.urlencode }}" class="btn btn-ghost btn-sm px-3.5">Verify log integrity</a>
+    <a href="{{ verify_url }}" class="btn btn-ghost btn-sm px-3.5 touch-target">Verify log integrity</a>
     {% endif %}
   </div>
 </div>
@@ -25,25 +25,28 @@
   </div>
   <div class="sm:w-full lg:w-auto">
     <label class="form-label" for="action">Action</label>
-    <select class="input" name="action" id="action">
+    <select class="input touch-target" name="action" id="action">
       <option value="">All actions</option>
-      {% for t in target_types %}<option value="{{ t }}" {% if action == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+      {% for a in action_choices %}<option value="{{ a }}" {% if action == a %}selected{% endif %}>{{ a }}</option>{% endfor %}
     </select>
   </div>
   <div class="sm:w-full lg:w-auto">
     <label class="form-label" for="target_type">Target type</label>
-    <select class="input" name="target_type" id="target_type">
+    <select class="input touch-target" name="target_type" id="target_type">
       <option value="">All types</option>
       {% for t in target_types %}<option value="{{ t }}" {% if target_type == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
     </select>
   </div>
   <div class="sm:w-full lg:w-auto">
     <label class="form-label" for="date_from">From</label>
-    <input class="input" type="date" name="date_from" id="date_from" value="{{ date_from }}">
+    <input class="input touch-target" type="date" name="date_from" id="date_from" value="{{ date_from }}">
   </div>
   <div class="sm:w-full lg:w-auto">
     <label class="form-label" for="date_to">To</label>
-    <input class="input" type="date" name="date_to" id="date_to" value="{{ date_to }}">
+    <input class="input touch-target" type="date" name="date_to" id="date_to" value="{{ date_to }}">
+  </div>
+  <div class="sm:w-full lg:w-auto flex items-end">
+    <button type="submit" class="btn btn-primary btn-sm px-4 w-full sm:w-auto touch-target">Apply filters</button>
   </div>
 </form>
 
@@ -71,12 +74,12 @@
     <table>
       <thead>
         <tr class="text-left border-b border-white/[0.04]">
-          <th class="px-6 py-4">Time</th>
-          <th class="px-6 py-4 text-right">Actor</th>
-          <th class="px-6 py-4 text-right">Action</th>
-          <th class="px-6 py-4 text-right">Target</th>
-          <th class="px-6 py-4 text-right">IP</th>
-          <th class="px-6 py-4 text-right"></th>
+          <th scope="col" class="px-6 py-4">Time</th>
+          <th scope="col" class="px-6 py-4 text-right">Actor</th>
+          <th scope="col" class="px-6 py-4 text-right">Action</th>
+          <th scope="col" class="px-6 py-4 text-right">Target</th>
+          <th scope="col" class="px-6 py-4 text-right">IP</th>
+          <th scope="col" class="px-6 py-4 text-right"></th>
         </tr>
       </thead>
       <tbody class="divide-y divide-white/[0.03]">
@@ -88,7 +91,7 @@
           <td class="px-6 py-4 text-[11px] text-slate-400 text-right whitespace-nowrap">{{ e.target_type }} #{{ e.target_id }}</td>
           <td class="px-6 py-4 text-[11px] text-slate-400 font-medium text-right whitespace-nowrap">{{ e.ip_address|default:"-" }}</td>
           <td class="px-6 py-4 text-right whitespace-nowrap">
-            {% if e.metadata %}<a href="#" class="text-[11px] text-brand-400 hover:text-brand-300 font-bold px-2" title="Metadata">Meta</a>{% endif %}
+            {% if e.metadata %}<button type="button" class="text-[11px] text-brand-400 hover:text-brand-300 font-bold px-2 touch-target" title="View metadata" data-meta-toggle data-event-id="{{ e.pk }}">Meta</button>{% endif %}
           </td>
         </tr>
       {% endfor %}
@@ -100,11 +103,48 @@
   {% else %}
   <div class="p-12 text-center">
     <div class="w-16 h-16 rounded-2xl bg-white/[0.03] text-slate-400 flex items-center justify-center mx-auto mb-5">
-      <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/></svg>
+      <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
     </div>
     <h2 class="text-lg font-semibold text-slate-100">No events found</h2>
     <p class="muted text-sm mt-2 mb-6 max-w-xs mx-auto">Try adjusting your search or filters.</p>
   </div>
   {% endif %}
 </div>
+
+{{ audit_meta_map|json_script:"audit-meta-map" }}
+<dialog id="audit-meta-dialog" aria-labelledby="audit-meta-title">
+  <div class="card p-6 w-full max-w-lg">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h3 id="audit-meta-title" class="text-sm font-semibold text-slate-100">Event metadata</h3>
+        <p class="text-[11px] text-slate-500 mt-0.5">Structured details recorded with this audit event.</p>
+      </div>
+      <button type="button" data-meta-close class="p-1.5 -mr-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-white/[0.03] touch-target" aria-label="Close metadata dialog">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <pre id="audit-meta-content" style="margin-top:14px;max-height:320px;overflow:auto;border-radius:12px;background:rgba(2,6,23,0.55);border:1px solid rgba(255,255,255,0.08);padding:14px 16px;font-size:11.5px;line-height:1.6;color:#cbd5e1;white-space:pre-wrap;word-break:break-word;"></pre>
+  </div>
+</dialog>
+<script>
+(function () {
+  var mapEl = document.getElementById('audit-meta-map');
+  var dialog = document.getElementById('audit-meta-dialog');
+  var output = document.getElementById('audit-meta-content');
+  if (!mapEl || !dialog || !output) return;
+  var metaMap = {};
+  try { metaMap = JSON.parse(mapEl.textContent || '{}'); } catch (e) { metaMap = {}; }
+  document.addEventListener('click', function (event) {
+    var trigger = event.target.closest ? event.target.closest('[data-meta-toggle]') : null;
+    if (!trigger) return;
+    var id = trigger.getAttribute('data-event-id');
+    var data = metaMap[id] || {};
+    output.textContent = JSON.stringify(data, null, 2);
+    if (typeof dialog.showModal === 'function' && !dialog.open) dialog.showModal();
+  });
+  var closeBtn = dialog.querySelector('[data-meta-close]');
+  if (closeBtn) closeBtn.addEventListener('click', function () { dialog.close(); });
+  dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });
+})();
+</script>
 {% endblock %}

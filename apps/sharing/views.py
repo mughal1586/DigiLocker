@@ -9,7 +9,7 @@ from django.views.decorators.http import require_POST
 from apps.audit.services import log_event
 from apps.notifications.models import Notification
 from apps.notifications.services import notify
-from apps.temporary_access.models import TemporaryAccess
+from apps.temporary_access.models import active_temporary_accesses
 from .forms import ShareForm, SharePermissionForm
 from .models import Share, active_shares, user_can_access_document, user_can_access_locker
 
@@ -32,7 +32,7 @@ def index(request):
             share.can_download = False
             share.open_url = reverse('lockers:shared_detail', args=[share.locker_id])
         received.append(share)
-    received_temp = TemporaryAccess.objects.filter(recipient=request.user).select_related('owner', 'document', 'locker')
+    received_temp = active_temporary_accesses().filter(recipient=request.user).select_related('owner', 'document', 'locker')
     return render(request, 'sharing/index.html', {
         'given': given, 'received': received, 'received_temp': received_temp,
         'permission_choices': Share.PERMISSION_CHOICES,

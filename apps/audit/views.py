@@ -3,6 +3,7 @@ from datetime import date
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import render
+from django.urls import reverse
 
 from apps.documents.models import Document
 from apps.lockers.models import Locker
@@ -48,16 +49,22 @@ def index(request):
         events = events.filter(
             Q(action__icontains=q) | Q(target_type__icontains=q) | Q(target_id__iexact=q)
         )
-    events = events.select_related('actor')[:200]
+    action_choices = list(visible_events(request.user).values_list('action', flat=True).distinct().order_by('action'))
+    metadata_map = {str(e.pk): e.metadata for e in visible_events(request.user) if e.metadata}
+    verify_params = request.GET.copy()
+    verify_params['verify'] = '1'
     context = {
-        'events': events,
+        'events': events.select_related('actor')[:200],
         'action': action,
+        'action_choices': action_choices,
         'target_type': target_type,
         'date_from': date_from,
         'date_to': date_to,
         'q': q,
         'target_types': ['Document', 'Locker', 'User', 'Share', 'TemporaryAccess', 'SecureLink'],
         'is_staff_view': request.user.is_staff,
+        'verify_url': f"{reverse('audit:index')}?{verify_params.urlencode()}",
+        'audit_meta_map': metadata_map,
     }
     # Chain verification covers every event in the system, so it is a staff-only
     # integrity check (regular users only see their own scoped subset).

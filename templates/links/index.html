@@ -9,7 +9,7 @@
     <p class="muted text-sm mt-1.5 max-w-sm">Share documents publicly with optional password, expiry, and max-use limits.</p>
   </div>
   <div class="flex gap-3 flex-wrap">
-    <a href="{% url 'links:create' %}" class="btn btn-primary btn-sm px-4">Create link</a>
+    <a href="{% url 'links:create' %}" class="btn btn-primary btn-sm px-4 touch-target">Create link</a>
   </div>
 </div>
 
@@ -19,12 +19,12 @@
     <table>
       <thead>
         <tr class="text-left border-b border-white/[0.04]">
-          <th class="px-6 py-4">Document</th>
-          <th class="px-6 py-4 text-right">Token</th>
-          <th class="px-6 py-4 text-right">Password</th>
-          <th class="px-6 py-4 text-right">Max uses</th>
-          <th class="px-6 py-4 text-right">Expires</th>
-          <th class="px-6 py-4 text-right"></th>
+          <th scope="col" class="px-6 py-4">Document</th>
+          <th scope="col" class="px-6 py-4 text-right">Token</th>
+          <th scope="col" class="px-6 py-4 text-right">Password</th>
+          <th scope="col" class="px-6 py-4 text-right">Max uses</th>
+          <th scope="col" class="px-6 py-4 text-right">Expires</th>
+          <th scope="col" class="px-6 py-4 text-right"></th>
         </tr>
       </thead>
       <tbody class="divide-y divide-white/[0.03]">
@@ -46,7 +46,7 @@
           <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right whitespace-nowrap">{{ l.max_uses|default:"Unlimited" }}</td>
           <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right whitespace-nowrap">{{ l.expires_at|date:"M j, Y H:i"|default:"Never" }}</td>
           <td class="px-6 py-4 text-right whitespace-nowrap group-hover:opacity-100 opacity-70">
-            <form method="post" action="{% url 'links:revoke' l.pk %}" class="inline">{% csrf_token %}<button type="submit" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold px-2">Revoke</button></form>
+            <form method="post" action="{% url 'links:revoke' l.pk %}" class="inline" data-confirm="Revoke this secure link? It will stop working immediately.">{% csrf_token %}<button type="submit" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold px-2">Revoke</button></form>
           </td>
         </tr>
       {% endfor %}
@@ -61,7 +61,7 @@
   </div>
   <h2 class="text-lg font-semibold text-slate-100">No secure links yet</h2>
   <p class="muted text-sm mt-2 mb-6 max-w-xs mx-auto">Create cryptographically random links to share documents publicly with optional protection.</p>
-  <a href="{% url 'links:create' %}" class="btn btn-primary">Create link</a>
+  <a href="{% url 'links:create' %}" class="btn btn-primary touch-target">Create link</a>
 </div>
 {% endif %}
 {% endblock %}

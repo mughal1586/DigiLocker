@@ -15,11 +15,11 @@
           </div>
         </div>
         <nav class="space-y-1">
-          <a href="{% url 'accounts:profile' %}" class="nav-link active block">Profile</a>
-          <a href="{% url 'accounts:password_change' %}" class="nav-link block">Password</a>
-          <a href="{% url 'accounts:mfa_setup' %}" class="nav-link block">{% if user.mfa_enabled %}Manage MFA{% else %}Set up MFA{% endif %}</a>
-          <a href="{% url 'notifications:index' %}" class="nav-link block">Notifications</a>
-          <a href="{% url 'accounts:deactivate' %}" class="nav-link block text-rose-400 hover:text-rose-300">Deactivate account</a>
+          <a href="{% url 'accounts:profile' %}" class="nav-link active block touch-target">Profile</a>
+          <a href="{% url 'accounts:password_change' %}" class="nav-link block touch-target">Password</a>
+          <a href="{% url 'accounts:mfa_setup' %}" class="nav-link block touch-target">{% if user.mfa_enabled %}Manage MFA{% else %}Set up MFA{% endif %}</a>
+          <a href="{% url 'notifications:index' %}" class="nav-link block touch-target">Notifications</a>
+          <a href="{% url 'accounts:deactivate' %}" class="nav-link block text-rose-400 hover:text-rose-300 touch-target">Deactivate account</a>
         </nav>
       </div>
     </aside>
@@ -57,7 +57,7 @@
           </div>
         </div>
         <div class="pt-4 flex gap-3">
-          <button type="submit" class="btn btn-primary px-5">Save changes</button>
+          <button type="submit" class="btn btn-primary px-5 touch-target">Save changes</button>
         </div>
       </form>
 
@@ -74,7 +74,7 @@
               <div class="font-semibold text-slate-100">Password</div>
               <div class="text-[11px] text-slate-500 mt-0.5">Hashed with Argon2. Change it regularly.</div>
             </div>
-            <a href="{% url 'accounts:password_change' %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300">Change password</a>
+            <a href="{% url 'accounts:password_change' %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 touch-target">Change password</a>
           </div>
           <div class="flex items-center justify-between gap-4 p-4 rounded-lg bg-white/[0.02] border border-white/[0.04]">
             <div>
@@ -82,9 +82,10 @@
               <div class="text-[11px] text-slate-500 mt-0.5">{% if user.mfa_enabled %}Enabled. You will be asked for a code when signing in.{% else %}Add an extra verification step using an authenticator app.{% endif %}</div>
             </div>
             {% if user.mfa_enabled %}
-            <form method="post" action="{% url 'accounts:mfa_disable' %}" class="flex items-center gap-2">
+            <form method="post" action="{% url 'accounts:mfa_disable' %}" class="flex items-center gap-2" data-confirm="Disable multi-factor authentication? You will sign in with your password only.">
               {% csrf_token %}
-              <input type="password" name="password" required placeholder="Current password" autocomplete="current-password" class="input text-sm" style="min-width:140px">
+              <label class="form-label" for="id_mfa_password">Current password</label>
+              <input type="password" name="password" id="id_mfa_password" required placeholder="Current password" autocomplete="current-password" class="input text-sm" style="min-width:140px">
               <button class="btn btn-ghost btn-sm px-3">Disable</button>
             </form>
             {% else %}
@@ -96,7 +97,7 @@
               <div class="font-semibold text-slate-100">Active sessions</div>
               <div class="text-[11px] text-slate-500 mt-0.5">Signed-in devices you can revoke individually.</div>
             </div>
-            <form method="post" action="{% url 'accounts:revoke_other_sessions' %}" class="ml-auto">{% csrf_token %}<button class="btn btn-ghost btn-sm px-3">Sign out other sessions</button></form>
+            <form method="post" action="{% url 'accounts:revoke_other_sessions' %}" class="ml-auto" data-confirm="Sign out all other sessions? This cannot be undone.">{% csrf_token %}<button class="btn btn-ghost btn-sm px-3">Sign out other sessions</button></form>
           </div>
           {% if sessions %}
           <div class="divide-y divide-white/[0.03] border-t border-white/[0.04] pt-4">
@@ -109,7 +110,7 @@
                   <div class="text-[11px] text-slate-500 mt-0.5">Expires {{ s.expire_date|date:"M j, Y H:i" }}{% if s.is_current %} · This device{% endif %}</div>
                 </div>
               </div>
-              <form method="post" action="{% url 'accounts:revoke_session' s.key %}">{% csrf_token %}<button class="text-[11px] text-rose-400 hover:text-rose-300 font-medium">Sign out</button></form>
+              <form method="post" action="{% url 'accounts:revoke_session' s.key %}" data-confirm="Sign out this session?">{% csrf_token %}<button class="text-[11px] text-rose-400 hover:text-rose-300 font-medium touch-target">Sign out</button></form>
             </div>
             {% endfor %}
           </div>

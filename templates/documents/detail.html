@@ -5,7 +5,7 @@
 {% block content %}
 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
   <div>
-    <a href="{% if is_owner %}{% url 'lockers:detail' doc.locker.pk %}{% else %}{% url 'sharing:index' %}{% endif %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 flex items-center gap-1 mb-1.5 shrink-0">
+    <a href="{% if is_owner %}{% url 'lockers:detail' doc.locker.pk %}{% else %}{% url 'sharing:index' %}{% endif %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 flex items-center gap-1 touch-target mb-1.5 shrink-0">
       <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Back
     </a>
     <h1 class="font-display text-3xl font-bold tracking-tight text-slate-100 leading-tight">{{ doc.original_name }}</h1>
@@ -16,10 +16,10 @@
     </div>
   </div>
   <div class="flex gap-3 flex-wrap shrink-0">
-    {% if can_preview %}<a href="{% url 'documents:preview' doc.pk %}" class="btn btn-ghost btn-sm px-3.5">Preview</a>{% endif %}
-    {% if can_download %}<a href="{% url 'documents:download' doc.pk %}" class="btn btn-primary btn-sm px-4">Download</a>{% endif %}
-    {% if can_edit %}<a href="{% url 'documents:edit' doc.pk %}" class="btn btn-ghost btn-sm px-3.5">Edit name</a>{% endif %}
-    {% if is_owner %}<a href="{% url 'documents:delete' doc.pk %}" class="btn btn-danger btn-sm px-3.5">Delete</a>{% endif %}
+    {% if can_preview %}<a href="{% url 'documents:preview' doc.pk %}" class="btn btn-ghost btn-sm px-3.5 touch-target">Preview</a>{% endif %}
+    {% if can_download %}<a href="{% url 'documents:download' doc.pk %}" class="btn btn-primary btn-sm px-4 touch-target">Download</a>{% endif %}
+    {% if can_edit %}<a href="{% url 'documents:edit' doc.pk %}" class="btn btn-ghost btn-sm px-3.5 touch-target">Edit name</a>{% endif %}
+    {% if is_owner %}<a href="{% url 'documents:delete' doc.pk %}" class="btn btn-danger btn-sm px-3.5 touch-target">Delete</a>{% endif %}
   </div>
 </div>
 
@@ -78,7 +78,7 @@
       </div>
       <div class="px-6 py-4">
         {% if can_reshare %}
-        <a href="{% url 'sharing:create' %}?document={{ doc.pk }}" class="btn btn-primary btn-sm w-full">Share this document</a>
+        <a href="{% url 'sharing:create' %}?document={{ doc.pk }}" class="btn btn-primary btn-sm w-full touch-target">Share this document</a>
         {% else %}
         <p class="text-sm text-slate-500">You do not have permission to share this document.</p>
         {% endif %}
@@ -91,7 +91,7 @@
         <p class="text-[11px] text-slate-500 mt-0.5">Time-limited, one-time access grants</p>
       </div>
       <div class="px-6 py-4">
-        <a href="{% url 'temporary_access:create' %}?document={{ doc.pk }}" class="btn btn-ghost btn-sm w-full text-left">Create temporary grant</a>
+        <a href="{% url 'temporary_access:create' %}?document={{ doc.pk }}" class="btn btn-ghost btn-sm w-full text-left touch-target">Create temporary grant</a>
       </div>
     </div>
 
@@ -102,10 +102,10 @@
       </div>
       <div class="px-6 py-4 space-y-3">
         {% if can_edit %}
-        <a href="{% url 'documents:edit' doc.pk %}" class="btn btn-ghost btn-sm w-full text-left">Rename document</a>
+        <a href="{% url 'documents:edit' doc.pk %}" class="btn btn-ghost btn-sm w-full text-left touch-target">Rename document</a>
         {% endif %}
         {% if is_owner %}
-        <a href="{% url 'documents:delete' doc.pk %}" class="btn btn-danger btn-sm w-full text-left">Delete document</a>
+        <a href="{% url 'documents:delete' doc.pk %}" class="btn btn-danger btn-sm w-full text-left touch-target">Delete document</a>
         {% endif %}
       </div>
     </div>

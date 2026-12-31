@@ -33,18 +33,18 @@
       <div class="form-group">
         <div class="flex items-center justify-between mb-1.5">
           <label class="form-label !mb-0" for="id_password">Password</label>
-          <a href="{% url 'accounts:password_reset' %}" class="text-[11px] font-semibold text-teal-400 hover:text-teal-300 transition-colors">Forgot password?</a>
+          <a href="{% url 'accounts:password_reset' %}" class="text-[11px] font-semibold text-teal-400 hover:text-teal-300 transition-colors touch-target">Forgot password?</a>
         </div>
         <div class="relative min-w-0">
           {{ form.password }}
-          <button type="button" id="togglePw" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors p-1" aria-label="Show password" aria-pressed="false">
+          <button type="button" id="togglePw" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors p-1 touch-target" aria-label="Show password" aria-pressed="false">
             <svg id="eyeIcon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
         {% if form.password.errors %}<p class="form-hint text-rose-400">{{ form.password.errors.0 }}</p>{% endif %}
       </div>
 
-      <button type="submit" class="btn btn-primary w-full !py-3 text-[14px] mt-2">
+      <button type="submit" class="btn btn-primary w-full !py-3 text-[14px] mt-2 touch-target">
         Sign in
         <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" class="ml-1"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
       </button>
@@ -52,7 +52,7 @@
 
     <div class="mt-8 pt-6 border-t border-white/[0.06] flex items-center justify-between gap-4 flex-wrap">
       <p class="text-sm text-slate-400">New to DigiLocker?</p>
-      <a href="{% url 'accounts:register' %}" class="text-sm font-semibold text-teal-400 hover:text-teal-300 transition-colors">Create an account</a>
+      <a href="{% url 'accounts:register' %}" class="text-sm font-semibold text-teal-400 hover:text-teal-300 transition-colors touch-target">Create an account</a>
     </div>
   </div>
 

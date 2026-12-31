@@ -19,8 +19,8 @@
         {% if form.description.errors %}<p class="form-hint text-rose-400">{{ form.description.errors.0 }}</p>{% endif %}
       </div>
       <div class="pt-4 flex gap-3">
-        <button type="submit" class="btn btn-primary flex-1">{% if group %}Save changes{% else %}Create group{% endif %}</button>
-        <a href="{% if group %}{% url 'contacts:group_detail' group.pk %}{% else %}{% url 'contacts:index' %}{% endif %}" class="btn btn-ghost flex-1 text-center">Cancel</a>
+        <button type="submit" class="btn btn-primary flex-1 touch-target">{% if group %}Save changes{% else %}Create group{% endif %}</button>
+        <a href="{% if group %}{% url 'contacts:group_detail' group.pk %}{% else %}{% url 'contacts:index' %}{% endif %}" class="btn btn-ghost flex-1 text-center touch-target">Cancel</a>
       </div>
     </form>
   </div>

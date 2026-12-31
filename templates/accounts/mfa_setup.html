@@ -27,7 +27,7 @@
         <p class="form-hint">Enter the 6-digit code from your authenticator app.</p>
         {% if form.code.errors %}<p class="form-hint text-rose-400">{{ form.code.errors.0 }}</p>{% endif %}
       </div>
-      <button type="submit" class="btn btn-primary w-full !py-3">Enable MFA</button>
+      <button type="submit" class="btn btn-primary w-full !py-3 touch-target">Enable MFA</button>
     </form>
   </div>
 </div>

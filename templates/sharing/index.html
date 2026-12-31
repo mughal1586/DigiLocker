@@ -9,21 +9,24 @@
     <p class="muted text-sm mt-1.5 max-w-sm">Grant view, download, edit, or re-share permissions with controlled access.</p>
   </div>
   <div class="flex gap-3 flex-wrap">
-    <a href="{% url 'sharing:create' %}" class="btn btn-primary btn-sm px-4">Share document</a>
+    <a href="{% url 'sharing:create' %}" class="btn btn-primary btn-sm px-4 touch-target">Share document</a>
   </div>
 </div>
 
 {% if given %}
 <div class="card overflow-hidden animate-fade-in">
+  <div class="px-6 py-4 border-b border-white/[0.04]">
+    <h2 class="text-sm font-semibold text-slate-100">Shared by you</h2>
+  </div>
   <div class="table-wrap">
     <table>
       <thead>
         <tr class="text-left border-b border-white/[0.04]">
-          <th class="px-6 py-4">Document / locker</th>
-          <th class="px-6 py-4 text-right">Shared with</th>
-          <th class="px-6 py-4 text-right">Permission</th>
-          <th class="px-6 py-4 text-right">Expires</th>
-          <th class="px-6 py-4 text-right"></th>
+          <th scope="col" class="px-6 py-4">Document / locker</th>
+          <th scope="col" class="px-6 py-4 text-right">Shared with</th>
+          <th scope="col" class="px-6 py-4 text-right">Permission</th>
+          <th scope="col" class="px-6 py-4 text-right">Expires</th>
+          <th scope="col" class="px-6 py-4 text-right"></th>
         </tr>
       </thead>
       <tbody class="divide-y divide-white/[0.03]">
@@ -41,10 +44,23 @@
             </div>
           </td>
           <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right">{{ s.recipient.email }}</td>
-          <td class="px-6 py-4 text-[11px] font-bold text-right"><span class="badge badge-outline px-2 py-1">{{ s.get_permission_display }}</span></td>
+          <td class="px-6 py-4 text-right">
+            {% if s.is_active %}
+            <form method="post" action="{% url 'sharing:update_permission' s.pk %}" class="inline-flex items-center justify-end gap-2">
+              {% csrf_token %}
+              <label class="sr-only" for="permission_{{ s.pk }}">Permission for {{ s.recipient.email }}</label>
+              <select class="input !py-1.5 !text-[11px] min-w-[130px]" name="permission" id="permission_{{ s.pk }}">
+                {% for value, label in permission_choices %}
+                  {% if s.is_direct or value != 'reshare' %}<option value="{{ value }}" {% if s.permission == value %}selected{% endif %}>{{ label }}</option>{% endif %}
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-ghost btn-xs">Update</button>
+            </form>
+            {% else %}<span class="badge badge-outline px-2 py-1">{{ s.get_permission_display }}</span>{% endif %}
+          </td>
           <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right whitespace-nowrap">{{ s.expires_at|date:"M j, Y H:i"|default:"Never" }}</td>
           <td class="px-6 py-4 text-right whitespace-nowrap group-hover:opacity-100 opacity-70">
-            <form method="post" action="{% url 'sharing:revoke' s.pk %}" class="inline">{% csrf_token %}<button type="submit" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold px-2">Revoke</button></form>
+            {% if s.is_active %}<form method="post" action="{% url 'sharing:revoke' s.pk %}" class="inline" data-confirm="Revoke this share? The recipient will lose access immediately.">{% csrf_token %}<button type="submit" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold px-2 touch-target">Revoke</button></form>{% else %}<span class="badge badge-danger px-2 py-1">Inactive</span>{% endif %}
           </td>
         </tr>
       {% endfor %}
@@ -52,7 +68,58 @@
     </table>
   </div>
 </div>
-{% else %}
+{% endif %}
+
+{% if received or received_temp %}
+<div class="card overflow-hidden animate-fade-in {% if given %}mt-7{% endif %}">
+  <div class="px-6 py-4 border-b border-white/[0.04]">
+    <h2 class="text-sm font-semibold text-slate-100">Shared with me</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr class="text-left border-b border-white/[0.04]">
+          <th scope="col" class="px-6 py-4">Document / locker</th>
+          <th scope="col" class="px-6 py-4 text-right">From</th>
+          <th scope="col" class="px-6 py-4 text-right">Access</th>
+          <th scope="col" class="px-6 py-4 text-right">Expires</th>
+          <th scope="col" class="px-6 py-4 text-right"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-white/[0.03]">
+      {% for s in received %}
+        <tr class="group">
+          <td class="px-6 py-4 min-w-0">
+            <div class="text-sm text-slate-200 font-medium truncate">{% if s.document %}{{ s.document.original_name }}{% else %}{{ s.locker.name }} (locker){% endif %}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5 truncate">Shared item</div>
+          </td>
+          <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right">{{ s.owner.email }}</td>
+          <td class="px-6 py-4 text-[11px] font-bold text-right"><span class="badge badge-outline px-2 py-1">{{ s.get_permission_display }}</span></td>
+          <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right whitespace-nowrap">{{ s.expires_at|date:"M j, Y H:i"|default:"Never" }}</td>
+          <td class="px-6 py-4 text-right whitespace-nowrap"><a href="{{ s.open_url }}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 px-2">Open</a></td>
+        </tr>
+      {% endfor %}
+      {% for g in received_temp %}
+        <tr class="group">
+          <td class="px-6 py-4 min-w-0">
+            <div class="text-sm text-slate-200 font-medium truncate">{% if g.document %}{{ g.document.original_name }}{% else %}{{ g.locker.name }} (locker){% endif %}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5 truncate">Temporary · {% if g.one_time %}one-time{% else %}timed{% endif %}</div>
+          </td>
+          <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right">{{ g.owner.email }}</td>
+          <td class="px-6 py-4 text-[11px] font-bold text-right"><span class="badge badge-brand px-2 py-1">{{ g.get_permission_display }}</span></td>
+          <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right whitespace-nowrap">{{ g.expires_at|date:"M j, Y H:i" }}</td>
+          <td class="px-6 py-4 text-right whitespace-nowrap">
+            {% if g.document_id %}<a href="{% url 'documents:detail' g.document.pk %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 px-2">Open</a>{% else %}<a href="{% url 'lockers:shared_detail' g.locker.pk %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 px-2">Open</a>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% if not given and not received and not received_temp %}
 <div class="card p-12 text-center animate-fade-in">
   <div class="w-16 h-16 rounded-2xl bg-white/[0.03] text-slate-400 flex items-center justify-center mx-auto mb-5">
     <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>

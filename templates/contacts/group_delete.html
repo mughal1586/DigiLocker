@@ -12,8 +12,8 @@
     <p class="text-sm text-slate-400 mb-6">Deleting a group removes it and its memberships. Group membership never grants document access, so your documents are unaffected.</p>
     <form method="post" class="flex gap-3 justify-center">
       {% csrf_token %}
-      <button type="submit" class="btn btn-danger flex-1">Delete group</button>
-      <a href="{% url 'contacts:group_detail' group.pk %}" class="btn btn-ghost flex-1 text-center">Cancel</a>
+      <button type="submit" class="btn btn-danger flex-1 touch-target">Delete group</button>
+      <a href="{% url 'contacts:group_detail' group.pk %}" class="btn btn-ghost flex-1 text-center touch-target">Cancel</a>
     </form>
   </div>
 </div>

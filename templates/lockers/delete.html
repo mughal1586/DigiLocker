@@ -12,8 +12,8 @@
     <p class="text-sm text-slate-400 mb-6">Deleting a locker moves its documents to trash. Documents can be restored within the recovery window.</p>
     <form method="post" class="flex gap-3 justify-center">
       {% csrf_token %}
-      <button type="submit" class="btn btn-danger flex-1">Delete locker</button>
-      <a href="{% url 'lockers:detail' locker.pk %}" class="btn btn-ghost flex-1 text-center">Cancel</a>
+      <button type="submit" class="btn btn-danger flex-1 touch-target">Delete locker</button>
+      <a href="{% url 'lockers:detail' locker.pk %}" class="btn btn-ghost flex-1 text-center touch-target">Cancel</a>
     </form>
   </div>
 </div>

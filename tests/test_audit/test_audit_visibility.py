@@ -46,6 +46,14 @@ def test_audit_visibility_owner_and_staff(client):
     assert b'auth.login.success' in html
 
 
+def table_body(html):
+    """Extract only rendered event rows (excluding filter dropdown options)."""
+    text = html.decode()
+    start = text.index('<tbody')
+    end = text.index('</tbody>', start)
+    return text[start:end].encode()
+
+
 @pytest.mark.django_db
 def test_audit_filters(client):
     user = make_user('alice')
@@ -61,21 +69,21 @@ def test_audit_filters(client):
     client.force_login(user)
     # action filter
     html = client.get(reverse('audit:index'), {'action': 'download'}).content
-    assert b'document.download' in html
-    assert b'locker.create' not in html
+    assert b'document.download' in table_body(html)
+    assert b'locker.create' not in table_body(html)
     # target type filter
     html = client.get(reverse('audit:index'), {'target_type': 'Locker'}).content
-    assert b'locker.create' in html
-    assert b'document.download' not in html
+    assert b'locker.create' in table_body(html)
+    assert b'document.download' not in table_body(html)
     # date range filter excludes old login event
     today = timezone.localdate().isoformat()
     html = client.get(reverse('audit:index'), {'date_from': today}).content
-    assert b'document.download' in html
-    assert b'auth.login.success' not in html
+    assert b'document.download' in table_body(html)
+    assert b'auth.login.success' not in table_body(html)
     # resource id search
     html = client.get(reverse('audit:index'), {'q': str(doc.pk), 'target_type': 'Document'}).content
-    assert b'document.download' in html
-    assert b'locker.create' not in html
+    assert b'document.download' in table_body(html)
+    assert b'locker.create' not in table_body(html)
 
 
 @pytest.mark.django_db

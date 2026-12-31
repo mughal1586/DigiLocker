@@ -26,7 +26,8 @@
   <p class="text-[11px] text-slate-500 mt-0.5 mb-4">Members can view this group but do not automatically get access to shared documents or lockers.</p>
   <form method="post" action="{% url 'contacts:member_add' group.pk %}" class="flex flex-col sm:flex-row gap-3">
     {% csrf_token %}
-    <input class="input flex-1" type="email" name="email" placeholder="member@example.com" required>
+    <label class="form-label" for="id_add_member_email">Email</label>
+    <input class="input flex-1" type="email" name="email" id="id_add_member_email" placeholder="member@example.com" required>
     <button class="btn btn-primary shrink-0" type="submit">Add member</button>
   </form>
 </div>
@@ -55,17 +56,17 @@
           {% if is_owner and m.role == 'member' %}
           <form method="post" action="{% url 'contacts:member_role' group.pk m.pk %}" class="inline">{% csrf_token %}
             <input type="hidden" name="action" value="promote">
-            <button type="submit" class="p-1.5 rounded-lg hover:bg-white/[0.05] text-slate-400 hover:text-brand-400" title="Make manager" aria-label="Make manager"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg></button>
+            <button type="submit" class="p-1.5 rounded-lg hover:bg-white/[0.05] touch-target text-slate-400 hover:text-brand-400" title="Make manager" aria-label="Make manager"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg></button>
           </form>
           {% elif is_owner and m.role == 'manager' %}
           <form method="post" action="{% url 'contacts:member_role' group.pk m.pk %}" class="inline">{% csrf_token %}
             <input type="hidden" name="action" value="demote">
-            <button type="submit" class="p-1.5 rounded-lg hover:bg-white/[0.05] text-slate-400 hover:text-amber-400" title="Make member" aria-label="Make member"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
+            <button type="submit" class="p-1.5 rounded-lg hover:bg-white/[0.05] touch-target text-slate-400 hover:text-amber-400" title="Make member" aria-label="Make member"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
           </form>
           {% endif %}
           {% if m.role == 'member' and can_manage or m.role == 'manager' and is_owner %}
-          <form method="post" action="{% url 'contacts:member_remove' group.pk m.pk %}" class="inline">{% csrf_token %}
-            <button type="submit" class="p-1.5 rounded-lg hover:bg-white/[0.05] text-slate-400 hover:text-rose-400" title="Remove member" aria-label="Remove member"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></button>
+          <form method="post" action="{% url 'contacts:member_remove' group.pk m.pk %}" class="inline" data-confirm="Remove this member from the group?">{% csrf_token %}
+            <button type="submit" class="p-1.5 rounded-lg hover:bg-white/[0.05] touch-target text-slate-400 hover:text-rose-400" title="Remove member" aria-label="Remove member"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></button>
           </form>
           {% endif %}
         </div>

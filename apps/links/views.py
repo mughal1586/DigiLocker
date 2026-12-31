@@ -72,10 +72,37 @@ def _get_active_link(token):
     return link
 
 
+LINK_REASON_INVALID = 'This link is invalid or no longer exists.'
+LINK_REASON_REVOKED = 'This link has been revoked.'
+LINK_REASON_EXPIRED = 'This link has expired.'
+LINK_REASON_EXHAUSTED = 'This link has reached its maximum number of uses.'
+LINK_REASON_UNAVAILABLE = 'The document is no longer available.'
+
+
+def _denial_reason(link_or_token):
+    """Return a safe, non-sensitive reason why a public link cannot be used."""
+    link = link_or_token
+    if isinstance(link, str):
+        link = SecureLink.objects.filter(token=link).select_related('document', 'document__locker').first()
+    if link is None:
+        return LINK_REASON_INVALID
+    if link.revoked_at is not None:
+        return LINK_REASON_REVOKED
+    if link.is_expired:
+        return LINK_REASON_EXPIRED
+    if link.is_exhausted:
+        return LINK_REASON_EXHAUSTED
+    if not _link_target_available(link):
+        return LINK_REASON_UNAVAILABLE
+    return LINK_REASON_INVALID
+
+
 def public_link_view(request, token):
     link = SecureLink.objects.filter(token=token).select_related('document', 'document__locker').first()
     if link is None or not link.is_active or not _link_target_available(link):
-        return render(request, 'links/public_denied.html', status=404)
+        return render(request, 'links/public_denied.html', {
+            'reason': _denial_reason(link),
+        }, status=404)
     if link.has_password and not request.session.get(_session_key(link)):
         error = None
         if request.method == 'POST':
@@ -103,13 +130,17 @@ def public_link_view(request, token):
 def public_link_download(request, token):
     link = _get_active_link(token)
     if link is None:
-        return render(request, 'links/public_denied.html', status=404)
+        return render(request, 'links/public_denied.html', {
+            'reason': _denial_reason(token),
+        }, status=404)
     if link.has_password and not request.session.get(_session_key(link)):
         return redirect('public_links:public_link', token=link.token)
     with transaction.atomic():
         locked = SecureLink.objects.select_for_update().filter(pk=link.pk).first()
         if locked is None or not locked.is_active:
-            return render(request, 'links/public_denied.html', status=404)
+            return render(request, 'links/public_denied.html', {
+                'reason': _denial_reason(locked or token),
+            }, status=404)
         locked.used_count += 1
         locked.save(update_fields=['used_count'])
         doc = locked.document
@@ -118,10 +149,14 @@ def public_link_download(request, token):
             data = fh.read()
         content = decrypt_bytes(data) if doc.is_encrypted else data
     except Exception:
-        return render(request, 'links/public_denied.html', status=404)
+        return render(request, 'links/public_denied.html', {
+            'reason': LINK_REASON_UNAVAILABLE,
+        }, status=404)
     if sha256_hex(content) != doc.sha256:
         log_event(request, 'document.integrity_failed', target=doc, metadata={'link_id': link.pk, 'document_id': doc.pk})
-        return render(request, 'links/public_denied.html', status=404)
+        return render(request, 'links/public_denied.html', {
+            'reason': LINK_REASON_UNAVAILABLE,
+        }, status=404)
     log_event(request, 'link.access', target=doc, metadata={
         'link_id': link.pk, 'document_id': doc.pk, 'used_count': locked.used_count,
     })

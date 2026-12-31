@@ -13,10 +13,10 @@
       <table>
         <thead>
           <tr class="text-left border-b border-white/[0.04]">
-            <th class="px-6 py-4">Name</th>
-            <th class="px-6 py-4 text-right">Locker</th>
-            <th class="px-6 py-4 text-right">Deleted</th>
-            <th class="px-6 py-4 text-right"></th>
+            <th scope="col" class="px-6 py-4">Name</th>
+            <th scope="col" class="px-6 py-4 text-right">Locker</th>
+            <th scope="col" class="px-6 py-4 text-right">Deleted</th>
+            <th scope="col" class="px-6 py-4 text-right"></th>
           </tr>
         </thead>
         <tbody class="divide-y divide-white/[0.03]">
@@ -33,10 +33,10 @@
                 </div>
               </div>
             </td>
-            <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right">{{ doc.locker.get_category_display }}</td>
+            <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right">{{ doc.locker.name }}</td>
             <td class="px-6 py-4 text-[11px] text-slate-500 font-medium text-right whitespace-nowrap">{{ doc.deleted_at|date:"M j, Y H:i" }}</td>
             <td class="px-6 py-4 text-right whitespace-nowrap">
-              <form method="post" action="{% url 'documents:restore' doc.pk %}" class="inline">{% csrf_token %}<button type="submit" class="btn btn-brand btn-sm px-3.5">Restore</button></form>
+              <form method="post" action="{% url 'documents:restore' doc.pk %}" class="inline">{% csrf_token %}<button type="submit" class="btn btn-brand btn-sm px-3.5 touch-target">Restore</button></form>
             </td>
           </tr>
         {% endfor %}

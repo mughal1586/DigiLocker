@@ -10,8 +10,8 @@
     <p class="muted text-sm mt-1.5 max-w-sm">Your secure workspace overview. Manage lockers, documents, and shared access from one place.</p>
   </div>
   <div class="flex gap-3 flex-wrap">
-    <a href="{% url 'documents:upload' %}" class="btn btn-primary">Upload document</a>
-    <a href="{% url 'lockers:create' %}" class="btn btn-ghost">New locker</a>
+    <a href="{% url 'documents:upload' %}" class="btn btn-primary touch-target">Upload document</a>
+    <a href="{% url 'lockers:create' %}" class="btn btn-ghost touch-target">New locker</a>
   </div>
 </div>
 
@@ -66,7 +66,7 @@
           <h2 class="font-semibold text-slate-100">Recent activity</h2>
           <p class="text-[11px] text-slate-500 mt-0.5">From your protected audit records</p>
         </div>
-        <a href="{% url 'audit:index' %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 flex items-center gap-1">View audit log <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="9" y1="12" x2="17" y2="12"/><line x1="17" y1="12" x2="14" y2="15"/><line x1="17" y1="12" x2="14" y2="9"/></svg></a>
+        <a href="{% url 'audit:index' %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 touch-target flex items-center gap-1">View audit log <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="9" y1="12" x2="17" y2="12"/><line x1="17" y1="12" x2="14" y2="15"/><line x1="17" y1="12" x2="14" y2="9"/></svg></a>
       </div>
       <div class="divide-y divide-white/[0.04]">
         {% if recent_activity %}
@@ -103,7 +103,7 @@
             <h2 class="font-semibold text-slate-100">Shared by me</h2>
             <p class="text-[11px] text-slate-500 mt-0.5">Items you granted access to</p>
           </div>
-          <a href="{% url 'sharing:index' %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300">Manage</a>
+          <a href="{% url 'sharing:index' %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 touch-target">Manage</a>
         </div>
         {% if given_active %}
         <div class="divide-y divide-white/[0.04]">
@@ -128,7 +128,7 @@
             <h2 class="font-semibold text-slate-100">Shared with me</h2>
             <p class="text-[11px] text-slate-500 mt-0.5">Active items others shared</p>
           </div>
-          <a href="{% url 'sharing:index' %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300">Open</a>
+          <a href="{% url 'sharing:index' %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 touch-target">Open</a>
         </div>
         {% if received_active or received_temp_active %}
         <div class="divide-y divide-white/[0.04]">
@@ -138,7 +138,7 @@
               <div class="text-sm text-slate-200 font-medium truncate">{% if s.document %}{{ s.document.original_name }}{% else %}{{ s.locker.name }} (locker){% endif %}</div>
               <div class="text-[11px] text-slate-500 mt-0.5 truncate">From {{ s.owner.email }} · {{ s.get_permission_display }}{% if s.expires_at %} · expires {{ s.expires_at|date:"M j, H:i" }}{% endif %}</div>
             </div>
-            <a href="{{ s.open_url }}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 shrink-0">Open</a>
+            <a href="{{ s.open_url }}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 touch-target shrink-0">Open</a>
           </div>
           {% endfor %}
           {% for g in received_temp_active %}
@@ -147,7 +147,7 @@
               <div class="text-sm text-slate-200 font-medium truncate">{% if g.document %}{{ g.document.original_name }}{% else %}{{ g.locker.name }} (locker){% endif %}</div>
               <div class="text-[11px] text-slate-500 mt-0.5 truncate">From {{ g.owner.email }} · temporary{% if g.one_time %} · one-time{% endif %} · expires {{ g.expires_at|date:"M j, H:i" }}</div>
             </div>
-            {% if g.document_id %}<a href="{% url 'documents:detail' g.document.pk %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 shrink-0">Open</a>{% else %}<a href="{% url 'lockers:shared_detail' g.locker.pk %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 shrink-0">Open</a>{% endif %}
+            {% if g.document_id %}<a href="{% url 'documents:detail' g.document.pk %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 touch-target shrink-0">Open</a>{% else %}<a href="{% url 'lockers:shared_detail' g.locker.pk %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 touch-target shrink-0">Open</a>{% endif %}
           </div>
           {% endfor %}
         </div>
@@ -170,7 +170,7 @@
             <p class="text-[11px] text-slate-500 mt-0.5">Important account events</p>
           </div>
         </div>
-        <a href="{% url 'notifications:index' %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300">All notifications</a>
+        <a href="{% url 'notifications:index' %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 touch-target">All notifications</a>
       </div>
       {% if security_alerts %}
       <div class="divide-y divide-white/[0.04]">

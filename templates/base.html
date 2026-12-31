@@ -9,31 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              50: '#f0fdfa',
-              100: '#ccfbf1',
-              500: '#14b8a6',
-              600: '#0d9488',
-              900: '#134e4a',
-            }
-          },
-          fontFamily: {
-            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-            display: ['Plus Jakarta Sans', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="icon" href="{% static 'favicon.ico' %}" type="image/x-icon">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
   <style>
-    :root { --bg:#0b1118; --panel:#111925; --border:rgba(255,255,255,0.07); --text:#f3f6fa; --muted:#94a3b8; }
+    :root { --bg:#0b1118; --panel:#111925; --border:rgba(255,255,255,0.07); --text:#f3f6fa; --muted:#94a3b8; --color-bg-light: #f6f8fb; --color-bg-dark: #0b1118; --color-text-light: #0f172a; --color-text-dark: #f3f6fa; --color-muted-light: #94a3b8; --color-muted-dark: #647489; --color-border-light: #e2e8f0; --color-border-dark: rgba(255,255,255,0.07); }
     html { scroll-behavior: smooth; }
     html.dark { color-scheme: dark; }
     html:not(.dark) { color-scheme: light; }
@@ -84,11 +63,19 @@
     }
     html.dark select option { background-color:#111925; color:#f3f6fa; }
 
+    a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible {
+      outline:2px solid #e2e8f0; outline-offset:2px;
+      transition:outline-color 0.15s ease;
+    }
     label, .form-label { display:block; font-size:12.5px; font-weight:600; color:#cbd5e1; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.05em; }
     .form-hint { font-size:12px; color:#94a3b8; margin-top:5px; line-height:1.5; }
     .form-group { min-width:0; }
     .form-check { display:flex; align-items:center; gap:8px; text-transform:none; letter-spacing:0; font-weight:500; }
-    .btn {
+    .btn.hidden { display: none; }
+@media (min-width: 640px) {
+  .btn.hidden { display: inline-flex; }
+}
+.btn {
       display:inline-flex; align-items:center; justify-content:center; gap:8px;
       padding:10px 16px; border-radius:10px; font-size:14px; font-weight:600;
       border:1px solid transparent; cursor:pointer; transition:all 0.16s ease;
@@ -101,6 +88,8 @@
     .btn-ghost:hover { background:rgba(255,255,255,0.04); border-color:rgba(255,255,255,0.20); color:#fff; }
     .btn-danger { background:rgba(248,113,113,0.12); color:#fca5a5; border-color:rgba(248,113,113,0.25); }
     .btn-danger:hover { background:rgba(248,113,113,0.20); color:#fecaca; }
+    .btn-brand { background:rgba(20,184,166,0.12); color:#5eead4; border-color:rgba(20,184,166,0.28); }
+    .btn-brand:hover { background:rgba(20,184,166,0.20); color:#99f6e4; border-color:rgba(45,212,191,0.45); }
     .btn-sm { padding:7px 12px; font-size:12.5px; border-radius:9px; }
     .btn-xs { padding:5px 9px; font-size:12px; border-radius:9px; }
     .muted { color:#94a3b8; }
@@ -138,19 +127,19 @@
     .relative > input#id_password { padding-right:2.6rem; }
 
     /* ---------- Light mode ---------- */
-    html:not(.dark) body { background:#f6f8fb; color:#0f172a; }
-    html:not(.dark) .card { background:#ffffff; border-color:#e2e8f0; box-shadow:0 1px 2px rgba(15,23,42,0.04), 0 8px 24px rgba(15,23,42,0.05); }
+    html:not(.dark) body { background:var(--color-bg-light); color:var(--color-text-light); }
+    html:not(.dark) .card { background:var(--color-bg-light); border-color:var(--color-border-light); box-shadow:0 1px 2px rgba(15,23,42,0.04), 0 8px 24px rgba(15,23,42,0.05); }
     html:not(.dark) .input,
-    html:not(.dark) :where(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="range"]):not([type="color"]):not([type="file"])),
+    html:not(.dark) :where(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="reset"]):not([type="range"]):not([type="color"]):not([type="file"])),
     html:not(.dark) :where(select),
     html:not(.dark) :where(textarea) {
-      background-color:#ffffff !important; border-color:#cbd5e1 !important; color:#0f172a !important;
+      background-color:var(--color-bg-light) !important; border-color:var(--color-border-light) !important; color:var(--color-text-light) !important;
     }
     html:not(.dark) :where(input[type="file"]) { background-color:#ffffff !important; border-color:#cbd5e1 !important; color:#475569 !important; }
     html:not(.dark) :where(input[type="file"])::file-selector-button { background-color:#f1f5f9 !important; color:#0f172a !important; border-color:#cbd5e1 !important; }
     html:not(.dark) .input::placeholder,
     html:not(.dark) :where(input)::placeholder,
-    html:not(.dark) :where(textarea)::placeholder { color:#94a3b8 !important; opacity:1; }
+    html:not(.dark) :where(textarea)::placeholder { color:var(--color-muted-light) !important; opacity:1; }
     html:not(.dark) .input:hover,
     html:not(.dark) :where(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="file"]):hover),
     html:not(.dark) :where(select:hover),
@@ -177,6 +166,8 @@
     html:not(.dark) tbody tr:hover { background:#f8fafc; }
     html:not(.dark) .btn-primary { color:#003331; }
     html:not(.dark) .btn-primary:hover { background:#0d9488; color:#ecfeff; box-shadow:0 8px 20px -8px rgba(13,148,136,0.45); }
+    html:not(.dark) .btn-brand { background:#ccfbf1; color:#0f766e; border-color:#99f6e4; }
+    html:not(.dark) .btn-brand:hover { background:#99f6e4; color:#115e59; border-color:#5eead4; }
     html:not(.dark) .btn-ghost { border-color:#cbd5e1; color:#475569; }
     html:not(.dark) .btn-ghost:hover { background:#f8fafc; border-color:#94a3b8; color:#0f172a; }
     html:not(.dark) .btn-danger { background:#fff1f2; color:#be123c; border-color:#fecdd3; }
@@ -266,6 +257,8 @@
     html:not(.dark) .text-slate-300{color:#334155!important}
     html:not(.dark) .text-slate-400{color:#64748b!important}
     html:not(.dark) .text-slate-500{color:#5b6b82!important}
+    html.dark .text-slate-500{color:#d1d5db!important}
+    html.dark .muted, html.dark .text-muted{color:#9ca3af!important}
     html:not(.dark) .text-slate-600{color:#475569!important}
     html:not(.dark) .text-teal-300{color:#0f766e!important}
     html:not(.dark) .text-teal-400{color:#0f766e!important}
@@ -331,6 +324,7 @@
         function openMenu() { if (menu) { menu.classList.remove('hidden'); menu.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; } }
         function closeMenu() { if (menu) { menu.classList.add('hidden'); menu.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; } }
         if (menuBtn) menuBtn.addEventListener('click', openMenu);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu && !menu.classList.contains('hidden')) closeMenu(); });
         document.querySelectorAll('[data-menu-close]').forEach(el => el.addEventListener('click', closeMenu));
         window.addEventListener('resize', () => { if (window.innerWidth >= 1024) closeMenu(); });
       }
@@ -393,7 +387,7 @@
     <div class="flex-1 min-w-0 flex flex-col">
       <header class="app-topbar h-[68px] border-b border-white/[0.06] bg-[#0b1118]/80 backdrop-blur-xl sticky top-0 z-30 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 flex-shrink-0">
         <div class="flex items-center gap-3 min-w-0 flex-shrink-0">
-          <button id="menuBtn" type="button" class="lg:hidden p-1.5 -ml-1 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-white/[0.03]" aria-label="Open menu">
+          <button id="menuBtn" type="button" class="lg:hidden p-1.5 -ml-1 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-white/[0.03] touch-target" aria-label="Open menu">
             <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
           </button>
           <div class="lg:hidden flex items-center gap-2 mr-1 shrink-0">
@@ -408,7 +402,7 @@
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button type="button" data-theme-toggle class="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-white/[0.03] transition" aria-label="Toggle theme" title="Toggle theme">
+          <button type="button" data-theme-toggle class="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-white/[0.03] touch-target transition" aria-label="Toggle theme" title="Toggle theme">
             <svg data-theme-icon width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
           </button>
           <div class="hidden md:flex items-center gap-2 pl-2 ml-1 border-l border-white/[0.08] shrink-0">
@@ -418,13 +412,6 @@
       </header>
       <main class="flex-1 px-4 sm:px-6 lg:px-8 py-8 min-w-0">
         <div class="max-w-[1320px] mx-auto min-w-0">
-          {% if messages %}
-          <div class="space-y-3 mb-7">
-            {% for message in messages %}
-            <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
-            {% endfor %}
-          </div>
-          {% endif %}
           {% block content %}{% endblock %}
         </div>
       </main>
@@ -442,7 +429,7 @@
           </div>
           <span class="font-display font-bold text-slate-100">DigiLocker</span>
         </div>
-        <button type="button" data-menu-close class="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-white/[0.03]" aria-label="Close menu">
+        <button type="button" data-menu-close class="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-white/[0.03] touch-target" aria-label="Close menu">
           <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
@@ -472,14 +459,14 @@
     <div class="auth-glow bg-blue-500/10 top-1/3 right-0"></div>
 
     <header class="relative z-10 h-[68px] px-5 sm:px-7 flex items-center justify-between max-w-[1240px] w-full mx-auto flex-shrink-0">
-      <a href="{% url 'accounts:login' %}" class="flex items-center gap-2.5 min-w-0">
+      <a href="{% url 'accounts:login' %}" class="flex items-center gap-2.5 min-w-0 touch-target">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center text-[#003331] shadow-lg shadow-teal-500/20 shrink-0">
           <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l7 4v5c0 5-3 7-7 9-4-2-7-4-7-9V6l7-4z"/><path d="m9 12 2 2 4-5"/></svg>
         </div>
         <span class="font-display font-bold text-[14px] text-slate-100 shrink-0">DigiLocker</span>
       </a>
       <div class="flex items-center gap-2 shrink-0">
-        <button type="button" data-theme-toggle class="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-white/[0.03] transition shrink-0" aria-label="Toggle theme" title="Toggle theme">
+        <button type="button" data-theme-toggle class="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-white/[0.03] touch-target transition shrink-0" aria-label="Toggle theme" title="Toggle theme">
           <svg data-theme-icon width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
         </button>
         <a href="{% url 'accounts:login' %}" class="hidden sm:inline-flex btn btn-ghost btn-sm shrink-0">Sign in</a>
@@ -519,13 +506,6 @@
         </div>
 
         <div class="w-full max-w-[460px] mx-auto lg:mx-0 lg:justify-self-end min-w-0">
-          {% if messages %}
-          <div class="space-y-3 mb-6">
-            {% for message in messages %}
-            <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
-            {% endfor %}
-          </div>
-          {% endif %}
           {% block unauth_content %}{% endblock %}
         </div>
       </div>
@@ -536,5 +516,69 @@
     </footer>
   </div>
   {% endif %}
+
+<div id="toast-region" aria-live="polite" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs">
+  {% for message in messages %}
+  <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+  {% endfor %}
+</div>
+
+<dialog id="confirm-dialog" aria-labelledby="confirm-dialog-title">
+  <div class="card p-6 w-full max-w-md">
+    <h3 id="confirm-dialog-title" class="text-sm font-semibold text-slate-100">Confirm action</h3>
+    <p id="confirm-dialog-message" class="text-sm text-slate-400 mt-2"></p>
+    <div class="mt-5 flex justify-end gap-2">
+      <button type="button" class="btn btn-ghost btn-sm px-3" data-confirm-cancel>Cancel</button>
+      <button type="button" class="btn btn-danger btn-sm px-3" data-confirm-ok>Confirm</button>
+    </div>
+  </div>
+</dialog>
+<script>
+(function () {
+  var dialog = document.getElementById('confirm-dialog');
+  if (!dialog) return;
+  var pendingForm = null;
+  var msgEl = dialog.querySelector('#confirm-dialog-message');
+  function openConfirm(form, message) {
+    pendingForm = form;
+    if (msgEl) msgEl.textContent = message;
+    dialog.showModal();
+  }
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (form && form.hasAttribute && form.hasAttribute('data-confirm')) {
+      e.preventDefault();
+      openConfirm(form, form.getAttribute('data-confirm'));
+    }
+  });
+  var okBtn = dialog.querySelector('[data-confirm-ok]');
+  if (okBtn) okBtn.addEventListener('click', function () {
+    if (pendingForm) { pendingForm.submit(); pendingForm = null; }
+    dialog.close();
+  });
+  var cancelBtn = dialog.querySelector('[data-confirm-cancel]');
+  if (cancelBtn) cancelBtn.addEventListener('click', function () { dialog.close(); });
+})();
+
+(function () {
+  // Toast auto-dismiss (server-rendered Django messages in #toast-region).
+  var region = document.getElementById('toast-region');
+  if (region) {
+    Array.prototype.forEach.call(region.children, function (el) {
+      setTimeout(function () { el.remove(); }, 5000);
+    });
+  }
+  // Loading state: disable submit buttons while a form submission is in progress.
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form || !form.hasAttribute || form.hasAttribute('data-confirm')) return;
+    var buttons = form.querySelectorAll('button[type="submit"]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].disabled = true;
+      buttons[i].textContent = 'Submitting…';
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>

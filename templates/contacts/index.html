@@ -9,8 +9,8 @@
     <p class="muted text-sm mt-1.5 max-w-sm">Add friends and organize them into role-based groups. Group membership never grants document access.</p>
   </div>
   <div class="flex gap-3 flex-wrap">
-    <a href="{% url 'contacts:add_friend' %}" class="btn btn-primary btn-sm px-4">Add friend</a>
-    <a href="{% url 'contacts:group_create' %}" class="btn btn-ghost btn-sm px-4">New group</a>
+    <a href="{% url 'contacts:add_friend' %}" class="btn btn-primary btn-sm px-4 touch-target">Add friend</a>
+    <a href="{% url 'contacts:group_create' %}" class="btn btn-ghost btn-sm px-4 touch-target">New group</a>
   </div>
 </div>
 
@@ -32,7 +32,7 @@
               <div class="text-[11px] text-slate-500 truncate">{{ f.friend.email }}</div>
             </div>
           </div>
-          <form method="post" action="{% url 'contacts:remove_friend' f.pk %}" class="inline shrink-0">{% csrf_token %}<button type="submit" class="text-[11px] text-rose-400 hover:text-rose-300 font-medium">Remove</button></form>
+          <form method="post" action="{% url 'contacts:remove_friend' f.pk %}" class="inline shrink-0" data-confirm="Remove this friend? This cannot be undone.">{% csrf_token %}<button type="submit" class="text-[11px] text-rose-400 hover:text-rose-300 font-medium">Remove</button></form>
         </div>
         {% endfor %}
       </div>

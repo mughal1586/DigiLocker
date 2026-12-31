@@ -5,7 +5,7 @@
 {% block content %}
 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
   <div>
-    <a href="{% url 'lockers:index' %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 flex items-center gap-1 mb-1.5 shrink-0">
+    <a href="{% url 'lockers:index' %}" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 flex items-center gap-1 touch-target mb-1.5 shrink-0">
       <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Back to lockers
     </a>
     <h1 class="font-display text-3xl font-bold tracking-tight text-slate-100 leading-tight">{{ locker.name }}</h1>
@@ -13,11 +13,11 @@
   </div>
   <div class="flex gap-3 flex-wrap shrink-0">
     {% if locker.documents.count %}
-    <a href="{% url 'documents:upload' %}?locker={{ locker.pk }}" class="btn btn-primary btn-sm px-4">Upload document</a>
+    <a href="{% url 'documents:upload' %}?locker={{ locker.pk }}" class="btn btn-primary btn-sm px-4 touch-target">Upload document</a>
     {% endif %}
-    <a href="{% url 'lockers:trash' %}" class="btn btn-ghost btn-sm px-3.5">Trash</a>
-    <a href="{% url 'lockers:edit' locker.pk %}" class="btn btn-ghost btn-sm px-3.5">Edit</a>
-    <a href="{% url 'lockers:delete' locker.pk %}" class="btn btn-danger btn-sm px-3.5">Delete</a>
+    <a href="{% url 'lockers:trash' %}" class="btn btn-ghost btn-sm px-3.5 touch-target">Trash</a>
+    <a href="{% url 'lockers:edit' locker.pk %}" class="btn btn-ghost btn-sm px-3.5 touch-target">Edit</a>
+    <a href="{% url 'lockers:delete' locker.pk %}" class="btn btn-danger btn-sm px-3.5 touch-target">Delete</a>
   </div>
 </div>
 
@@ -32,12 +32,12 @@
         </div>
         <h2 class="font-semibold text-slate-100 text-sm group-hover:text-brand-400 transition-colors line-clamp-1">{{ doc.original_name }}</h2>
       </div>
-      <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-        {% if doc.can_preview %}<a href="{% url 'documents:preview' doc.pk %}" class="p-1.5 rounded-lg hover:bg-white/[0.05] text-slate-400 hover:text-brand-400" title="Preview"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 3H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V5z"/><polyline points="19 2 15 6"/><line x1="12" y1="14" x2="8" y2="14"/><line x1="16" y1="18" x2="8" y2="18"/></svg></a>{% endif %}
-        <a href="{% url 'documents:download' doc.pk %}" class="p-1.5 rounded-lg hover:bg-white/[0.05] text-slate-400 hover:text-brand-400" title="Download"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="12 4 8 10 12 16"/><path d="M12 12V4"/></svg></a>
+      <div class="flex gap-1 shrink-0">
+        {% if doc.can_preview %}<a href="{% url 'documents:preview' doc.pk %}" class="p-1.5 rounded-lg hover:bg-white/[0.05] touch-target text-slate-400 hover:text-brand-400" aria-label="Preview document" title="Preview"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 3H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V5z"/><polyline points="19 2 15 6"/><line x1="12" y1="14" x2="8" y2="14"/><line x1="16" y1="18" x2="8" y2="18"/></svg></a>{% endif %}
+        <a href="{% url 'documents:download' doc.pk %}" class="p-1.5 rounded-lg hover:bg-white/[0.05] touch-target text-slate-400 hover:text-brand-400" aria-label="Download document" title="Download"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="12 4 8 10 12 16"/><path d="M12 12V4"/></svg></a>
       </div>
     </div>
-    <a href="{% url 'documents:detail' doc.pk %}" class="block">
+    <a href="{% url 'documents:detail' doc.pk %}" class="block touch-target">
       <div class="mt-3 flex items-center justify-between text-[11px]">
         <span class="text-slate-500 font-medium">{{ doc.size_bytes|filesizeformat }}</span>
         <span class="text-slate-500 font-medium">{{ doc.uploaded_at|date:"M j, Y" }}</span>

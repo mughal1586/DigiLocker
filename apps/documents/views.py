@@ -245,7 +245,7 @@ def delete(request, pk):
         days = int(getattr(settings, 'RECOVERY_WINDOW_DAYS', 30))
         messages.success(request, f'Document moved to trash. You can restore it within {days} days.')
         return redirect('lockers:detail', pk=locker_id)
-    return render(request, 'documents/delete.html', {'doc': doc})
+    return render(request, 'documents/delete.html', {'doc': doc, 'is_owner': doc.owner_id == request.user.id})
 
 
 @login_required

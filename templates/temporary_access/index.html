@@ -19,12 +19,12 @@
     <table>
       <thead>
         <tr class="text-left border-b border-white/[0.04]">
-          <th class="px-6 py-4">Document</th>
-          <th class="px-6 py-4 text-right">Granted to</th>
-          <th class="px-6 py-4 text-right">Type</th>
-          <th class="px-6 py-4 text-right">Expires</th>
-          <th class="px-6 py-4 text-right">Status</th>
-          <th class="px-6 py-4 text-right"></th>
+          <th scope="col" class="px-6 py-4">Document / locker</th>
+          <th scope="col" class="px-6 py-4 text-right">Granted to</th>
+          <th scope="col" class="px-6 py-4 text-right">Type</th>
+          <th scope="col" class="px-6 py-4 text-right">Expires</th>
+          <th scope="col" class="px-6 py-4 text-right">Status</th>
+          <th scope="col" class="px-6 py-4 text-right"></th>
         </tr>
       </thead>
       <tbody class="divide-y divide-white/[0.03]">
@@ -36,8 +36,8 @@
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
               </div>
               <div class="min-w-0">
-                <div class="text-sm text-slate-200 font-medium truncate">{{ g.document.original_name }}</div>
-                <div class="text-[11px] text-slate-500 mt-0.5 truncate">{{ g.document.locker.name }}</div>
+                <div class="text-sm text-slate-200 font-medium truncate">{% if g.document %}{{ g.document.original_name }}{% else %}{{ g.locker.name }} (locker){% endif %}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5 truncate">{% if g.document %}{{ g.document.locker.name }}{% else %}Entire locker{% endif %}</div>
               </div>
             </div>
           </td>
@@ -51,7 +51,7 @@
             {% else %}<span class="badge badge-success px-2 py-1">Active</span>{% endif %}
           </td>
           <td class="px-6 py-4 text-right whitespace-nowrap group-hover:opacity-100 opacity-70">
-            {% if not g.revoked_at and not g.is_expired and not g.consumed %}<form method="post" action="{% url 'temporary_access:revoke' g.pk %}" class="inline">{% csrf_token %}<button type="submit" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold px-2">Revoke</button></form>{% else %}<span class="text-[11px] text-slate-600">—</span>{% endif %}
+            {% if not g.revoked_at and not g.is_expired and not g.consumed %}<form method="post" action="{% url 'temporary_access:revoke' g.pk %}" class="inline" data-confirm="Revoke this temporary access grant?">{% csrf_token %}<button type="submit" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold px-2">Revoke</button></form>{% else %}<span class="text-[11px] text-slate-600">—</span>{% endif %}
           </td>
         </tr>
       {% endfor %}
