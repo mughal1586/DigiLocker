@@ -1,0 +1,14 @@
+{# Reusable authenticated page header (Batch 3B Area 7). All URLs, labels and classes are passed explicitly by the calling page; actions render in display order. #}
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
+  <div>
+    {% if badge %}<p class="text-[10px] font-semibold text-teal-400 uppercase tracking-wider mb-1.5">{{ badge }}</p>{% endif %}
+    <h1 class="font-display text-3xl font-bold tracking-tight text-slate-100 leading-tight">{{ title }}</h1>
+    {% if subtitle %}<p class="{{ subtitle_class|default:'muted text-sm mt-1.5 max-w-sm' }}">{{ subtitle }}</p>{% endif %}
+  </div>
+  {% if action1_label or action2_label %}
+  <div class="{{ actions_class|default:'flex gap-3 flex-wrap' }}">
+    {% if action1_label %}<a href="{{ action1_url }}" class="{{ action1_class }}">{{ action1_label }}</a>{% endif %}
+    {% if action2_label %}<a href="{{ action2_url }}" class="{{ action2_class }}">{{ action2_label }}</a>{% endif %}
+  </div>
+  {% endif %}
+</div>

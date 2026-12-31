@@ -3,16 +3,9 @@
 {% block page_title %}Friends &amp; groups{% endblock %}
 {% block page_subtitle %}Manage contacts and role-based groups{% endblock %}
 {% block content %}
-<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
-  <div>
-    <h1 class="font-display text-3xl font-bold tracking-tight text-slate-100 leading-tight">Friends &amp; groups</h1>
-    <p class="muted text-sm mt-1.5 max-w-sm">Add friends and organize them into role-based groups. Group membership never grants document access.</p>
-  </div>
-  <div class="flex gap-3 flex-wrap">
-    <a href="{% url 'contacts:add_friend' %}" class="btn btn-primary btn-sm px-4 touch-target">Add friend</a>
-    <a href="{% url 'contacts:group_create' %}" class="btn btn-ghost btn-sm px-4 touch-target">New group</a>
-  </div>
-</div>
+{% url 'contacts:add_friend' as add_friend_url %}
+{% url 'contacts:group_create' as group_create_url %}
+{% include "partials/_page_header.html" with title="Friends & groups" subtitle="Add friends and organize them into role-based groups. Group membership never grants document access." action1_url=add_friend_url action1_label="Add friend" action1_class="btn btn-primary btn-sm px-4 touch-target" action2_url=group_create_url action2_label="New group" action2_class="btn btn-ghost btn-sm px-4 touch-target" %}
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-7">
   <div class="lg:col-span-2 space-y-7">

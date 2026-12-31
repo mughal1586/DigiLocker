@@ -3,15 +3,8 @@
 {% block page_title %}Sharing{% endblock %}
 {% block page_subtitle %}Manage documents and lockers shared with others{% endblock %}
 {% block content %}
-<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
-  <div>
-    <h1 class="font-display text-3xl font-bold tracking-tight text-slate-100 leading-tight">Sharing</h1>
-    <p class="muted text-sm mt-1.5 max-w-sm">Grant view, download, edit, or re-share permissions with controlled access.</p>
-  </div>
-  <div class="flex gap-3 flex-wrap">
-    <a href="{% url 'sharing:create' %}" class="btn btn-primary btn-sm px-4 touch-target">Share document</a>
-  </div>
-</div>
+{% url 'sharing:create' as create_url %}
+{% include "partials/_page_header.html" with title="Sharing" subtitle="Grant view, download, edit, or re-share permissions with controlled access." action1_url=create_url action1_label="Share document" action1_class="btn btn-primary btn-sm px-4 touch-target" %}
 
 {% if given %}
 <div class="card overflow-hidden animate-fade-in">

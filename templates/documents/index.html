@@ -3,16 +3,9 @@
 {% block page_title %}Documents{% endblock %}
 {% block page_subtitle %}All your encrypted documents across lockers{% endblock %}
 {% block content %}
-<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
-  <div>
-    <h1 class="font-display text-3xl font-bold tracking-tight text-slate-100 leading-tight">Documents</h1>
-    <p class="muted text-sm mt-1.5 max-w-sm">Encrypted at rest with SHA-256 integrity checks on every preview and download.</p>
-  </div>
-  <div class="flex gap-3 flex-wrap">
-    <a href="{% url 'documents:trash' %}" class="btn btn-ghost btn-sm px-3.5 touch-target">Trash</a>
-    <a href="{% url 'documents:upload' %}" class="btn btn-primary btn-sm px-4 touch-target">Upload</a>
-  </div>
-</div>
+{% url 'documents:trash' as trash_url %}
+{% url 'documents:upload' as upload_url %}
+{% include "partials/_page_header.html" with title="Documents" subtitle="Encrypted at rest with SHA-256 integrity checks on every preview and download." action1_url=trash_url action1_label="Trash" action1_class="btn btn-ghost btn-sm px-3.5 touch-target" action2_url=upload_url action2_label="Upload" action2_class="btn btn-primary btn-sm px-4 touch-target" %}
 
 <form method="get" class="card p-5 mb-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end sm:items-center animate-fade-in">
   <div class="lg:col-span-2 relative flex-1 min-w-0">

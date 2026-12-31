@@ -3,15 +3,8 @@
 {% block page_title %}Temporary access{% endblock %}
 {% block page_subtitle %}Time-limited and one-time access grants{% endblock %}
 {% block content %}
-<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
-  <div>
-    <h1 class="font-display text-3xl font-bold tracking-tight text-slate-100 leading-tight">Temporary access</h1>
-    <p class="muted text-sm mt-1.5 max-w-sm">Grant time-limited (1h/24h/7d/custom) or one-time access to documents.</p>
-  </div>
-  <div class="flex gap-3 flex-wrap">
-    <a href="{% url 'temporary_access:create' %}" class="btn btn-primary btn-sm px-4">Create grant</a>
-  </div>
-</div>
+{% url 'temporary_access:create' as create_url %}
+{% include "partials/_page_header.html" with title="Temporary access" subtitle="Grant time-limited (1h/24h/7d/custom) or one-time access to documents." action1_url=create_url action1_label="Create grant" action1_class="btn btn-primary btn-sm px-4" %}
 
 {% if grants %}
 <div class="card overflow-hidden animate-fade-in">

@@ -3,15 +3,8 @@
 {% block page_title %}Notifications{% endblock %}
 {% block page_subtitle %}Account activity, alerts, and preferences{% endblock %}
 {% block content %}
-<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
-  <div>
-    <h1 class="font-display text-3xl font-bold tracking-tight text-slate-100 leading-tight">Notifications</h1>
-    <p class="muted text-sm mt-1.5 max-w-sm">Security alerts, new-device logins, and document activity.</p>
-  </div>
-  <div class="flex gap-3 flex-wrap">
-    <a href="{% url 'notifications:preferences' %}" class="btn btn-ghost btn-sm px-3.5 touch-target">Preferences</a>
-  </div>
-</div>
+{% url 'notifications:preferences' as preferences_url %}
+{% include "partials/_page_header.html" with title="Notifications" subtitle="Security alerts, new-device logins, and document activity." action1_url=preferences_url action1_label="Preferences" action1_class="btn btn-ghost btn-sm px-3.5 touch-target" %}
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-7">
   <div class="lg:col-span-2 space-y-7">

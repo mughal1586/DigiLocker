@@ -3,15 +3,8 @@
 {% block page_title %}Secure links{% endblock %}
 {% block page_subtitle %}Cryptographically random, time-limited public links{% endblock %}
 {% block content %}
-<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
-  <div>
-    <h1 class="font-display text-3xl font-bold tracking-tight text-slate-100 leading-tight">Secure links</h1>
-    <p class="muted text-sm mt-1.5 max-w-sm">Share documents publicly with optional password, expiry, and max-use limits.</p>
-  </div>
-  <div class="flex gap-3 flex-wrap">
-    <a href="{% url 'links:create' %}" class="btn btn-primary btn-sm px-4 touch-target">Create link</a>
-  </div>
-</div>
+{% url 'links:create' as create_url %}
+{% include "partials/_page_header.html" with title="Secure links" subtitle="Share documents publicly with optional password, expiry, and max-use limits." action1_url=create_url action1_label="Create link" action1_class="btn btn-primary btn-sm px-4 touch-target" %}
 
 {% if links %}
 <div class="card overflow-hidden animate-fade-in">

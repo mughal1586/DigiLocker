@@ -3,17 +3,11 @@
 {% block page_title %}Dashboard{% endblock %}
 {% block page_subtitle %}Overview of your lockers, shares, alerts, and recent activity{% endblock %}
 {% block content %}
-<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
-  <div>
-    <p class="text-[10px] font-semibold text-teal-400 uppercase tracking-wider mb-1.5">Welcome back</p>
-    <h1 class="font-display text-3xl font-bold tracking-tight text-slate-100 leading-tight">{{ user.get_full_name|default:user.username }}</h1>
-    <p class="muted text-sm mt-1.5 max-w-sm">Your secure workspace overview. Manage lockers, documents, and shared access from one place.</p>
-  </div>
-  <div class="flex gap-3 flex-wrap">
-    <a href="{% url 'documents:upload' %}" class="btn btn-primary touch-target">Upload document</a>
-    <a href="{% url 'lockers:create' %}" class="btn btn-ghost touch-target">New locker</a>
-  </div>
-</div>
+{% url 'documents:upload' as upload_url %}
+{% url 'lockers:create' as locker_create_url %}
+{% with header_title=user.get_full_name|default:user.username %}
+{% include "partials/_page_header.html" with badge="Welcome back" title=header_title subtitle="Your secure workspace overview. Manage lockers, documents, and shared access from one place." action1_url=upload_url action1_label="Upload document" action1_class="btn btn-primary touch-target" action2_url=locker_create_url action2_label="New locker" action2_class="btn btn-ghost touch-target" %}
+{% endwith %}
 
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-7">
   <a href="{% url 'lockers:index' %}" class="card p-5 group hover:border-brand-400/50 transition-colors">

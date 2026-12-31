@@ -3,16 +3,9 @@
 {% block page_title %}My Lockers{% endblock %}
 {% block page_subtitle %}Organize documents into secure lockers{% endblock %}
 {% block content %}
-<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
-  <div>
-    <h1 class="font-display text-3xl font-bold tracking-tight text-slate-100 leading-tight">My lockers</h1>
-    <p class="muted text-sm mt-1.5">Create lockers to organize and control access to your documents.</p>
-  </div>
-  <div class="flex gap-3 flex-wrap">
-    <a href="{% url 'lockers:trash' %}" class="btn btn-ghost btn-sm px-3.5 touch-target">Trash</a>
-    <a href="{% url 'lockers:create' %}" class="btn btn-primary btn-sm px-4 touch-target">New locker</a>
-  </div>
-</div>
+{% url 'lockers:trash' as trash_url %}
+{% url 'lockers:create' as create_url %}
+{% include "partials/_page_header.html" with title="My lockers" subtitle="Create lockers to organize and control access to your documents." subtitle_class="muted text-sm mt-1.5" action1_url=trash_url action1_label="Trash" action1_class="btn btn-ghost btn-sm px-3.5 touch-target" action2_url=create_url action2_label="New locker" action2_class="btn btn-primary btn-sm px-4 touch-target" %}
 
 <form method="get" class="card p-5 mb-7 flex flex-col sm:flex-row gap-3 items-end sm:items-center animate-fade-in">
   <div class="relative flex-1 min-w-0">

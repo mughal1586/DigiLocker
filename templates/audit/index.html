@@ -3,17 +3,11 @@
 {% block page_title %}Audit log{% endblock %}
 {% block page_subtitle %}Tamper-evident activity history{% endblock %}
 {% block content %}
-<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-slide-up">
-  <div>
-    <h1 class="font-display text-3xl font-bold tracking-tight text-slate-100 leading-tight">Audit log</h1>
-    <p class="muted text-sm mt-1.5 max-w-sm">{% if is_staff_view %}All recorded events (staff view).{% else %}Your actions and activity on resources you own.{% endif %}</p>
-  </div>
-  <div class="flex gap-3 flex-wrap shrink-0">
-    {% if is_staff_view %}
-    <a href="{{ verify_url }}" class="btn btn-ghost btn-sm px-3.5 touch-target">Verify log integrity</a>
-    {% endif %}
-  </div>
-</div>
+{% if is_staff_view %}
+{% include "partials/_page_header.html" with title="Audit log" subtitle="All recorded events (staff view)." actions_class="flex gap-3 flex-wrap shrink-0" action1_url=verify_url action1_label="Verify log integrity" action1_class="btn btn-ghost btn-sm px-3.5 touch-target" %}
+{% else %}
+{% include "partials/_page_header.html" with title="Audit log" subtitle="Your actions and activity on resources you own." actions_class="flex gap-3 flex-wrap shrink-0" %}
+{% endif %}
 
 <form method="get" class="card p-5 mb-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end sm:items-center animate-fade-in">
   <div class="lg:col-span-2 relative flex-1 min-w-0">

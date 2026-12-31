@@ -1,0 +1,14 @@
+{# Shared nav links for the desktop sidebar and mobile drawer; active state follows the current app (Batch 3B Area 7). #}
+<p class="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-[.14em] text-slate-500">Workspace</p>
+<a href="{% url 'dashboard:index' %}" class="nav-link {% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}"><span class="nav-dot"></span>Dashboard</a>
+<a href="{% url 'lockers:index' %}" class="nav-link {% if request.resolver_match.app_name == 'lockers' %}active{% endif %}"><span class="nav-dot"></span>My Lockers</a>
+<a href="{% url 'documents:index' %}" class="nav-link {% if request.resolver_match.app_name == 'documents' %}active{% endif %}"><span class="nav-dot"></span>Documents</a>
+<p class="px-3 pb-2 pt-5 text-[10px] font-semibold uppercase tracking-[.14em] text-slate-500">Sharing</p>
+<a href="{% url 'sharing:index' %}" class="nav-link {% if request.resolver_match.app_name == 'sharing' %}active{% endif %}"><span class="nav-dot"></span>Sharing</a>
+<a href="{% url 'temporary_access:index' %}" class="nav-link {% if request.resolver_match.app_name == 'temporary_access' %}active{% endif %}"><span class="nav-dot"></span>Temporary Access</a>
+<a href="{% url 'links:index' %}" class="nav-link {% if request.resolver_match.app_name == 'links' %}active{% endif %}"><span class="nav-dot"></span>Secure Links</a>
+<a href="{% url 'contacts:index' %}" class="nav-link {% if request.resolver_match.app_name == 'contacts' %}active{% endif %}"><span class="nav-dot"></span>Friends &amp; Groups</a>
+<p class="px-3 pb-2 pt-5 text-[10px] font-semibold uppercase tracking-[.14em] text-slate-500">Account</p>
+<a href="{% url 'notifications:index' %}" class="nav-link {% if request.resolver_match.app_name == 'notifications' %}active{% endif %}"><span class="nav-dot"></span><span class="flex-1">Notifications</span>{% if unread_notifications_count %}<span class="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-400">{{ unread_notifications_count }}</span>{% endif %}</a>
+<a href="{% url 'audit:index' %}" class="nav-link {% if request.resolver_match.app_name == 'audit' %}active{% endif %}"><span class="nav-dot"></span>Audit Log</a>
+<a href="{% url 'accounts:profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}"><span class="nav-dot"></span>Profile &amp; Security</a>
