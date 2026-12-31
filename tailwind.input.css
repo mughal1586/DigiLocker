@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Minimum touch target for interactive elements on small screens (Area 4). */
+.touch-target {
+  min-width: 44px;
+  min-height: 44px;
+}
+@media (max-width: 639px) {
+  .touch-target {
+    display: inline-block;
+  }
+}
+@media (min-width: 640px) {
+  .touch-target {
+    min-width: 0;
+    min-height: 0;
+  }
+}
+
+/* Selects rendered by Django widget templates (no .touch-target class) get a 44px touch height on small screens. */
+@media (max-width: 639px) {
+  select {
+    min-height: 44px;
+  }
+}
