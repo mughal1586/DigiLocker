@@ -128,9 +128,6 @@ Current suite: **99 passing tests** covering M1–M10, including authorization d
 
 ## Documentation
 
-- [D1 Requirements](docs/deliverables/D1-Requirements.md) — by Abdul Rehman
-- [D2 Use Cases & Misuse Cases](docs/deliverables/D2-Use-Misuse-Cases.md), [D3 Data Flow Diagrams](docs/deliverables/D3-DFD.md), and [D4 Threat Model](docs/deliverables/D4-Threat-Model.md) — by Nouman Naeem
-- D5 Implementation and D6 Testing — by Muhammad Sagheer
 - [Build Plan](docs/BUILD-PLAN.md)
 - [Traceability Matrix](docs/TRACEABILITY.md) — all 118 D1 requirements mapped to code and tests
 - [D6 Test Plan](docs/D6-TEST-PLAN.md) — manual test cases and misuse-case verification checklist
