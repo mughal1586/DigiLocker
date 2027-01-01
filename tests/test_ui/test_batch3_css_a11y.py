@@ -19,13 +19,13 @@ def test_tailwind_cdn_removed_and_local_css_linked():
 
 
 def test_focus_visible_rule_added():
-    base = read('templates/base.html')
-    assert 'a:focus-visible' in base
+    base_css = read('static/css/base.css')
+    assert 'a:focus-visible' in base_css
 
 
 def test_mobile_drawer_escape_closes_menu():
-    base = read('templates/base.html')
-    assert "e.key === 'Escape'" in base
+    js = read('static/js/theme-init.js')
+    assert "e.key === 'Escape'" in js
 
 
 def test_hover_only_action_wrappers_no_longer_hidden():
@@ -110,16 +110,18 @@ def test_destructive_action_forms_have_data_confirm():
     assert 'id="confirm-dialog"' in base
     assert 'data-confirm-cancel' in base
     assert 'data-confirm-ok' in base
-    assert "form.hasAttribute('data-confirm')" in base
+    ui_js = read('static/js/ui.js')
+    assert "form.hasAttribute('data-confirm')" in ui_js
 
 
 def test_toast_region_and_loading_state_present():
     base = read('templates/base.html')
     assert 'id="toast-region"' in base
     assert 'aria-live="polite"' in base
-    assert "setTimeout(function () { el.remove(); }, 5000)" in base
-    assert "buttons[i].disabled = true;" in base
-    assert "buttons[i].textContent = 'Submitting…';" in base
+    ui_js = read('static/js/ui.js')
+    assert "setTimeout(function () { el.remove(); }, 5000)" in ui_js
+    assert "buttons[i].disabled = true;" in ui_js
+    assert "buttons[i].textContent = 'Submitting…';" in ui_js
 
 
 def test_touch_target_utility_and_small_controls():
@@ -129,8 +131,9 @@ def test_touch_target_utility_and_small_controls():
         css = read(rel)
         assert '.touch-target' in css
         assert 'min-height: 44px' in css
+    base_css = read('static/css/base.css')
+    assert '.btn.hidden { display: none; }' in base_css
     base = read('templates/base.html')
-    assert '.btn.hidden { display: none; }' in base
     # Icon-only controls in base.html got the touch-target class
     assert 'p-1.5 -ml-1 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-white/[0.03] touch-target' in base
     # A sample of templates with small controls now carry touch-target

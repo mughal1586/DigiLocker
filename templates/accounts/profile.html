@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}Profile & security · DigiLocker{% endblock %}
 {% block page_title %}Profile &amp; security{% endblock %}
 {% block page_subtitle %}Manage your account settings and active sessions{% endblock %}
@@ -85,7 +86,7 @@
             <form method="post" action="{% url 'accounts:mfa_disable' %}" class="flex items-center gap-2" data-confirm="Disable multi-factor authentication? You will sign in with your password only.">
               {% csrf_token %}
               <label class="form-label" for="id_mfa_password">Current password</label>
-              <input type="password" name="password" id="id_mfa_password" required placeholder="Current password" autocomplete="current-password" class="input text-sm" style="min-width:140px">
+              <input type="password" name="password" id="id_mfa_password" required placeholder="Current password" autocomplete="current-password" class="input text-sm" >
               <button class="btn btn-ghost btn-sm px-3">Disable</button>
             </form>
             {% else %}
@@ -120,16 +121,5 @@
     </div>
   </div>
 </div>
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const form = document.getElementById('profile-form');
-    const select = document.getElementById('id_theme_preference');
-    if (form && select) {
-      form.addEventListener('submit', () => {
-        localStorage.setItem('theme', select.value);
-        document.documentElement.classList.toggle('dark', select.value !== 'light');
-      });
-    }
-  });
-</script>
+<script src="{% static 'js/profile.js' %}" defer></script>
 {% endblock %}

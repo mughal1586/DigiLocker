@@ -45,7 +45,7 @@ def test_theme_preference_endpoint_persists_toggle(client):
     assert user.theme_preference == 'light'
     # The selected theme is rendered into the page for the signed-in user.
     html = client.get(reverse('dashboard:index')).content
-    assert b'const serverTheme = "light";' in html
+    assert b'data-server-theme="light"' in html
 
 
 @pytest.mark.django_db

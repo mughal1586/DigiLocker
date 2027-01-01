@@ -151,9 +151,9 @@ def test_audit_action_choices_are_scoped_to_visible_events(client):
 
 def test_btn_brand_is_defined_and_used_for_restore_buttons():
     from pathlib import Path
-    base = Path('templates/base.html').read_text()
-    assert '.btn-brand {' in base
-    assert 'html:not(.dark) .btn-brand' in base
+    base_css = Path('static/css/base.css').read_text()
+    assert '.btn-brand {' in base_css
+    assert 'html:not(.dark) .btn-brand' in base_css
     for tpl in ('templates/lockers/trash.html', 'templates/documents/trash.html'):
         text = Path(tpl).read_text()
         assert 'btn btn-brand btn-sm px-3.5' in text
