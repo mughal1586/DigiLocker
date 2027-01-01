@@ -135,20 +135,13 @@ def public_link_download(request, token):
         }, status=404)
     if link.has_password and not request.session.get(_session_key(link)):
         return redirect('public_links:public_link', token=link.token)
-    with transaction.atomic():
-        locked = SecureLink.objects.select_for_update().filter(pk=link.pk).first()
-        if locked is None or not locked.is_active:
-            return render(request, 'links/public_denied.html', {
-                'reason': _denial_reason(locked or token),
-            }, status=404)
-        locked.used_count += 1
-        locked.save(update_fields=['used_count'])
-        doc = locked.document
+    doc = link.document
     try:
         with doc.stored_file.open('rb') as fh:
             data = fh.read()
         content = decrypt_bytes(data) if doc.is_encrypted else data
     except Exception:
+        log_event(request, 'link.download_failed', target=doc, metadata={'link_id': link.pk, 'document_id': doc.pk})
         return render(request, 'links/public_denied.html', {
             'reason': LINK_REASON_UNAVAILABLE,
         }, status=404)
@@ -157,6 +150,15 @@ def public_link_download(request, token):
         return render(request, 'links/public_denied.html', {
             'reason': LINK_REASON_UNAVAILABLE,
         }, status=404)
+    with transaction.atomic():
+        locked = SecureLink.objects.select_for_update().filter(pk=link.pk).select_related('document', 'document__locker').first()
+        if locked is None or not locked.is_active or not _link_target_available(locked):
+            return render(request, 'links/public_denied.html', {
+                'reason': _denial_reason(locked or token),
+            }, status=404)
+        locked.used_count += 1
+        locked.save(update_fields=['used_count'])
+        doc = locked.document
     log_event(request, 'link.access', target=doc, metadata={
         'link_id': link.pk, 'document_id': doc.pk, 'used_count': locked.used_count,
     })

@@ -62,10 +62,22 @@ class DocumentUploadForm(forms.Form):
 class DocumentEditForm(forms.Form):
     original_name = forms.CharField(max_length=255, label='File name')
 
+    def __init__(self, *args, original_name=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._original_name = original_name or ''
+
     def clean_original_name(self):
         name = (self.cleaned_data['original_name'] or '').strip()
         if not name:
             raise forms.ValidationError('Enter a file name.')
         if any(ch in name for ch in ('/', '\\', '\x00', '\n', '\r')):
             raise forms.ValidationError('File name contains invalid characters.')
+        if self._original_name:
+            import os
+            orig_ext = os.path.splitext(self._original_name.lower())[1]
+            new_ext = os.path.splitext(name.lower())[1]
+            if not orig_ext:
+                raise forms.ValidationError('The original file name must include an extension.')
+            if new_ext != orig_ext:
+                raise forms.ValidationError(f'Keep the original file extension ({orig_ext}).')
         return name[:255]

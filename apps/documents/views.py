@@ -115,11 +115,25 @@ def upload(request):
                     'form': form,
                     'max_upload_size_mb': settings.MAX_UPLOAD_SIZE_MB,
                 })
+            ext = ''
+            lower_name = (f.name or '').lower()
+            for e in ('.pdf', '.png', '.jpg', '.jpeg', '.txt', '.docx'):
+                if lower_name.endswith(e):
+                    ext = e
+                    break
+            ext_ct = {
+                '.pdf': 'application/pdf',
+                '.png': 'image/png',
+                '.jpg': 'image/jpeg',
+                '.jpeg': 'image/jpeg',
+                '.txt': 'text/plain',
+                '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            }.get(ext, (getattr(f, 'content_type', '') or 'application/octet-stream'))
             doc = Document(
                 owner=request.user,
                 locker=locker,
                 original_name=f.name[:255],
-                content_type=(getattr(f, 'content_type', '') or 'application/octet-stream')[:120],
+                content_type=ext_ct[:120],
                 size_bytes=f.size,
                 sha256=sha256_hex(raw),
                 is_encrypted=True,
@@ -278,7 +292,7 @@ def edit(request, pk):
         raise Http404()
     is_owner = doc.owner_id == request.user.id
     if request.method == 'POST':
-        form = DocumentEditForm(request.POST)
+        form = DocumentEditForm(request.POST, original_name=doc.original_name)
         if form.is_valid():
             old_name = doc.original_name
             doc.original_name = form.cleaned_data['original_name']
@@ -297,5 +311,5 @@ def edit(request, pk):
             messages.success(request, 'Document updated.')
             return redirect('documents:detail', pk=doc.pk)
     else:
-        form = DocumentEditForm(initial={'original_name': doc.original_name})
+        form = DocumentEditForm(initial={'original_name': doc.original_name}, original_name=doc.original_name)
     return render(request, 'documents/edit.html', {'form': form, 'doc': doc})
