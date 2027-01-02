@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="docs/assets/banner.svg" alt="DigiLocker — Secure Digital Locker" width="100%" />
+</div>
+
 # DigiLocker - Secure Digital Locker
 
 A web application for storing, managing, and sharing personal documents with controlled access.
@@ -9,23 +13,21 @@ A web application for storing, managing, and sharing personal documents with con
 python3 -m venv .venv
 source .venv/bin/activate
 
+# Install dependencies
 pip install -r requirements.txt
 
+# Copy environment file and edit
 cp .env.example .env
 
-Set required values in .env (DJANGO_SECRET_KEY, FILE_ENCRYPTION_KEY).
-MFA_ENCRYPTION_KEY is optional; if unset, secrets are derived from DJANGO_SECRET_KEY.
-
+# Apply database migrations
 python manage.py migrate
 
+# Create admin user
 python manage.py createsuperuser
 
+# Start development server
 python manage.py runserver
-
-Open http://127.0.0.1:8131
-
-For HTTPS: set DJANGO_DEBUG=False, DJANGO_ALLOWED_HOSTS, and SSL values from .env.example.
-Session and CSRF cookies are already Secure when DJANGO_DEBUG=False.
+# Visit: http://127.0.0.1:8131
 ```
 
 ## Overview
@@ -73,11 +75,7 @@ DigiLocker is a secure web application for storing, managing, and sharing person
 
 ```bash
 .venv/bin/pytest -q
-
-Commands explained:
-- venv: Activate virtual environment
-- pytest: Run test suite
-- 124 of 130 tests pass (6 pre-existing Django 5.2.20 compatibility issues)
+# 124 of 130 tests pass (6 pre-existing Django 5.2.20 compatibility issues)
 ```
 
 ## Documentation
@@ -87,3 +85,18 @@ Commands explained:
 - Demo Script
 - AI Build Guide
 - UI Guide
+
+## Team & Deliverable Ownership
+
+| Member | Roll No. | Deliverables |
+|---|---|---|
+| Abdul Rehman | 62399 | D1 — Requirements |
+| Nouman Naeem | 65589 | D2 — Use Cases & Misuse Cases, D3 — Data Flow Diagrams, D4 — Threat Model |
+| Muhammad Sagheer | 65647 | D5 — Implementation, D6 — Testing |
+
+**Course Instructor:** Sir Osama Raza  
+**Course:** Secure Software Design & Development (SSDD), Riphah International University
+
+## License
+
+This project is developed for academic purposes.
