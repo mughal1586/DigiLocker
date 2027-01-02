@@ -35,11 +35,15 @@
   </div>
   <div class="sm:w-full lg:w-auto">
     <label class="form-label" for="date_from">From</label>
-    <input class="input touch-target" type="date" name="date_from" id="date_from" value="{{ date_from }}">
+    <div class="flatpickr-wrapper">
+      <input type="text" class="flatpickr-input input touch-target" name="date_from" id="date_from" value="{{ date_from }}" placeholder="Select date">
+    </div>
   </div>
   <div class="sm:w-full lg:w-auto">
     <label class="form-label" for="date_to">To</label>
-    <input class="input touch-target" type="date" name="date_to" id="date_to" value="{{ date_to }}">
+    <div class="flatpickr-wrapper">
+      <input type="text" class="flatpickr-input input touch-target" name="date_to" id="date_to" value="{{ date_to }}" placeholder="Select date">
+    </div>
   </div>
   <div class="lg:col-span-4 flex gap-3">
     <button class="btn btn-primary btn-sm px-4 touch-target" type="submit">Apply filters</button>

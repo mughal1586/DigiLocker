@@ -11,6 +11,9 @@
   <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'js/flatpickr.min.css' %}">
+  <script src="{% static 'js/flatpickr.min.js' %}"></script>
+  <script src="{% static 'js/flatpickr-init.js' %}"></script>
   <script src="{% static 'js/theme-init.js' %}"></script>
 </head>
 <body class="min-h-screen antialiased selection:bg-teal-500 selection:text-white">
@@ -148,8 +151,9 @@
   {% endfor %}
 </div>
 
-<dialog id="confirm-dialog" aria-labelledby="confirm-dialog-title">
-  <div class="card p-6 w-full max-w-md">
+<dialog id="confirm-dialog" aria-labelledby="confirm-dialog-title" class="dialog">
+  <div class="dialog-overlay"></div>
+  <div>
     <h3 id="confirm-dialog-title" class="text-sm font-semibold text-slate-100">Confirm action</h3>
     <p id="confirm-dialog-message" class="text-sm text-slate-400 mt-2"></p>
     <div class="mt-5 flex justify-end gap-2">
