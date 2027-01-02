@@ -2,6 +2,10 @@
 
 A web application for storing, managing, and sharing personal documents with controlled access.
 
+# DigiLocker - Secure Digital Locker
+
+A web application for storing, managing, and sharing personal documents with controlled access.
+
 ---
 
 ## Quick Start
